@@ -26,7 +26,7 @@ const sportNav = [
 ];
 
 const collegeNav = [
-  { title: 'NCAAF', url: '/college/football', icon: Football, season: false, label: 'Aug' },
+  { title: 'NCAAF', url: '/college/football', icon: Hexagon, season: false, label: 'Aug' },
   { title: 'NCAAB', url: '/college/basketball', icon: Dribbble, season: false, label: 'Nov' },
   { title: 'College Baseball', url: '/college/baseball', icon: Disc3, season: true, label: 'Active' },
 ];
