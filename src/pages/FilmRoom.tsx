@@ -420,7 +420,8 @@ export default function FilmRoom() {
           { icon: Camera, label: 'Screenshot', desc: 'Still frame or screenshot', accent: 'group-hover:text-caution' },
           { icon: FileText, label: 'Scouting Note', desc: 'Text-only intelligence', accent: 'group-hover:text-purple-400' },
         ].map((a, i) => (
-          <button key={i} className="bg-card border border-border rounded-lg p-3 hover:border-primary/30 transition-all text-left group cursor-pointer">
+          <button key={i} onClick={() => toast.info(a.label, { description: `${a.desc}. Requires backend integration — configure in Settings.` })}
+            className="bg-card border border-border rounded-lg p-3 hover:border-primary/30 transition-all text-left group cursor-pointer active:scale-[0.98]">
             <a.icon className={`w-4 h-4 text-muted-foreground transition-colors mb-1.5 ${a.accent}`} />
             <p className="text-xs font-medium">{a.label}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">{a.desc}</p>
