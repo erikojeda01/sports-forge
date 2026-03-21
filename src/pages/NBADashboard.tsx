@@ -342,6 +342,7 @@ export default function NBADashboard() {
                 <th className="text-left p-3 font-medium">Risk</th>
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Best Book</th>
+                <th className="text-center p-3 font-medium">Why</th>
               </tr>
             </thead>
             <tbody>
