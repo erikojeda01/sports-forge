@@ -104,6 +104,19 @@ export default function Dashboard() {
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [showCompare, setShowCompare] = useState(false);
 
+  // Session Mode
+  const [sessionActive, setSessionActive] = useState(false);
+  const [sessionSetup, setSessionSetup] = useState(false);
+  const [sessionConfig, setSessionConfig] = useState({ bankroll: 500, maxBets: 5, maxLoss: 150, targetProfit: 200 });
+  const [sessionStats, setSessionStats] = useState({ betsPlaced: 2, pnl: 65, wins: 1, losses: 1 });
+
+  // Behavior alerts
+  const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
+  const behaviorAlerts = [
+    { id: 'streak', message: "You're on a 2-loss streak — consider reducing bet size", severity: 'warning' as const },
+  ];
+  const activeAlerts = behaviorAlerts.filter(a => !dismissedAlerts.has(a.id));
+
   const toggleCompare = (id: string) => {
     setCompareIds(prev => {
       const next = new Set(prev);
