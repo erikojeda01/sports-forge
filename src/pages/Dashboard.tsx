@@ -3,7 +3,7 @@ import {
   ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink,
   Zap, Eye, BarChart3, Info, Target, Play, Plus, RefreshCw, FileText,
   AlertTriangle, ArrowUp, ArrowDown, Clock, Activity, Film, Shield,
-  ChevronDown, ChevronUp, Crosshair, BookOpen, CircleDot, Lightbulb,
+  ChevronDown, ChevronUp, Crosshair, BookOpen, CircleDot, Lightbulb, Scale,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
