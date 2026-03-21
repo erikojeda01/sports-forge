@@ -3,7 +3,7 @@ import {
   ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink,
   Zap, Eye, BarChart3, Info, Target, Play, Plus, RefreshCw, FileText,
   AlertTriangle, ArrowUp, ArrowDown, Clock, Activity, Film, Shield,
-  ChevronDown, ChevronUp, Crosshair, BookOpen, CircleDot, Lightbulb,
+  ChevronDown, ChevronUp, Crosshair, BookOpen, CircleDot, Lightbulb, Scale,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
@@ -11,8 +11,9 @@ import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadg
 import { HelpTip } from '@/components/HelpTip';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
+import { CompareBets } from '@/components/CompareBets';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
-import type { Recommendation, RiskTier } from '@/lib/types';
+import type { PropOpportunity, Recommendation, RiskTier } from '@/lib/types';
 
 const openBets = betHistory.filter(b => b.status === 'open');
 const settledBets = betHistory.filter(b => b.status !== 'open');
@@ -99,6 +100,18 @@ export default function Dashboard() {
   const nbaGames = todaysGames.filter(g => g.sport === 'nba');
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+  const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
+  const [showCompare, setShowCompare] = useState(false);
+
+  const toggleCompare = (id: string) => {
+    setCompareIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) { next.delete(id); } else if (next.size < 2) { next.add(id); }
+      return next;
+    });
+  };
+  const comparePair = sortedProps.filter(p => compareIds.has(p.id));
+  const canCompare = comparePair.length === 2;
 
   const openWhy = (p: typeof topProps[0]) => {
     setWhyData({
@@ -123,6 +136,12 @@ export default function Dashboard() {
         />
       )}
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
+      {showCompare && canCompare && (
+        <CompareBets
+          bets={comparePair as [PropOpportunity, PropOpportunity]}
+          onClose={() => { setShowCompare(false); setCompareIds(new Set()); }}
+        />
+      )}
 
       {/* ─── HEADER + QUICK ACTIONS ─── */}
       <div className="flex items-start justify-between">
@@ -345,7 +364,10 @@ export default function Dashboard() {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="text-left p-2.5 pl-4 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
+                <th className="text-center p-2.5 pl-3 font-medium w-8">
+                  <Scale className="h-3 w-3 mx-auto text-muted-foreground/50" />
+                </th>
+                <th className="text-left p-2.5 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
                 <th className="text-left p-2.5 font-medium">Sport</th>
                 <th className="text-left p-2.5 font-medium">Player</th>
                 <th className="text-left p-2.5 font-medium">Prop</th>
@@ -367,9 +389,21 @@ export default function Dashboard() {
               {sortedProps.map((p) => {
                 const flags = riskFlags[p.player] || [];
                 const movement = edgeMovement.find(e => e.player === p.player);
+                const isSelected = compareIds.has(p.id);
                 return (
-                  <tr key={p.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
-                    <td className="p-2.5 pl-4"><StatusBadge type={p.recommendation} /></td>
+                  <tr key={p.id} className={`border-b border-border/40 hover:bg-muted/30 transition-colors ${isSelected ? 'bg-primary/5 border-primary/20' : ''}`}>
+                    <td className="p-2.5 pl-3 text-center">
+                      <button
+                        onClick={() => toggleCompare(p.id)}
+                        disabled={!isSelected && compareIds.size >= 2}
+                        className={`h-4 w-4 rounded border transition-colors flex items-center justify-center ${
+                          isSelected ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground disabled:opacity-30'
+                        }`}
+                      >
+                        {isSelected && <span className="text-[9px] font-bold text-primary-foreground">✓</span>}
+                      </button>
+                    </td>
+                    <td className="p-2.5"><StatusBadge type={p.recommendation} /></td>
                     <td className="p-2.5"><span className="text-[10px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span></td>
                     <td className="p-2.5">
                       <div>
@@ -436,6 +470,34 @@ export default function Dashboard() {
           </table>
         </div>
       </section>
+
+      {/* ─── COMPARE BAR ─── */}
+      {compareIds.size > 0 && (
+        <div className="sticky bottom-4 z-40 flex items-center justify-between bg-card border border-primary/30 rounded-lg px-4 py-3 shadow-xl">
+          <div className="flex items-center gap-3">
+            <Scale className="h-4 w-4 text-primary" />
+            <span className="text-sm font-semibold">Compare Bets</span>
+            <span className="text-[10px] text-muted-foreground">{compareIds.size}/2 selected</span>
+            {comparePair.map(p => (
+              <span key={p.id} className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded font-medium">
+                {p.player} · {p.propType}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setCompareIds(new Set())} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1">
+              Clear
+            </button>
+            <button
+              onClick={() => canCompare && setShowCompare(true)}
+              disabled={!canCompare}
+              className="text-[11px] font-semibold px-4 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Compare
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ─── LIVE EDGE MOVEMENT + SYSTEM INSIGHTS ─── */}
       <div className="grid lg:grid-cols-2 gap-3">
