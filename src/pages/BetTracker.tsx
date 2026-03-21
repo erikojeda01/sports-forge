@@ -255,8 +255,21 @@ export default function BetTracker() {
           <p className="text-sm text-muted-foreground mt-1">{betHistory.length} bets · {openBets.length} open · Process tracking · Post-game review · Feedback engine</p>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Export CSV</button>
-          <button className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">+ Add Bet</button>
+          <button
+            onClick={() => {
+              const csv = ['Date,Sport,Player,Prop,Side,Line,Odds,Stake,Edge,Status,P&L', ...betHistory.map(b => `${b.date},${b.sport},${b.player},${b.propType},${b.side},${b.line},${b.odds},${b.stake},${b.edge},${b.status},${b.pnl ?? ''}`)]
+                .join('\n');
+              const blob = new Blob([csv], { type: 'text/csv' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url; a.download = `silent-edge-bets-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+              URL.revokeObjectURL(url);
+              toast.success('CSV exported', { description: `${betHistory.length} bets exported successfully` });
+            }}
+            className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Export CSV</button>
+          <button
+            onClick={() => toast.info('Add Bet', { description: 'Pre-bet checklist required before placing. Navigate to a prop table and click "+ Bet" on a specific opportunity.' })}
+            className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">+ Add Bet</button>
         </div>
       </div>
 

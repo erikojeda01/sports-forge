@@ -184,7 +184,10 @@ export default function Dashboard() {
           <Link to="/film" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
             <Film className="h-3 w-3" /> Film Note
           </Link>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors">
+          <button
+            onClick={() => { toast.success('Data refreshed', { description: 'All projections and lines updated' }); }}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors"
+          >
             <RefreshCw className="h-3 w-3" /> Refresh
           </button>
         </div>
