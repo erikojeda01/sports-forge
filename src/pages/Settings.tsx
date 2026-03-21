@@ -395,7 +395,7 @@ export default function SettingsPage() {
 
       {/* SECTION: Account & Security */}
       <Section icon={Shield} title="Account & Security" description="Single-user private access and session management." defaultOpen={false}>
-        <FieldRow label="User" value="admin@edgelab.local" />
+        <FieldRow label="User" value="admin@silentedge.io" />
         <FieldRow label="Last Login" value="2026-03-21 08:14 AM" />
         <FieldRow label="Session" value="Active" />
         <button className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>

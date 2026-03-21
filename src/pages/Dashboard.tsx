@@ -376,7 +376,7 @@ export default function Dashboard() {
                 <Shield className="h-3 w-3 text-primary" />
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Discipline Reminder</p>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">Stick to your edge threshold. Avoid chasing losses. Trust the process over any single result.</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">Stay within your edge threshold. Avoid emotional adjustments. Trust the process over any single result.</p>
             </div>
           </div>
         </div>
