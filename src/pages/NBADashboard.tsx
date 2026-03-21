@@ -185,6 +185,18 @@ function NBAPlayerDetail({ p }: { p: typeof nbaProps[0] }) {
 export default function NBADashboard() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhy = (p: typeof nbaProps[0]) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.prop, side: p.side, line: p.line,
+      book: p.book, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk, recommendation: p.recommendation,
+      simHitRate: p.overHit,
+      reasonsFor: p.reasonsFor, reasonsAgainst: p.reasonsAgainst,
+      uncertaintyFlags: p.flags.length ? p.flags : undefined,
+    });
+  };
 
   const propTypes = ['All', 'Points', 'Rebounds', 'Assists', 'PRA', 'Threes', 'Points+Assists'];
   const filteredProps = propFilter === 'All' ? nbaProps : nbaProps.filter(p => p.prop === propFilter);
