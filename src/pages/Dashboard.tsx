@@ -68,6 +68,20 @@ export default function Dashboard() {
           <Zap className="h-4 w-4 text-caution" />
           <h2 className="text-sm font-semibold">Best Edges Today</h2>
           <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedProps.length}</span>
+          <div className="group relative ml-1">
+            <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+            <div className="absolute left-1/2 -translate-x-1/2 top-6 z-50 w-80 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150">
+              <p className="font-semibold mb-1.5">How Best Edges Work</p>
+              <p className="text-muted-foreground leading-relaxed mb-2">Each row compares the sportsbook line vs. the model's projected outcome, showing expected edge, confidence, and risk level.</p>
+              <p className="text-muted-foreground leading-relaxed mb-2"><span className="text-foreground font-medium">Edge %</span> = difference between model probability and implied odds probability.</p>
+              <div className="space-y-1 text-muted-foreground">
+                <p><span className="text-positive font-medium">Strong Play</span> — high edge + high confidence</p>
+                <p><span className="text-caution font-medium">Lean</span> — moderate edge or higher uncertainty</p>
+                <p><span className="text-muted-foreground font-medium">Pass</span> — no clear advantage or too much risk</p>
+              </div>
+              <p className="text-muted-foreground/70 mt-2 text-[10px]">Ranked by edge. Always review context before placing a bet.</p>
+            </div>
+          </div>
           <span className="text-[10px] text-muted-foreground ml-auto">All sports · ranked by edge</span>
         </div>
         <div className="overflow-x-auto">
