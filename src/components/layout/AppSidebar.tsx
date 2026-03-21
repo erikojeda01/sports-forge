@@ -30,7 +30,7 @@ const toolNav = [
   { title: 'Settings', url: '/settings', icon: Settings },
 ];
 
-function NavGroup({ label, items, showSeason }: { label: string; items: typeof sportNav; showSeason?: boolean }) {
+function NavGroup({ label, items, showSeason }: { label: string; items: Array<{ title: string; url: string; icon: any; season?: boolean; label?: string }>; showSeason?: boolean }) {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
