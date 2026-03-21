@@ -157,7 +157,7 @@ export default function SettingsPage() {
           <SelectControl value={landingPage} onChange={setLandingPage} options={[
             { value: 'dashboard', label: 'Dashboard' },
             { value: 'default-sport', label: 'Default Sport Terminal' },
-            { value: 'best-edges', label: 'Best Edges' },
+            { value: 'best-edges', label: 'Highest Edge Plays' },
             { value: 'bet-tracker', label: 'Bet Tracker' },
           ]} />
         </ControlRow>
