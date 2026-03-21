@@ -125,7 +125,7 @@ export default function SimulationLab() {
         <div className="lg:col-span-3 space-y-4">
           {/* Parameters */}
           <div className="bg-card border border-border rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Simulation Parameters</h2>
+            <h2 className="text-sm font-semibold flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Simulation Parameters <HelpTip term="simulation" /></h2>
             {[
               { label: 'Sport', value: 'MLB' },
               { label: 'Player', value: 'Aaron Judge' },

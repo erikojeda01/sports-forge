@@ -83,17 +83,20 @@ export default function Analytics() {
       {/* Top Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         {[
-          { label: 'Total Bets', value: analyticsData.totalBets.toString() },
+          { label: 'Total Bets', value: analyticsData.totalBets.toString(), help: undefined as any },
           { label: 'Win Rate', value: `${analyticsData.winRate}%`, positive: true },
-          { label: 'ROI', value: `${analyticsData.roi}%`, positive: true },
+          { label: 'ROI', value: `${analyticsData.roi}%`, positive: true, help: 'roi' as const },
           { label: 'Total P&L', value: `$${analyticsData.totalPnl.toFixed(0)}`, positive: true },
-          { label: 'Avg Edge', value: `+${analyticsData.avgEdge}%` },
-          { label: 'Avg CLV', value: `+${analyticsData.avgCLV}%`, positive: true },
+          { label: 'Avg Edge', value: `+${analyticsData.avgEdge}%`, help: 'edge' as const },
+          { label: 'Avg CLV', value: `+${analyticsData.avgCLV}%`, positive: true, help: 'clv' as const },
           { label: '+CLV Rate', value: '72.4%', positive: true },
           { label: 'Process Grade', value: 'B+', positive: true },
-        ].map(({ label, value, positive }) => (
+        ].map(({ label, value, positive, help }) => (
           <div key={label} className="bg-card border border-border rounded-lg p-3">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+            <div className="flex items-center gap-1">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+              {help && <HelpTip term={help} />}
+            </div>
             <p className={`text-lg font-semibold tabular-nums mt-1 ${positive ? 'text-positive' : ''}`}>{value}</p>
           </div>
         ))}
