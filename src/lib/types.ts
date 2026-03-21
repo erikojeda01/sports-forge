@@ -114,7 +114,7 @@ export interface MLBPitcherMatchup {
   team: string;
   pitcher: string;
   opponent: string;
-  hand: 'R' | 'L';
+  hand: 'R' | 'L' | 'S';
   kLine: number;
   outsLine: number;
   erLine: number;
