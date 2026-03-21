@@ -495,7 +495,7 @@ export default function MLBDashboard() {
                           </td>
                           <td className="p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <WhyButton onClick={() => openWhyFromBatter(bp)} quickReason={`${bp.hand === 'R' ? 'RHB' : 'LHB'} vs ${bp.oppPitcher} · ${bp.recentAvg} avg L5`} />
+                              <WhyButton onClick={() => openWhyFromBatter(bp)} quickReason={`${bp.hand === 'R' ? 'RHB' : 'LHB'} vs ${bp.oppPitcher} · ${bp.recentTrend}`} />
                               <button
                                 onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
                                 className="p-1 rounded hover:bg-primary/10 transition-colors"
