@@ -1213,7 +1213,7 @@ export default function FilmRoom() {
       {activeTab === 'insights' && (
         <div className="space-y-4">
           <div className="bg-gradient-to-r from-primary/5 via-card to-card border border-primary/20 rounded-lg p-5">
-            <h3 className="text-sm font-semibold flex items-center gap-1.5 mb-3"><Brain className="w-4 h-4 text-primary" /> Film-Supported Edge Performance</h3>
+            <h3 className="text-sm font-semibold flex items-center gap-1.5 mb-3"><Brain className="w-4 h-4 text-primary" /> Film-Supported Edge Performance <HelpTip term="filmInsight" /></h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
                 { label: 'Film-Backed Win Rate', value: '68.4%', sub: '38 bets', cls: 'text-positive' },
