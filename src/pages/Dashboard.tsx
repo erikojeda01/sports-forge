@@ -4,6 +4,7 @@ import {
   Zap, Eye, BarChart3, Info, Target, Play, Plus, RefreshCw, FileText,
   AlertTriangle, ArrowUp, ArrowDown, Clock, Activity, Film, Shield,
   ChevronDown, ChevronUp, Crosshair, BookOpen, CircleDot, Lightbulb, Scale,
+  Timer, X, StopCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
@@ -103,6 +104,19 @@ export default function Dashboard() {
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [showCompare, setShowCompare] = useState(false);
 
+  // Session Mode
+  const [sessionActive, setSessionActive] = useState(false);
+  const [sessionSetup, setSessionSetup] = useState(false);
+  const [sessionConfig, setSessionConfig] = useState({ bankroll: 500, maxBets: 5, maxLoss: 150, targetProfit: 200 });
+  const [sessionStats, setSessionStats] = useState({ betsPlaced: 2, pnl: 65, wins: 1, losses: 1 });
+
+  // Behavior alerts
+  const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
+  const behaviorAlerts = [
+    { id: 'streak', message: "You're on a 2-loss streak — consider reducing bet size", severity: 'warning' as const },
+  ];
+  const activeAlerts = behaviorAlerts.filter(a => !dismissedAlerts.has(a.id));
+
   const toggleCompare = (id: string) => {
     setCompareIds(prev => {
       const next = new Set(prev);
@@ -150,6 +164,14 @@ export default function Dashboard() {
           <p className="text-sm text-muted-foreground mt-0.5">What should you do today?</p>
         </div>
         <div className="flex items-center gap-2">
+          {!sessionActive && (
+            <button
+              onClick={() => setSessionSetup(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-positive/10 text-positive border border-positive/20 rounded-md hover:bg-positive/20 transition-colors"
+            >
+              <Timer className="h-3 w-3" /> Start Session
+            </button>
+          )}
           <Link to="/simulation" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
             <Play className="h-3 w-3" /> Simulate
           </Link>
@@ -164,6 +186,94 @@ export default function Dashboard() {
           </button>
         </div>
       </div>
+
+      {/* ─── SESSION MODE SETUP MODAL ─── */}
+      {sessionSetup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSessionSetup(false)} />
+          <div className="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Timer className="h-4 w-4 text-positive" />
+                <h3 className="text-sm font-semibold">Start Betting Session</h3>
+              </div>
+              <button onClick={() => setSessionSetup(false)} className="p-1 rounded hover:bg-muted"><X className="h-4 w-4 text-muted-foreground" /></button>
+            </div>
+            <p className="text-[11px] text-muted-foreground mb-4">Set limits before you begin. This helps enforce discipline and track performance.</p>
+            <div className="space-y-3">
+              {[
+                { label: 'Session Bankroll', key: 'bankroll', prefix: '$' },
+                { label: 'Max Bets', key: 'maxBets', prefix: '' },
+                { label: 'Max Loss Limit', key: 'maxLoss', prefix: '$' },
+                { label: 'Target Profit (optional)', key: 'targetProfit', prefix: '$' },
+              ].map(field => (
+                <div key={field.key}>
+                  <label className="text-[10px] text-muted-foreground uppercase tracking-wider">{field.label}</label>
+                  <div className="flex items-center gap-1 mt-1">
+                    {field.prefix && <span className="text-xs text-muted-foreground">{field.prefix}</span>}
+                    <input
+                      type="number"
+                      value={(sessionConfig as any)[field.key]}
+                      onChange={e => setSessionConfig(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
+                      className="w-full bg-muted/30 border border-border rounded px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => { setSessionActive(true); setSessionSetup(false); setSessionStats({ betsPlaced: 0, pnl: 0, wins: 0, losses: 0 }); }}
+              className="w-full mt-5 py-2 text-sm font-semibold rounded-lg bg-positive text-positive-foreground hover:bg-positive/90 transition-colors"
+            >
+              Begin Session
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ─── ACTIVE SESSION BAR ─── */}
+      {sessionActive && (
+        <div className="bg-positive/5 border border-positive/20 rounded-lg px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              <Timer className="h-3.5 w-3.5 text-positive animate-pulse" />
+              <span className="text-xs font-bold text-positive uppercase tracking-wider">Session Active</span>
+            </div>
+            <div className="flex items-center gap-4 text-[11px]">
+              <span className="text-muted-foreground">Bets: <span className={`font-bold ${sessionStats.betsPlaced >= sessionConfig.maxBets ? 'text-negative' : 'text-foreground'}`}>{sessionStats.betsPlaced}/{sessionConfig.maxBets}</span></span>
+              <span className="text-muted-foreground">P&L: <span className={`font-bold tabular-nums ${sessionStats.pnl >= 0 ? 'text-positive' : 'text-negative'}`}>{sessionStats.pnl >= 0 ? '+' : ''}${sessionStats.pnl}</span></span>
+              <span className="text-muted-foreground">Record: <span className="font-bold text-foreground">{sessionStats.wins}W–{sessionStats.losses}L</span></span>
+              <span className="text-muted-foreground">Loss limit: <span className="font-bold text-foreground">${sessionConfig.maxLoss - Math.abs(Math.min(sessionStats.pnl, 0))} remaining</span></span>
+            </div>
+          </div>
+          <button
+            onClick={() => setSessionActive(false)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold bg-negative/10 text-negative border border-negative/20 rounded-md hover:bg-negative/20 transition-colors"
+          >
+            <StopCircle className="h-3 w-3" /> End Session
+          </button>
+        </div>
+      )}
+
+      {/* ─── BEHAVIOR ALERTS ─── */}
+      {activeAlerts.length > 0 && (
+        <div className="space-y-2">
+          {activeAlerts.map(alert => (
+            <div key={alert.id} className="flex items-center justify-between bg-caution/5 border border-caution/20 rounded-lg px-4 py-2.5">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-3.5 w-3.5 text-caution shrink-0" />
+                <span className="text-[12px] text-caution">{alert.message}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setDismissedAlerts(prev => new Set([...prev, alert.id]))}
+                  className="text-[10px] text-muted-foreground hover:text-foreground px-2 py-1 rounded transition-colors"
+                >Dismiss</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* ─── SUMMARY STATS ─── */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
@@ -270,70 +380,77 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* ─── TODAY'S FOCUS — TOP PLAYS ─── */}
+      {/* ─── TOP PLAYS — SIMPLIFIED HERO ─── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Target className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Today's Focus</h2>
-          <span className="text-[10px] text-muted-foreground">Top opportunities by edge × confidence</span>
+          <h2 className="text-sm font-semibold">Top Plays Today</h2>
+          <span className="text-[10px] text-muted-foreground">Just the plays that matter most</span>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
-          {focusPlays.map((p, i) => (
-            <div key={p.id} className="bg-card border border-border rounded-lg p-4 relative group hover:border-primary/30 transition-colors">
-              <div className="absolute top-3 right-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted px-1.5 py-0.5 rounded">#{i + 1}</span>
-              </div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{p.sport.toUpperCase()}</span>
-                <StatusBadge type={p.recommendation} />
-              </div>
-              <p className="font-bold text-sm">{p.player}</p>
-              <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
-
-              <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
-                <div>
-                  <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
-                  <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {focusPlays.slice(0, 3).map((p, i) => {
+            const labelMap = [
+              { text: 'Highest Confidence', color: 'bg-positive/10 text-positive border-positive/20' },
+              { text: 'Best Value', color: 'bg-primary/10 text-primary border-primary/20' },
+              { text: 'Most Stable', color: 'bg-caution/10 text-caution border-caution/20' },
+            ];
+            const label = labelMap[i];
+            return (
+              <div key={p.id} className="bg-card border border-border rounded-lg p-4 relative group hover:border-primary/30 transition-colors">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${label.color}`}>
+                    {label.text}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span>
                 </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground uppercase">Conf</p>
-                  <p className={`text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
+                <p className="font-bold text-sm">{p.player}</p>
+                <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
+
+                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
+                    <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Conf</p>
+                    <p className={`text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Risk</p>
+                    <StatusBadge type={p.riskTier} className="text-[9px]" />
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground uppercase">Book</p>
-                  <p className="text-xs font-medium text-primary">{p.sportsbook}</p>
+
+                <p className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
+
+                {riskFlags[p.player]?.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {riskFlags[p.player].map(f => (
+                      <span key={f} className="text-[9px] bg-caution/10 text-caution border border-caution/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                        <AlertTriangle className="h-2.5 w-2.5" />{f}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5 mt-3">
+                  <button
+                    onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
+                    className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
+                  >Analyze</button>
+                  <Link
+                    to="/simulation"
+                    className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                  >Simulate</Link>
+                  <Link
+                    to="/tracker"
+                    className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                  >+ Bet</Link>
                 </div>
               </div>
-
-              <p className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
-
-              {riskFlags[p.player]?.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {riskFlags[p.player].map(f => (
-                    <span key={f} className="text-[9px] bg-caution/10 text-caution border border-caution/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
-                      <AlertTriangle className="h-2.5 w-2.5" />{f}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex items-center gap-1.5 mt-3">
-                <button
-                  onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
-                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
-                >Analyze</button>
-                <Link
-                  to="/simulation"
-                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
-                >Simulate</Link>
-                <Link
-                  to="/tracker"
-                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
-                >+ Bet</Link>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
