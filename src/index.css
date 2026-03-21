@@ -4,49 +4,49 @@
 
 @layer base {
   :root {
-    --background: 225 25% 7%;
-    --foreground: 213 20% 92%;
+    --background: 220 20% 5%;
+    --foreground: 220 10% 88%;
 
-    --card: 222 22% 11%;
-    --card-foreground: 213 20% 92%;
+    --card: 220 18% 8%;
+    --card-foreground: 220 10% 88%;
 
-    --popover: 222 22% 13%;
-    --popover-foreground: 213 20% 92%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 220 10% 88%;
 
-    --primary: 152 56% 38%;
+    --primary: 160 40% 42%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 18% 16%;
-    --secondary-foreground: 213 18% 78%;
+    --secondary: 220 14% 12%;
+    --secondary-foreground: 220 10% 70%;
 
-    --muted: 222 16% 14%;
-    --muted-foreground: 215 12% 50%;
+    --muted: 220 14% 10%;
+    --muted-foreground: 220 8% 45%;
 
-    --accent: 38 90% 50%;
-    --accent-foreground: 30 80% 8%;
+    --accent: 220 14% 18%;
+    --accent-foreground: 220 10% 88%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 62% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 18%;
-    --input: 220 14% 20%;
-    --ring: 152 56% 38%;
+    --border: 220 12% 14%;
+    --input: 220 12% 16%;
+    --ring: 160 40% 42%;
 
     --radius: 0.375rem;
 
-    --positive: 142 71% 45%;
-    --negative: 0 72% 51%;
-    --caution: 38 90% 50%;
-    --pass: 215 12% 50%;
+    --positive: 160 50% 42%;
+    --negative: 0 62% 48%;
+    --caution: 38 70% 48%;
+    --pass: 220 8% 45%;
 
-    --sidebar-background: 225 28% 5%;
-    --sidebar-foreground: 213 16% 68%;
-    --sidebar-primary: 152 56% 38%;
+    --sidebar-background: 220 22% 4%;
+    --sidebar-foreground: 220 8% 55%;
+    --sidebar-primary: 160 40% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 20% 12%;
-    --sidebar-accent-foreground: 213 20% 92%;
-    --sidebar-border: 220 14% 14%;
-    --sidebar-ring: 152 56% 38%;
+    --sidebar-accent: 220 16% 9%;
+    --sidebar-accent-foreground: 220 10% 88%;
+    --sidebar-border: 220 12% 10%;
+    --sidebar-ring: 160 40% 42%;
   }
 }
 

@@ -393,8 +393,8 @@ export default function Dashboard() {
           {focusPlays.slice(0, 3).map((p, i) => {
             const labelMap = [
               { text: 'Highest Confidence', color: 'bg-positive/10 text-positive border-positive/20' },
-              { text: 'Best Value', color: 'bg-primary/10 text-primary border-primary/20' },
-              { text: 'Most Stable', color: 'bg-caution/10 text-caution border-caution/20' },
+              { text: 'Strongest Edge', color: 'bg-primary/10 text-primary border-primary/20' },
+              { text: 'Most Stable', color: 'bg-muted text-muted-foreground border-border' },
             ];
             const label = labelMap[i];
             return (
