@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
   Film, Target, Trophy, Volleyball, Disc3, Crosshair, Circle,
-  GraduationCap, ChevronDown, ChevronRight,
+  GraduationCap, ChevronDown, ChevronRight, Shield,
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
