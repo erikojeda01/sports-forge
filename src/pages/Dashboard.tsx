@@ -164,6 +164,14 @@ export default function Dashboard() {
           <p className="text-sm text-muted-foreground mt-0.5">What should you do today?</p>
         </div>
         <div className="flex items-center gap-2">
+          {!sessionActive && (
+            <button
+              onClick={() => setSessionSetup(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-positive/10 text-positive border border-positive/20 rounded-md hover:bg-positive/20 transition-colors"
+            >
+              <Timer className="h-3 w-3" /> Start Session
+            </button>
+          )}
           <Link to="/simulation" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
             <Play className="h-3 w-3" /> Simulate
           </Link>
@@ -178,6 +186,94 @@ export default function Dashboard() {
           </button>
         </div>
       </div>
+
+      {/* ─── SESSION MODE SETUP MODAL ─── */}
+      {sessionSetup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSessionSetup(false)} />
+          <div className="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Timer className="h-4 w-4 text-positive" />
+                <h3 className="text-sm font-semibold">Start Betting Session</h3>
+              </div>
+              <button onClick={() => setSessionSetup(false)} className="p-1 rounded hover:bg-muted"><X className="h-4 w-4 text-muted-foreground" /></button>
+            </div>
+            <p className="text-[11px] text-muted-foreground mb-4">Set limits before you begin. This helps enforce discipline and track performance.</p>
+            <div className="space-y-3">
+              {[
+                { label: 'Session Bankroll', key: 'bankroll', prefix: '$' },
+                { label: 'Max Bets', key: 'maxBets', prefix: '' },
+                { label: 'Max Loss Limit', key: 'maxLoss', prefix: '$' },
+                { label: 'Target Profit (optional)', key: 'targetProfit', prefix: '$' },
+              ].map(field => (
+                <div key={field.key}>
+                  <label className="text-[10px] text-muted-foreground uppercase tracking-wider">{field.label}</label>
+                  <div className="flex items-center gap-1 mt-1">
+                    {field.prefix && <span className="text-xs text-muted-foreground">{field.prefix}</span>}
+                    <input
+                      type="number"
+                      value={(sessionConfig as any)[field.key]}
+                      onChange={e => setSessionConfig(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
+                      className="w-full bg-muted/30 border border-border rounded px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => { setSessionActive(true); setSessionSetup(false); setSessionStats({ betsPlaced: 0, pnl: 0, wins: 0, losses: 0 }); }}
+              className="w-full mt-5 py-2 text-sm font-semibold rounded-lg bg-positive text-positive-foreground hover:bg-positive/90 transition-colors"
+            >
+              Begin Session
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ─── ACTIVE SESSION BAR ─── */}
+      {sessionActive && (
+        <div className="bg-positive/5 border border-positive/20 rounded-lg px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              <Timer className="h-3.5 w-3.5 text-positive animate-pulse" />
+              <span className="text-xs font-bold text-positive uppercase tracking-wider">Session Active</span>
+            </div>
+            <div className="flex items-center gap-4 text-[11px]">
+              <span className="text-muted-foreground">Bets: <span className={`font-bold ${sessionStats.betsPlaced >= sessionConfig.maxBets ? 'text-negative' : 'text-foreground'}`}>{sessionStats.betsPlaced}/{sessionConfig.maxBets}</span></span>
+              <span className="text-muted-foreground">P&L: <span className={`font-bold tabular-nums ${sessionStats.pnl >= 0 ? 'text-positive' : 'text-negative'}`}>{sessionStats.pnl >= 0 ? '+' : ''}${sessionStats.pnl}</span></span>
+              <span className="text-muted-foreground">Record: <span className="font-bold text-foreground">{sessionStats.wins}W–{sessionStats.losses}L</span></span>
+              <span className="text-muted-foreground">Loss limit: <span className="font-bold text-foreground">${sessionConfig.maxLoss - Math.abs(Math.min(sessionStats.pnl, 0))} remaining</span></span>
+            </div>
+          </div>
+          <button
+            onClick={() => setSessionActive(false)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold bg-negative/10 text-negative border border-negative/20 rounded-md hover:bg-negative/20 transition-colors"
+          >
+            <StopCircle className="h-3 w-3" /> End Session
+          </button>
+        </div>
+      )}
+
+      {/* ─── BEHAVIOR ALERTS ─── */}
+      {activeAlerts.length > 0 && (
+        <div className="space-y-2">
+          {activeAlerts.map(alert => (
+            <div key={alert.id} className="flex items-center justify-between bg-caution/5 border border-caution/20 rounded-lg px-4 py-2.5">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-3.5 w-3.5 text-caution shrink-0" />
+                <span className="text-[12px] text-caution">{alert.message}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setDismissedAlerts(prev => new Set([...prev, alert.id]))}
+                  className="text-[10px] text-muted-foreground hover:text-foreground px-2 py-1 rounded transition-colors"
+                >Dismiss</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* ─── SUMMARY STATS ─── */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
