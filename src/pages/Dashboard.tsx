@@ -463,8 +463,8 @@ export default function Dashboard() {
       {/* ─── BEST EDGES TABLE ─── */}
       <section className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 p-4 border-b border-border">
-          <Zap className="h-4 w-4 text-caution" />
-          <h2 className="text-sm font-semibold">Best Edges Today</h2>
+          <Zap className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold">Highest Edge Plays</h2>
           <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedProps.length}</span>
           <span className="text-[10px] text-muted-foreground">All sports · ranked by edge</span>
           <div className="group relative ml-auto">
