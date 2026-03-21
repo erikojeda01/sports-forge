@@ -162,8 +162,8 @@ export default function Dashboard() {
       {/* ─── HEADER + QUICK ACTIONS ─── */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Command Center</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">What should you do today?</p>
+          <h1 className="text-2xl font-bold tracking-tight">Decision Center</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Today's highest-value opportunities</p>
         </div>
         <div className="flex items-center gap-2">
           {!sessionActive && (
