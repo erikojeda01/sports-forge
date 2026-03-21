@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
-  Film, Shield, Briefcase, Dribbble, Disc3, Swords, CircleDot,
-  Flag, GraduationCap, ChevronDown, ChevronRight, Circle, Hexagon,
+  Film, Shield, Briefcase, Dribbble, Disc3, Swords, Goal,
+  Flag, GraduationCap, ChevronDown, ChevronRight, Circle, ShieldHalf,
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
@@ -19,14 +19,14 @@ const mainNav = [
 const sportNav = [
   { title: 'MLB', url: '/mlb', icon: Disc3, season: true, label: 'Active' },
   { title: 'NBA', url: '/nba', icon: Dribbble, season: true, label: 'Active' },
-  { title: 'NFL', url: '/nfl', icon: Hexagon, season: false, label: 'Aug' },
+  { title: 'NFL', url: '/nfl', icon: ShieldHalf, season: false, label: 'Aug' },
   { title: 'NHL', url: '/nhl', icon: Swords, season: false, label: 'Oct' },
-  { title: 'Soccer', url: '/soccer', icon: CircleDot, season: false, label: 'Varies' },
+  { title: 'Soccer', url: '/soccer', icon: Goal, season: false, label: 'Varies' },
   { title: 'PGA', url: '/pga', icon: Flag, season: true, label: 'Active' },
 ];
 
 const collegeNav = [
-  { title: 'NCAAF', url: '/college/football', icon: Hexagon, season: false, label: 'Aug' },
+  { title: 'NCAAF', url: '/college/football', icon: ShieldHalf, season: false, label: 'Aug' },
   { title: 'NCAAB', url: '/college/basketball', icon: Dribbble, season: false, label: 'Nov' },
   { title: 'College Baseball', url: '/college/baseball', icon: Disc3, season: true, label: 'Active' },
 ];
