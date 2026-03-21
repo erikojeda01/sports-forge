@@ -44,6 +44,7 @@ const App = () => (
             <Route path="/simulation" element={<SimulationLab />} />
             <Route path="/film" element={<FilmRoom />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/discipline" element={<Discipline />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
