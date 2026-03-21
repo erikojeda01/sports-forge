@@ -133,6 +133,14 @@ const HELP_CONTENT = {
     ],
     footer: 'These provide qualitative context to support or challenge model predictions.',
   },
+  portfolioExposure: {
+    title: 'Portfolio Exposure',
+    lines: [
+      'Shows where your money is allocated across active bets.',
+      'Helps identify concentration risk and correlated positions that could amplify losses.',
+    ],
+    footer: 'Balanced exposure reduces the chance of a single bad outcome wiping out your session.',
+  },
 } as const;
 
 export type HelpTerm = keyof typeof HELP_CONTENT;

@@ -165,10 +165,7 @@ export default function Portfolio() {
           <h1 className="text-xl font-bold tracking-tight">Portfolio & Exposure</h1>
           <p className="text-xs text-muted-foreground mt-0.5">Real-time view of active risk allocation</p>
         </div>
-        <HelpTip
-          term="Portfolio Exposure"
-          explanation="Shows where your money is allocated across bets, helping identify concentration risk and correlated positions that could amplify losses."
-        />
+        <HelpTip term="portfolioExposure" />
       </div>
 
       {/* ── Summary Cards ── */}

@@ -33,6 +33,7 @@ const collegeNav = [
 
 const toolNav = [
   { title: 'Bet Tracker', url: '/tracker', icon: ClipboardList },
+  { title: 'Portfolio', url: '/portfolio', icon: Briefcase },
   { title: 'Simulation Lab', url: '/simulation', icon: FlaskConical },
   { title: 'Film Room', url: '/film', icon: Film },
   { title: 'Discipline', url: '/discipline', icon: Shield },
