@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { filmNotes } from '@/lib/mock-data';
 import type { Sport } from '@/lib/types';
 import { StatusBadge, ConfidenceBar } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import {
   Search, Upload, Video, Camera, Link2, FileText, User, Users, Clock,
   TrendingUp, TrendingDown, Minus, Film, Brain, Play, Scissors,
