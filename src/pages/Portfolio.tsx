@@ -1,0 +1,403 @@
+import { useState } from 'react';
+import {
+  PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
+  ResponsiveContainer, Legend,
+} from 'recharts';
+import {
+  Briefcase, AlertTriangle, Shield, TrendingUp, ChevronRight,
+  Layers, Users, Target, Zap, CircleDot, Info, ArrowUpRight, ArrowDownRight,
+} from 'lucide-react';
+import { HelpTip } from '@/components/HelpTip';
+import { cn } from '@/lib/utils';
+
+/* ── mock portfolio data ── */
+
+interface OpenBet {
+  id: string;
+  player: string;
+  team: string;
+  game: string;
+  sport: string;
+  propType: string;
+  side: 'over' | 'under';
+  line: number;
+  currentLine: number;
+  odds: number;
+  stake: number;
+  units: number;
+  sportsbook: string;
+  edge: number;
+  confidence: number;
+  potentialPayout: number;
+}
+
+const openBets: OpenBet[] = [
+  { id: '1', player: 'Aaron Judge', team: 'NYY', game: 'NYY @ BOS', sport: 'MLB', propType: 'Total Bases', side: 'over', line: 1.5, currentLine: 1.5, odds: -130, stake: 65, units: 1.3, sportsbook: 'FanDuel', edge: 8.2, confidence: 78, potentialPayout: 115 },
+  { id: '2', player: 'Framber Valdez', team: 'HOU', game: 'HOU @ TEX', sport: 'MLB', propType: 'Strikeouts', side: 'over', line: 5.5, currentLine: 5.5, odds: -115, stake: 50, units: 1.0, sportsbook: 'BetMGM', edge: 7.1, confidence: 74, potentialPayout: 93 },
+  { id: '3', player: 'Jayson Tatum', team: 'BOS', game: 'BOS @ MIA', sport: 'NBA', propType: 'Points', side: 'over', line: 27.5, currentLine: 28.5, odds: -110, stake: 55, units: 1.1, sportsbook: 'DraftKings', edge: 5.4, confidence: 69, potentialPayout: 105 },
+  { id: '4', player: 'Jaylen Brown', team: 'BOS', game: 'BOS @ MIA', sport: 'NBA', propType: 'Points', side: 'over', line: 22.5, currentLine: 22.5, odds: -115, stake: 50, units: 1.0, sportsbook: 'FanDuel', edge: 4.8, confidence: 65, potentialPayout: 93 },
+  { id: '5', player: 'Aaron Judge', team: 'NYY', game: 'NYY @ BOS', sport: 'MLB', propType: 'Hits', side: 'over', line: 1.5, currentLine: 1.5, odds: +130, stake: 40, units: 0.8, sportsbook: 'Caesars', edge: 5.1, confidence: 64, potentialPayout: 92 },
+  { id: '6', player: 'Shota Imanaga', team: 'CHC', game: 'CHC @ MIL', sport: 'MLB', propType: 'Strikeouts', side: 'over', line: 6.5, currentLine: 6.5, odds: +105, stake: 50, units: 1.0, sportsbook: 'FanDuel', edge: 6.9, confidence: 72, potentialPayout: 102 },
+];
+
+const BANKROLL = 5000;
+const SESSION_MAX_EXPOSURE = 750;
+
+/* ── helpers ── */
+
+function groupBy<T>(arr: T[], key: (item: T) => string) {
+  return arr.reduce((acc, item) => {
+    const k = key(item);
+    (acc[k] = acc[k] || []).push(item);
+    return acc;
+  }, {} as Record<string, T[]>);
+}
+
+function sumStake(bets: OpenBet[]) {
+  return bets.reduce((s, b) => s + b.stake, 0);
+}
+
+const COLORS = [
+  'hsl(var(--primary))',
+  'hsl(var(--positive))',
+  'hsl(var(--caution))',
+  'hsl(var(--negative))',
+  'hsl(var(--muted-foreground))',
+  'hsl(210 60% 50%)',
+];
+
+type GroupMode = 'sport' | 'game' | 'player' | 'team' | 'market';
+
+const GROUP_CONFIG: Record<GroupMode, { label: string; key: (b: OpenBet) => string; icon: React.ElementType }> = {
+  sport: { label: 'Sport', key: b => b.sport, icon: Layers },
+  game: { label: 'Game', key: b => b.game, icon: Target },
+  player: { label: 'Player', key: b => b.player, icon: Users },
+  team: { label: 'Team', key: b => b.team, icon: Shield },
+  market: { label: 'Market', key: b => b.propType, icon: CircleDot },
+};
+
+/* ── correlation detector ── */
+
+interface Correlation {
+  label: string;
+  bets: OpenBet[];
+  severity: 'low' | 'medium' | 'high';
+  reason: string;
+}
+
+function detectCorrelations(bets: OpenBet[]): Correlation[] {
+  const out: Correlation[] = [];
+  const byPlayer = groupBy(bets, b => b.player);
+  for (const [player, pBets] of Object.entries(byPlayer)) {
+    if (pBets.length >= 2) {
+      out.push({
+        label: `${player} — ${pBets.length} bets`,
+        bets: pBets,
+        severity: pBets.length >= 3 ? 'high' : 'medium',
+        reason: `Multiple props on the same player are correlated. If ${player} has a bad game, all bets lose together.`,
+      });
+    }
+  }
+  const byGame = groupBy(bets, b => b.game);
+  for (const [game, gBets] of Object.entries(byGame)) {
+    if (gBets.length >= 3) {
+      out.push({
+        label: `${game} — ${gBets.length} bets`,
+        bets: gBets,
+        severity: 'high',
+        reason: `Heavy concentration on one game. A blowout, rain delay, or unexpected outcome affects all positions.`,
+      });
+    } else if (gBets.length === 2) {
+      const stake = sumStake(gBets);
+      const pct = (stake / sumStake(bets)) * 100;
+      if (pct > 30) {
+        out.push({
+          label: `${game} — ${pct.toFixed(0)}% of exposure`,
+          bets: gBets,
+          severity: 'medium',
+          reason: `Significant portion of total exposure tied to one game outcome.`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/* ── risk level for a group ── */
+function groupRisk(groupStake: number, total: number): 'green' | 'yellow' | 'red' {
+  const pct = (groupStake / total) * 100;
+  if (pct >= 35) return 'red';
+  if (pct >= 20) return 'yellow';
+  return 'green';
+}
+
+const riskColors = { green: 'text-positive', yellow: 'text-caution', red: 'text-negative' };
+const riskBg = { green: 'bg-positive/10', yellow: 'bg-caution/10', red: 'bg-negative/10' };
+
+/* ── component ── */
+
+export default function Portfolio() {
+  const [groupMode, setGroupMode] = useState<GroupMode>('sport');
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
+
+  const totalStake = sumStake(openBets);
+  const totalPayout = openBets.reduce((s, b) => s + b.potentialPayout, 0);
+  const bankrollPct = (totalStake / BANKROLL) * 100;
+  const sessionRemaining = SESSION_MAX_EXPOSURE - totalStake;
+  const correlations = detectCorrelations(openBets);
+
+  const grouped = groupBy(openBets, GROUP_CONFIG[groupMode].key);
+  const chartData = Object.entries(grouped).map(([name, bets]) => ({
+    name,
+    value: sumStake(bets),
+    count: bets.length,
+  }));
+
+  const barData = Object.entries(grouped)
+    .map(([name, bets]) => ({ name, units: bets.reduce((s, b) => s + b.units, 0), dollars: sumStake(bets) }))
+    .sort((a, b) => b.dollars - a.dollars);
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight">Portfolio & Exposure</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">Real-time view of active risk allocation</p>
+        </div>
+        <HelpTip
+          term="Portfolio Exposure"
+          explanation="Shows where your money is allocated across bets, helping identify concentration risk and correlated positions that could amplify losses."
+        />
+      </div>
+
+      {/* ── Summary Cards ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        {[
+          { label: 'Total Exposure', value: `$${totalStake}`, sub: `${bankrollPct.toFixed(1)}% of bankroll`, icon: Briefcase, color: bankrollPct > 15 ? 'text-caution' : 'text-primary' },
+          { label: 'Open Bets', value: String(openBets.length), sub: `${(totalStake / openBets.length).toFixed(0)} avg stake`, icon: Layers, color: 'text-foreground' },
+          { label: 'Potential Payout', value: `$${totalPayout}`, sub: `${((totalPayout / totalStake - 1) * 100).toFixed(0)}% return`, icon: TrendingUp, color: 'text-positive' },
+          { label: 'Session Remaining', value: sessionRemaining > 0 ? `$${sessionRemaining}` : '$0', sub: sessionRemaining > 0 ? `${((sessionRemaining / SESSION_MAX_EXPOSURE) * 100).toFixed(0)}% capacity` : 'Limit reached', icon: Shield, color: sessionRemaining <= 0 ? 'text-negative' : sessionRemaining < 200 ? 'text-caution' : 'text-positive' },
+          { label: 'Correlations', value: String(correlations.length), sub: correlations.filter(c => c.severity === 'high').length > 0 ? 'High risk detected' : 'Manageable', icon: AlertTriangle, color: correlations.filter(c => c.severity === 'high').length > 0 ? 'text-negative' : 'text-muted-foreground' },
+        ].map(card => (
+          <div key={card.label} className="bg-card border border-border rounded-lg p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <card.icon className={cn('h-3.5 w-3.5', card.color)} />
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{card.label}</span>
+            </div>
+            <p className={cn('text-lg font-bold tabular-nums', card.color)}>{card.value}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Correlation Warnings ── */}
+      {correlations.length > 0 && (
+        <div className="bg-card border border-border rounded-lg p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <AlertTriangle className="h-4 w-4 text-caution" />
+            <p className="text-xs font-semibold">Correlation & Concentration Alerts</p>
+          </div>
+          <div className="space-y-2">
+            {correlations.map((c, i) => (
+              <div key={i} className={cn('flex items-start gap-3 rounded-md p-2.5 border', c.severity === 'high' ? 'bg-negative/5 border-negative/20' : 'bg-caution/5 border-caution/20')}>
+                <div className={cn('mt-0.5 h-2 w-2 rounded-full shrink-0', c.severity === 'high' ? 'bg-negative' : 'bg-caution')} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold">{c.label}</p>
+                  <p className="text-[10px] text-muted-foreground leading-relaxed mt-0.5">{c.reason}</p>
+                  <div className="flex gap-1 mt-1.5 flex-wrap">
+                    {c.bets.map(b => (
+                      <span key={b.id} className="text-[9px] bg-muted px-1.5 py-0.5 rounded">{b.propType} {b.side} {b.line}</span>
+                    ))}
+                  </div>
+                </div>
+                <span className={cn('text-[9px] font-bold uppercase px-1.5 py-0.5 rounded', c.severity === 'high' ? 'bg-negative/15 text-negative' : 'bg-caution/15 text-caution')}>
+                  {c.severity}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── Exposure Breakdown + Charts ── */}
+      <div className="grid lg:grid-cols-3 gap-4">
+        {/* Category Breakdown */}
+        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-xs font-semibold">Exposure by Category</p>
+            <div className="flex gap-1">
+              {(Object.keys(GROUP_CONFIG) as GroupMode[]).map(m => (
+                <button
+                  key={m}
+                  onClick={() => { setGroupMode(m); setExpandedGroup(null); }}
+                  className={cn(
+                    'text-[10px] px-2 py-1 rounded transition-colors',
+                    groupMode === m ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  {GROUP_CONFIG[m].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            {Object.entries(grouped)
+              .sort((a, b) => sumStake(b[1]) - sumStake(a[1]))
+              .map(([name, bets]) => {
+                const stake = sumStake(bets);
+                const pct = (stake / totalStake) * 100;
+                const risk = groupRisk(stake, totalStake);
+                const expanded = expandedGroup === name;
+                return (
+                  <div key={name}>
+                    <button
+                      onClick={() => setExpandedGroup(expanded ? null : name)}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors text-left"
+                    >
+                      <div className={cn('h-2 w-2 rounded-full shrink-0', risk === 'red' ? 'bg-negative' : risk === 'yellow' ? 'bg-caution' : 'bg-positive')} />
+                      <span className="text-xs font-medium flex-1">{name}</span>
+                      <span className="text-[10px] text-muted-foreground tabular-nums">{bets.length} bet{bets.length > 1 ? 's' : ''}</span>
+                      <span className={cn('text-xs font-bold tabular-nums', riskColors[risk])}>${stake}</span>
+                      <div className="w-16">
+                        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className={cn('h-full rounded-full transition-all', risk === 'red' ? 'bg-negative' : risk === 'yellow' ? 'bg-caution' : 'bg-positive')}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground tabular-nums w-10 text-right">{pct.toFixed(0)}%</span>
+                      <ChevronRight className={cn('h-3 w-3 text-muted-foreground transition-transform', expanded && 'rotate-90')} />
+                    </button>
+                    {expanded && (
+                      <div className="ml-8 mr-3 mb-2 space-y-1">
+                        {bets.map(b => (
+                          <div key={b.id} className="flex items-center gap-3 px-3 py-2 rounded bg-muted/30 text-[11px]">
+                            <span className="flex-1 font-medium">{b.player}</span>
+                            <span className="text-muted-foreground">{b.propType} {b.side} {b.line}</span>
+                            <span className="tabular-nums">{b.units}u</span>
+                            <span className="tabular-nums text-muted-foreground">${b.stake}</span>
+                            <span className={cn('text-[9px] font-bold', b.currentLine !== b.line ? (b.side === 'over' && b.currentLine > b.line ? 'text-negative' : 'text-positive') : 'text-muted-foreground')}>
+                              {b.currentLine !== b.line ? (
+                                <>{b.currentLine > b.line ? <ArrowUpRight className="h-3 w-3 inline" /> : <ArrowDownRight className="h-3 w-3 inline" />}{b.currentLine}</>
+                              ) : '—'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+
+        {/* Charts */}
+        <div className="space-y-4">
+          <div className="bg-card border border-border rounded-lg p-4">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-3">Distribution</p>
+            <ResponsiveContainer width="100%" height={180}>
+              <PieChart>
+                <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} innerRadius={40} strokeWidth={1} stroke="hsl(var(--border))">
+                  {chartData.map((_, i) => (
+                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                  ))}
+                </Pie>
+                <RTooltip
+                  contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 11 }}
+                  formatter={(value: number) => [`$${value}`, 'Stake']}
+                />
+                <Legend
+                  wrapperStyle={{ fontSize: 10 }}
+                  formatter={(value: string) => <span className="text-[10px] text-muted-foreground">{value}</span>}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="bg-card border border-border rounded-lg p-4">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-3">Stake by {GROUP_CONFIG[groupMode].label}</p>
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={barData} layout="vertical" margin={{ left: 0, right: 8 }}>
+                <XAxis type="number" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => `$${v}`} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} width={70} />
+                <Bar dataKey="dollars" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={16} />
+                <RTooltip
+                  contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 11 }}
+                  formatter={(value: number) => [`$${value}`, 'Stake']}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Open Positions Table ── */}
+      <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <p className="text-xs font-semibold">All Open Positions</p>
+          <span className="text-[10px] text-muted-foreground">{openBets.length} positions · ${totalStake} at risk</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-[11px]">
+            <thead>
+              <tr className="border-b border-border bg-muted/30">
+                {['Player', 'Game', 'Sport', 'Prop', 'Line', 'Curr.', 'Book', 'Stake', 'Edge', 'Conf', 'Payout'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {openBets.map(b => {
+                const lineMoved = b.currentLine !== b.line;
+                const lineGood = b.side === 'over' ? b.currentLine > b.line : b.currentLine < b.line;
+                return (
+                  <tr key={b.id} className="border-b border-border/40 hover:bg-muted/20 transition-colors">
+                    <td className="px-3 py-2.5 font-medium">{b.player}</td>
+                    <td className="px-3 py-2.5 text-muted-foreground">{b.game}</td>
+                    <td className="px-3 py-2.5"><span className="text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded">{b.sport}</span></td>
+                    <td className="px-3 py-2.5">{b.propType} <span className="text-muted-foreground">{b.side}</span></td>
+                    <td className="px-3 py-2.5 tabular-nums">{b.line}</td>
+                    <td className={cn('px-3 py-2.5 tabular-nums font-medium', lineMoved ? (lineGood ? 'text-negative' : 'text-positive') : 'text-muted-foreground')}>
+                      {b.currentLine}
+                      {lineMoved && (lineGood ? <ArrowUpRight className="h-3 w-3 inline ml-0.5" /> : <ArrowDownRight className="h-3 w-3 inline ml-0.5" />)}
+                    </td>
+                    <td className="px-3 py-2.5 text-muted-foreground">{b.sportsbook}</td>
+                    <td className="px-3 py-2.5 tabular-nums font-semibold">${b.stake}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-positive">+{b.edge}%</td>
+                    <td className="px-3 py-2.5 tabular-nums">{b.confidence}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-positive">${b.potentialPayout}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ── Risk Assessment ── */}
+      <div className="bg-card border border-border rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Info className="h-4 w-4 text-muted-foreground" />
+          <p className="text-xs font-semibold">Risk Assessment</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: 'Bankroll Risk', value: `${bankrollPct.toFixed(1)}%`, desc: bankrollPct > 15 ? 'Above recommended 15% limit' : 'Within safe range', risk: bankrollPct > 15 ? 'red' as const : bankrollPct > 10 ? 'yellow' as const : 'green' as const },
+            { label: 'Max Single Game', value: (() => { const byGame = groupBy(openBets, b => b.game); const max = Math.max(...Object.values(byGame).map(g => sumStake(g))); return `${((max / totalStake) * 100).toFixed(0)}%`; })(), desc: 'Concentration in highest game', risk: (() => { const byGame = groupBy(openBets, b => b.game); const max = Math.max(...Object.values(byGame).map(g => sumStake(g))); return (max / totalStake) > 0.4 ? 'red' as const : (max / totalStake) > 0.25 ? 'yellow' as const : 'green' as const; })() },
+            { label: 'Max Single Player', value: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = Math.max(...Object.values(byPlayer).map(g => sumStake(g))); return `${((max / totalStake) * 100).toFixed(0)}%`; })(), desc: 'Concentration in highest player', risk: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = Math.max(...Object.values(byPlayer).map(g => sumStake(g))); return (max / totalStake) > 0.35 ? 'red' as const : (max / totalStake) > 0.2 ? 'yellow' as const : 'green' as const; })() },
+            { label: 'Avg Confidence', value: `${(openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length).toFixed(0)}`, desc: 'Weighted avg across positions', risk: (openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length) >= 70 ? 'green' as const : 'yellow' as const },
+          ].map(item => (
+            <div key={item.label} className={cn('rounded-md p-3 border', riskBg[item.risk], item.risk === 'red' ? 'border-negative/20' : item.risk === 'yellow' ? 'border-caution/20' : 'border-positive/20')}>
+              <p className="text-[10px] text-muted-foreground">{item.label}</p>
+              <p className={cn('text-lg font-bold tabular-nums mt-1', riskColors[item.risk])}>{item.value}</p>
+              <p className="text-[9px] text-muted-foreground mt-0.5">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
