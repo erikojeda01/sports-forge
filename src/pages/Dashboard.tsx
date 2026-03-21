@@ -309,6 +309,9 @@ export default function Dashboard() {
                       )}
                     </td>
                     <td className="p-2.5 text-center">
+                      <WhyButton onClick={() => openWhy(p)} />
+                    </td>
+                    <td className="p-2.5 text-center">
                       <button
                         onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
                         className="p-1 rounded hover:bg-primary/10 transition-colors"
