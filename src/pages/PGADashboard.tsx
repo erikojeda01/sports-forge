@@ -22,7 +22,7 @@ const leaderboard = [
   { id: '6', player: 'Jon Rahm', score: -4, today: 0, thru: 13, sgTotal: 2.0, sgApp: 1.8, sgPutt: -0.4, form: 'cold' as const, note: 'Struggling on greens' },
   { id: '7', player: 'Patrick Cantlay', score: -3, today: -1, thru: 'F', sgTotal: 1.6, sgApp: 0.9, sgPutt: 0.5, form: 'neutral' as const, note: '' },
   { id: '8', player: 'Wyndham Clark', score: -3, today: -3, thru: 12, sgTotal: 1.5, sgApp: 0.8, sgPutt: 0.4, form: 'hot' as const, note: 'Moving day surge' },
-  { id: '9', player: 'Ludvig Åberg', score: -2, today: E, thru: 'F', sgTotal: 1.2, sgApp: 1.5, sgPutt: -0.6, form: 'neutral' as const, note: 'Approach elite, putter lag' },
+  { id: '9', player: 'Ludvig Åberg', score: -2, today: 0, thru: 'F', sgTotal: 1.2, sgApp: 1.5, sgPutt: -0.6, form: 'neutral' as const, note: 'Approach elite, putter lag' },
   { id: '10', player: 'Max Homa', score: -1, today: +1, thru: 15, sgTotal: 0.6, sgApp: 0.3, sgPutt: 0.1, form: 'cold' as const, note: 'Bogey streak on back 9' },
 ];
 
