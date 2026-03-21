@@ -4,6 +4,7 @@ import {
   Minus, TrendingUp, TrendingDown, BarChart3, Zap, Eye, Plus, ExternalLink, Star,
 } from 'lucide-react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { PlayerDetailPanel } from '@/components/mlb/PlayerDetailPanel';
 import { PitcherDetailPanel } from '@/components/mlb/PitcherDetailPanel';
 import { BullpenPanel } from '@/components/mlb/BullpenPanel';
