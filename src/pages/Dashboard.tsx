@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink, Zap, Eye, BarChart3 } from 'lucide-react';
+import { ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink, Zap, Eye, BarChart3, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
