@@ -500,7 +500,8 @@ export default function Dashboard() {
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
                 <th className="text-center p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
-                <th className="text-left p-2.5 font-medium border-l border-border/40">Book</th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40">Size</th>
+                <th className="text-left p-2.5 font-medium">Book</th>
                 <th className="text-left p-2.5 font-medium">Reason</th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Move <HelpTip term="lineMovement" /></span></th>
                 <th className="text-center p-2.5 font-medium">Flags</th>
