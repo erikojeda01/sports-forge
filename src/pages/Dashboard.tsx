@@ -409,7 +409,7 @@ export default function Dashboard() {
                 <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
 
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
+                <div className="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-border/50">
                   <div>
                     <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
                     <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
@@ -421,6 +421,10 @@ export default function Dashboard() {
                   <div>
                     <p className="text-[9px] text-muted-foreground uppercase">Risk</p>
                     <StatusBadge type={p.riskTier} className="text-[9px]" />
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Size</p>
+                    <SizingDisplay sizing={quickSize(p.edge, p.confidence, p.riskTier)} showDollars={false} />
                   </div>
                 </div>
 
