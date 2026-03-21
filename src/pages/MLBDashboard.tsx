@@ -104,6 +104,7 @@ export default function MLBDashboard() {
           onClose={() => setActiveDrawer(null)}
         />
       )}
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* Header */}
       <div className="flex items-end justify-between">
