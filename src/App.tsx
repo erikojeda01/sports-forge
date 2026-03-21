@@ -19,6 +19,7 @@ import FilmRoom from "./pages/FilmRoom";
 import Analytics from "./pages/Analytics";
 import SettingsPage from "./pages/Settings";
 import Discipline from "./pages/Discipline";
+import Portfolio from "./pages/Portfolio";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
