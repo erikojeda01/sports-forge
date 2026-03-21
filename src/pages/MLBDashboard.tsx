@@ -10,6 +10,7 @@ import { PitcherDetailPanel } from '@/components/mlb/PitcherDetailPanel';
 import { BullpenPanel } from '@/components/mlb/BullpenPanel';
 import { LineupPanel } from '@/components/mlb/LineupPanel';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { todaysGames, mlbPitcherMatchups, mlbBatterProps, topProps, lineDiscrepancies } from '@/lib/mock-data';
 
 const mlbGames = todaysGames.filter(g => g.sport === 'mlb');
@@ -61,6 +62,30 @@ export default function MLBDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
   const [activeTab, setActiveTab] = useState<'boards' | 'lineups' | 'bullpen'>('boards');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhyFromProp = (p: typeof mlbProps[0]) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.propType, side: p.side, line: p.line,
+      book: p.sportsbook, odds: p.odds, modelProjection: p.modelProjection, edge: p.edge,
+      confidence: p.confidence, risk: p.riskTier, recommendation: p.recommendation,
+      simHitRate: simSnapshotData.find(s => s.player === p.player)?.overPct,
+      reasonsFor: [p.rationale],
+      reasonsAgainst: ['Line may move', 'Sample size uncertainty'],
+      uncertaintyFlags: ['Game conditions could shift'],
+    });
+  };
+
+  const openWhyFromBatter = (bp: typeof mlbBatterProps[0]) => {
+    const rec = bp.confidence >= 75 ? 'strong' as const : bp.confidence >= 60 ? 'lean' as const : 'pass' as const;
+    setWhyData({
+      player: bp.player, team: bp.team, prop: bp.propType, side: 'over', line: bp.line,
+      book: bp.sportsbook, modelProjection: bp.modelProjection, edge: bp.edge,
+      confidence: bp.confidence, risk: bp.confidence >= 70 ? 'low' : 'medium', recommendation: rec,
+      reasonsFor: bp.notes ? [bp.notes] : ['Favorable matchup context'],
+      reasonsAgainst: ['Variance in small-sample props'],
+    });
+  };
 
   const filteredBatters = mlbBatterProps
     .filter(bp => activeBatterFilter === 'All' || bp.propType === activeBatterFilter)
@@ -79,6 +104,7 @@ export default function MLBDashboard() {
           onClose={() => setActiveDrawer(null)}
         />
       )}
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* Header */}
       <div className="flex items-end justify-between">
@@ -132,6 +158,7 @@ export default function MLBDashboard() {
                 <th className="text-left p-2.5 font-medium border-l border-border/40">Best Book</th>
                 <th className="text-center p-2.5 font-medium">Odds</th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Sim O% <HelpTip term="simulation" /></span></th>
+                <th className="text-center p-2.5 font-medium">Why</th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>
             </thead>
@@ -181,6 +208,9 @@ export default function MLBDashboard() {
                           <span className="text-[10px] tabular-nums text-positive font-semibold">{sim.overPct.toFixed(0)}%</span>
                         </div>
                       )}
+                    </td>
+                    <td className="p-2.5 text-center">
+                      <WhyButton onClick={() => openWhyFromProp(p)} />
                     </td>
                     <td className="p-2.5 text-center">
                       <button
@@ -334,12 +364,21 @@ export default function MLBDashboard() {
                             <StatusBadge type={rec} className="text-[9px]" />
                           </td>
                           <td className="p-2.5 text-center">
-                            <button
-                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
-                              className="p-1 rounded hover:bg-primary/10 transition-colors"
-                            >
-                              <ExternalLink className="h-3 w-3 text-primary" />
-                            </button>
+                            <div className="flex items-center justify-center gap-1">
+                              <WhyButton onClick={() => setWhyData({
+                                player: pm.pitcher, team: pm.team, prop: 'Strikeouts', side: 'over', line: pm.kLine,
+                                book: 'FanDuel', modelProjection: pm.modelK, edge: kEdge,
+                                confidence: pm.confidence, risk: pm.confidence >= 70 ? 'low' : 'medium', recommendation: rec,
+                                reasonsFor: [pm.matchupSummary, `Opp K rate: ${pm.oppKRate}%`],
+                                reasonsAgainst: [pm.pitchCountNotes || 'Pitch count could limit upside'],
+                              })} />
+                              <button
+                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
+                                className="p-1 rounded hover:bg-primary/10 transition-colors"
+                              >
+                                <ExternalLink className="h-3 w-3 text-primary" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {isExpanded && (
@@ -455,12 +494,15 @@ export default function MLBDashboard() {
                             {mvmt === 'stable' && <Minus className="h-3 w-3 text-muted-foreground mx-auto" />}
                           </td>
                           <td className="p-2.5 text-center">
-                            <button
-                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
-                              className="p-1 rounded hover:bg-primary/10 transition-colors"
-                            >
-                              <ExternalLink className="h-3 w-3 text-primary" />
-                            </button>
+                            <div className="flex items-center justify-center gap-1">
+                              <WhyButton onClick={() => openWhyFromBatter(bp)} />
+                              <button
+                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
+                                className="p-1 rounded hover:bg-primary/10 transition-colors"
+                              >
+                                <ExternalLink className="h-3 w-3 text-primary" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {isExpanded && (

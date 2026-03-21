@@ -10,6 +10,7 @@ import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart,
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
 import { HelpTip } from '@/components/HelpTip';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
 import type { Recommendation, RiskTier } from '@/lib/types';
 
@@ -74,6 +75,19 @@ export default function Dashboard() {
   const mlbGames = todaysGames.filter(g => g.sport === 'mlb');
   const nbaGames = todaysGames.filter(g => g.sport === 'nba');
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhy = (p: typeof topProps[0]) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.propType, side: p.side, line: p.line,
+      book: p.sportsbook, odds: p.odds, modelProjection: p.modelProjection, edge: p.edge,
+      confidence: p.confidence, risk: p.riskTier, recommendation: p.recommendation,
+      simHitRate: Math.round(50 + p.edge * 1.5),
+      reasonsFor: [p.rationale],
+      reasonsAgainst: riskFlags[p.player]?.length ? riskFlags[p.player].map(f => `Risk flag: ${f}`) : ['No major concerns identified'],
+      uncertaintyFlags: ['Line may move before game time'],
+    });
+  };
 
   return (
     <div className="space-y-4 max-w-[1440px]">
@@ -85,6 +99,7 @@ export default function Dashboard() {
           onClose={() => setActiveDrawer(null)}
         />
       )}
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* ─── HEADER + QUICK ACTIONS ─── */}
       <div className="flex items-start justify-between">
@@ -234,6 +249,7 @@ export default function Dashboard() {
                 <th className="text-left p-2.5 font-medium">Reason</th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Move <HelpTip term="lineMovement" /></span></th>
                 <th className="text-center p-2.5 font-medium">Flags</th>
+                <th className="text-center p-2.5 font-medium">Why</th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>
             </thead>
@@ -291,6 +307,9 @@ export default function Dashboard() {
                       ) : (
                         <Shield className="h-3 w-3 text-positive/50 mx-auto" />
                       )}
+                    </td>
+                    <td className="p-2.5 text-center">
+                      <WhyButton onClick={() => openWhy(p)} />
                     </td>
                     <td className="p-2.5 text-center">
                       <button

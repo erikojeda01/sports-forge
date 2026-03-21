@@ -1,6 +1,7 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
 import { HelpTip } from '@/components/HelpTip';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle, Shield, BarChart3, CheckCircle, XCircle } from 'lucide-react';
 
 const nflGames = [
@@ -197,9 +198,22 @@ export default function NFLDashboard() {
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
   const [expandedQB, setExpandedQB] = useState<string | null>(null);
   const [tab, setTab] = useState<'skill' | 'qb'>('skill');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhyNFL = (p: { player: string; team: string; prop: string; side: 'over' | 'under'; line: number; book: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number; reasonsFor: string[]; reasonsAgainst: string[]; flags: string[] }) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.prop, side: p.side, line: p.line,
+      book: p.book, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk, recommendation: p.recommendation,
+      simHitRate: p.overHit,
+      reasonsFor: p.reasonsFor, reasonsAgainst: p.reasonsAgainst,
+      uncertaintyFlags: p.flags.length ? p.flags : undefined,
+    });
+  };
 
   return (
     <div className="space-y-5 max-w-[1400px]">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       <div className="flex items-end justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -235,6 +249,7 @@ export default function NFLDashboard() {
                 <th className="text-left p-3 font-medium">Risk</th>
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Best Book</th>
+                <th className="text-center p-3 font-medium">Why</th>
               </tr>
             </thead>
             <tbody>
@@ -253,6 +268,7 @@ export default function NFLDashboard() {
                   <td className="p-3"><StatusBadge type={p.risk} /></td>
                   <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                   <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
+                  <td className="p-3 text-center"><WhyButton onClick={() => openWhyNFL(p)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -322,7 +338,8 @@ export default function NFLDashboard() {
                   <th className="text-center p-3 font-medium">Move</th>
                   <th className="text-left p-3 font-medium">Risk</th>
                   <th className="text-left p-3 font-medium">Signal</th>
-                  <th className="text-left p-3 font-medium">Book</th>
+                   <th className="text-left p-3 font-medium">Book</th>
+                   <th className="text-center p-3 font-medium">Why</th>
                 </tr>
               </thead>
               <tbody>
@@ -346,6 +363,7 @@ export default function NFLDashboard() {
                       <td className="p-3"><StatusBadge type={p.risk} /></td>
                       <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                       <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
+                      <td className="p-3 text-center"><WhyButton onClick={() => openWhyNFL(p)} /></td>
                     </tr>
                     {expandedSkill === p.id && <tr><td colSpan={17}><SkillDetail p={p} /></td></tr>}
                   </Fragment>
@@ -371,7 +389,8 @@ export default function NFLDashboard() {
                   <th className="text-center p-3 font-medium">Move</th>
                   <th className="text-left p-3 font-medium">Risk</th>
                   <th className="text-left p-3 font-medium">Signal</th>
-                  <th className="text-left p-3 font-medium">Book</th>
+                   <th className="text-left p-3 font-medium">Book</th>
+                   <th className="text-center p-3 font-medium">Why</th>
                 </tr>
               </thead>
               <tbody>
@@ -394,8 +413,9 @@ export default function NFLDashboard() {
                       <td className="p-3"><StatusBadge type={p.risk} /></td>
                       <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                       <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
+                      <td className="p-3 text-center"><WhyButton onClick={() => openWhyNFL(p)} /></td>
                     </tr>
-                    {expandedQB === p.id && <tr><td colSpan={16}><QBDetail p={p} /></td></tr>}
+                    {expandedQB === p.id && <tr><td colSpan={17}><QBDetail p={p} /></td></tr>}
                   </Fragment>
                 ))}
               </tbody>

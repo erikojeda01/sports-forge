@@ -1,6 +1,7 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
 import { HelpTip } from '@/components/HelpTip';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
 /* ─── MOCK DATA ─── */
@@ -184,12 +185,25 @@ function NBAPlayerDetail({ p }: { p: typeof nbaProps[0] }) {
 export default function NBADashboard() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhy = (p: typeof nbaProps[0]) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.prop, side: p.side, line: p.line,
+      book: p.book, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk, recommendation: p.recommendation,
+      simHitRate: p.overHit,
+      reasonsFor: p.reasonsFor, reasonsAgainst: p.reasonsAgainst,
+      uncertaintyFlags: p.flags.length ? p.flags : undefined,
+    });
+  };
 
   const propTypes = ['All', 'Points', 'Rebounds', 'Assists', 'PRA', 'Threes', 'Points+Assists'];
   const filteredProps = propFilter === 'All' ? nbaProps : nbaProps.filter(p => p.prop === propFilter);
 
   return (
     <div className="space-y-5 max-w-[1400px]">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       {/* Header */}
       <div className="flex items-end justify-between">
         <div>
@@ -230,6 +244,7 @@ export default function NBADashboard() {
                 <th className="text-left p-3 font-medium">Risk</th>
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Best Book</th>
+                <th className="text-center p-3 font-medium">Why</th>
               </tr>
             </thead>
             <tbody>
@@ -247,6 +262,7 @@ export default function NBADashboard() {
                   <td className="p-3"><StatusBadge type={p.risk} /></td>
                   <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                   <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
+                  <td className="p-3 text-center"><WhyButton onClick={() => openWhy(p)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -326,6 +342,7 @@ export default function NBADashboard() {
                 <th className="text-left p-3 font-medium">Risk</th>
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Best Book</th>
+                <th className="text-center p-3 font-medium">Why</th>
               </tr>
             </thead>
             <tbody>
@@ -354,6 +371,7 @@ export default function NBADashboard() {
                     <td className="p-3"><StatusBadge type={p.risk} /></td>
                     <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                     <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
+                    <td className="p-3 text-center"><WhyButton onClick={() => openWhy(p)} /></td>
                   </tr>
                   {expandedRow === p.id && (
                     <tr>
