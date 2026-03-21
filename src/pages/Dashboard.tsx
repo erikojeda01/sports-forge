@@ -136,6 +136,12 @@ export default function Dashboard() {
         />
       )}
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
+      {showCompare && canCompare && (
+        <CompareBets
+          bets={comparePair as [PropOpportunity, PropOpportunity]}
+          onClose={() => { setShowCompare(false); setCompareIds(new Set()); }}
+        />
+      )}
 
       {/* ─── HEADER + QUICK ACTIONS ─── */}
       <div className="flex items-start justify-between">
