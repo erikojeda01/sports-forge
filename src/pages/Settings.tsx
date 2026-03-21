@@ -399,7 +399,7 @@ export default function SettingsPage() {
         <FieldRow label="User" value="admin@silentedge.io" />
         <FieldRow label="Last Login" value="2026-03-21 08:14 AM" />
         <FieldRow label="Session" value="Active" />
-        <button className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>
+        <button onClick={() => toast.info('Reset Password', { description: 'Password reset requires authentication backend. Feature available when connected.' })} className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>
       </Section>
     </div>
   );
