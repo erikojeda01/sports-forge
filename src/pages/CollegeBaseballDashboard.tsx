@@ -157,8 +157,8 @@ export default function CollegeBaseballDashboard() {
                 <td className="py-2 px-3 font-medium">{e.player}</td><td className="py-2 px-3 text-muted-foreground">{e.prop}</td>
                 <td className="py-2 px-3 text-center"><span className={`text-[10px] font-bold uppercase ${e.side === 'over' ? 'text-positive' : 'text-negative'}`}>{e.side}</span></td>
                 <td className="py-2 px-3 text-center tabular-nums">{e.line}</td><td className="py-2 px-3 text-center tabular-nums font-semibold">{e.model}</td>
-                <td className="py-2 px-3 text-center"><EdgeDisplay edge={e.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={e.confidence} /></td>
-                <td className="py-2 px-3 text-center tabular-nums font-medium">{e.simHit}%</td><td className="py-2 px-3 text-center"><StatusBadge status={e.signal} /></td>
+                <td className="py-2 px-3 text-center"><EdgeDisplay value={e.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={e.confidence} /></td>
+                <td className="py-2 px-3 text-center tabular-nums font-medium">{e.simHit}%</td><td className="py-2 px-3 text-center"><StatusBadge type={e.signal} /></td>
                 <td className="py-2 px-3 text-center text-muted-foreground">{e.book}</td>
               </tr>
             ))}</tbody>
@@ -182,9 +182,9 @@ export default function CollegeBaseballDashboard() {
                   <td className="py-2 px-3 text-center"><span className={`text-[10px] font-bold ${p.hand === 'L' ? 'text-blue-400' : 'text-orange-400'}`}>{p.hand}</span></td>
                   <td className="py-2 px-3 text-center tabular-nums font-semibold">{p.kLine}</td><td className="py-2 px-3 text-center tabular-nums font-semibold">{p.kModel}</td>
                   <td className="py-2 px-3 text-center tabular-nums">{p.outsLine}</td><td className="py-2 px-3 text-center tabular-nums">{p.erLine}</td>
-                  <td className="py-2 px-3 text-center"><EdgeDisplay edge={p.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={p.confidence} /></td>
+                  <td className="py-2 px-3 text-center"><EdgeDisplay value={p.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={p.confidence} /></td>
                   <td className="py-2 px-3 text-center"><VolatilityBadge level={p.volatility} /></td>
-                  <td className="py-2 px-3 text-center"><StatusBadge status={p.recommendation} /></td>
+                  <td className="py-2 px-3 text-center"><StatusBadge type={p.recommendation} /></td>
                   <td className="py-2 px-3 text-center text-muted-foreground">{p.bestBook}</td>
                   <td className="py-2 px-3 text-center"><MovementIcon dir={p.movement} /></td>
                 </tr>
@@ -213,9 +213,9 @@ export default function CollegeBaseballDashboard() {
                   <td className="py-2 px-3">{b.prop}</td>
                   <td className="py-2 px-3 text-center"><span className={`text-[10px] font-bold uppercase ${b.side === 'over' ? 'text-positive' : 'text-negative'}`}>{b.side}</span></td>
                   <td className="py-2 px-3 text-center tabular-nums font-semibold">{b.line}</td><td className="py-2 px-3 text-center tabular-nums font-semibold">{b.model}</td>
-                  <td className="py-2 px-3 text-center"><EdgeDisplay edge={b.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={b.confidence} /></td>
+                  <td className="py-2 px-3 text-center"><EdgeDisplay value={b.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={b.confidence} /></td>
                   <td className="py-2 px-3 text-center"><VolatilityBadge level={b.volatility} /></td>
-                  <td className="py-2 px-3 text-center"><StatusBadge status={b.recommendation} /></td>
+                  <td className="py-2 px-3 text-center"><StatusBadge type={b.recommendation} /></td>
                   <td className="py-2 px-3 text-center text-muted-foreground">{b.bestBook}</td>
                 </tr>
                 {expandedBatter === b.id && (

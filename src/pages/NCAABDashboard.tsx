@@ -154,8 +154,8 @@ export default function NCAABDashboard() {
                 <td className="py-2 px-3 font-medium">{e.player}</td><td className="py-2 px-3 text-muted-foreground">{e.prop}</td>
                 <td className="py-2 px-3 text-center"><span className={`text-[10px] font-bold uppercase ${e.side === 'over' || e.side === 'away' ? 'text-positive' : 'text-negative'}`}>{e.side}</span></td>
                 <td className="py-2 px-3 text-center tabular-nums">{e.line}</td><td className="py-2 px-3 text-center tabular-nums font-semibold">{e.model}</td>
-                <td className="py-2 px-3 text-center"><EdgeDisplay edge={e.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={e.confidence} /></td>
-                <td className="py-2 px-3 text-center tabular-nums font-medium">{e.simHit}%</td><td className="py-2 px-3 text-center"><StatusBadge status={e.signal} /></td>
+                <td className="py-2 px-3 text-center"><EdgeDisplay value={e.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={e.confidence} /></td>
+                <td className="py-2 px-3 text-center tabular-nums font-medium">{e.simHit}%</td><td className="py-2 px-3 text-center"><StatusBadge type={e.signal} /></td>
                 <td className="py-2 px-3 text-center text-muted-foreground">{e.book}</td>
               </tr>
             ))}</tbody>
@@ -176,10 +176,10 @@ export default function NCAABDashboard() {
                 <tr className="border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors" onClick={() => setExpandedGame(expandedGame === g.id ? null : g.id)}>
                   <td className="py-2 px-3 font-medium flex items-center gap-1.5">{expandedGame === g.id ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3 text-muted-foreground" />}{g.matchup}</td>
                   <td className="py-2 px-3 text-center tabular-nums font-semibold">{g.spread}</td><td className="py-2 px-3 text-center tabular-nums">{g.model}</td>
-                  <td className="py-2 px-3 text-center"><EdgeDisplay edge={g.edge} /></td><td className="py-2 px-3 text-center tabular-nums">{g.total}</td>
+                  <td className="py-2 px-3 text-center"><EdgeDisplay value={g.edge} /></td><td className="py-2 px-3 text-center tabular-nums">{g.total}</td>
                   <td className="py-2 px-3 text-center text-muted-foreground">{g.tempoNote.split('—')[0].trim()}</td>
                   <td className="py-2 px-3 text-center"><ConfidenceBar value={g.confidence} /></td><td className="py-2 px-3 text-center"><VolatilityBadge level={g.volatility} /></td>
-                  <td className="py-2 px-3 text-center"><StatusBadge status={g.signal} /></td><td className="py-2 px-3 text-center text-muted-foreground text-[10px]">{g.bestBook} ({g.bestSpread})</td>
+                  <td className="py-2 px-3 text-center"><StatusBadge type={g.signal} /></td><td className="py-2 px-3 text-center text-muted-foreground text-[10px]">{g.bestBook} ({g.bestSpread})</td>
                   <td className="py-2 px-3 text-center"><MovementIcon dir={g.movement} /></td>
                 </tr>
                 {expandedGame === g.id && (
@@ -216,9 +216,9 @@ export default function NCAABDashboard() {
                   <td className="py-2 px-3 text-muted-foreground">{p.team}</td><td className="py-2 px-3 text-muted-foreground">{p.opp}</td><td className="py-2 px-3">{p.prop}</td>
                   <td className="py-2 px-3 text-center"><span className={`text-[10px] font-bold uppercase ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side}</span></td>
                   <td className="py-2 px-3 text-center tabular-nums font-semibold">{p.line}</td><td className="py-2 px-3 text-center tabular-nums font-semibold">{p.model}</td>
-                  <td className="py-2 px-3 text-center"><EdgeDisplay edge={p.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={p.confidence} /></td>
+                  <td className="py-2 px-3 text-center"><EdgeDisplay value={p.edge} /></td><td className="py-2 px-3 text-center"><ConfidenceBar value={p.confidence} /></td>
                   <td className="py-2 px-3 text-center tabular-nums text-muted-foreground">{p.minutes}</td><td className="py-2 px-3 text-center tabular-nums text-muted-foreground">{p.usage}%</td>
-                  <td className="py-2 px-3 text-center"><StatusBadge status={p.recommendation} /></td><td className="py-2 px-3 text-center"><MovementIcon dir={p.movement} /></td>
+                  <td className="py-2 px-3 text-center"><StatusBadge type={p.recommendation} /></td><td className="py-2 px-3 text-center"><MovementIcon dir={p.movement} /></td>
                 </tr>
                 {expandedProp === p.id && <tr><td colSpan={13}><PropDetail p={p} /></td></tr>}
               </Fragment>
