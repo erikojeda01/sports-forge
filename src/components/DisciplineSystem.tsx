@@ -421,6 +421,67 @@ function GuardrailsTab() {
   );
 }
 
+function SessionsTab() {
+  const pastSessions = [
+    { date: 'Mar 20', bets: 4, record: '3W–1L', pnl: 145, roi: 18.1, discipline: 82, bestBet: 'Ohtani TB O1.5', worstBet: 'Tatum Pts O27.5', summary: 'Disciplined session. Stayed within limits. Strong MLB focus paid off.' },
+    { date: 'Mar 19', bets: 6, record: '3W–3L', pnl: -25, roi: -2.1, discipline: 61, bestBet: 'Judge HR O0.5', worstBet: 'Late NBA parlay', summary: 'Exceeded bet limit by 1. Late NBA bets dragged down performance.' },
+    { date: 'Mar 18', bets: 3, record: '2W–1L', pnl: 95, roi: 15.8, discipline: 91, bestBet: 'Valdez K O5.5', worstBet: 'Minor loss on low-edge play', summary: 'Excellent discipline. Only took high-confidence plays.' },
+    { date: 'Mar 17', bets: 5, record: '2W–3L', pnl: -110, roi: -11.0, discipline: 48, bestBet: 'Cole K O6.5', worstBet: 'Chased losses with 2 extra bets', summary: 'Tilt detected after 2nd loss. Added 2 unplanned bets that both lost.' },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        {[
+          { label: 'Avg Session ROI', value: '+5.2%', color: 'text-positive' },
+          { label: 'Avg Discipline', value: '70.5', color: 'text-caution' },
+          { label: 'Total Sessions', value: '12', color: '' },
+          { label: 'Best Session', value: '+$215', color: 'text-positive' },
+        ].map(s => (
+          <div key={s.label} className="bg-card border border-border rounded-lg p-3">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{s.label}</p>
+            <p className={`text-lg font-bold tabular-nums mt-0.5 ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-card border border-border rounded-lg">
+        <div className="flex items-center gap-2 p-3.5 border-b border-border">
+          <Timer className="h-4 w-4 text-primary" />
+          <p className="text-xs font-semibold">Session History</p>
+        </div>
+        <div className="divide-y divide-border/40">
+          {pastSessions.map((s, i) => (
+            <div key={i} className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-bold">{s.date}</span>
+                  <span className="text-[10px] text-muted-foreground">{s.bets} bets · {s.record}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`text-sm font-black tabular-nums ${s.pnl >= 0 ? 'text-positive' : 'text-negative'}`}>
+                    {s.pnl >= 0 ? '+' : ''}${s.pnl}
+                  </span>
+                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                    s.discipline >= 80 ? 'bg-positive/10 text-positive' : s.discipline >= 60 ? 'bg-caution/10 text-caution' : 'bg-negative/10 text-negative'
+                  }`}>
+                    Discipline: {s.discipline}
+                  </span>
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">{s.summary}</p>
+              <div className="flex gap-4 mt-1.5 text-[10px]">
+                <span className="text-muted-foreground">Best: <span className="text-positive font-medium">{s.bestBet}</span></span>
+                <span className="text-muted-foreground">Worst: <span className="text-negative font-medium">{s.worstBet}</span></span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CoachTab() {
   return (
     <div className="space-y-3">
