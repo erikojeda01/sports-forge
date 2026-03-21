@@ -203,6 +203,7 @@ export default function NBADashboard() {
 
   return (
     <div className="space-y-5 max-w-[1400px]">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       {/* Header */}
       <div className="flex items-end justify-between">
         <div>
