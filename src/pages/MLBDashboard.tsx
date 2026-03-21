@@ -365,7 +365,7 @@ export default function MLBDashboard() {
                           </td>
                           <td className="p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <WhyButton onClick={() => setWhyData({
+                              <WhyButton quickReason={pm.matchupSummary.length > 40 ? pm.matchupSummary.slice(0, 38) + '…' : pm.matchupSummary} onClick={() => setWhyData({
                                 player: pm.pitcher, team: pm.team, prop: 'Strikeouts', side: 'over', line: pm.kLine,
                                 book: 'FanDuel', modelProjection: pm.modelK, edge: kEdge,
                                 confidence: pm.confidence, risk: pm.confidence >= 70 ? 'low' : 'medium', recommendation: rec,
