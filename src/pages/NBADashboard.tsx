@@ -1,5 +1,6 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
 /* ─── MOCK DATA ─── */

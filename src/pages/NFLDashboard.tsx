@@ -1,5 +1,6 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle, Shield, BarChart3, CheckCircle, XCircle } from 'lucide-react';
 
 const nflGames = [
