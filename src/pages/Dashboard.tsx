@@ -14,6 +14,8 @@ import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { CompareBets } from '@/components/CompareBets';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
+import { quickSize } from '@/lib/bet-sizing';
+import { SizingBadge, SizingDisplay, SizingTooltip } from '@/components/BetSizing';
 import type { PropOpportunity, Recommendation, RiskTier } from '@/lib/types';
 
 const openBets = betHistory.filter(b => b.status === 'open');
