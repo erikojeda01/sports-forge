@@ -1,5 +1,7 @@
 import { X, Trophy, AlertTriangle, Shield, TrendingUp, ChevronRight, Scale } from 'lucide-react';
 import { StatusBadge, EdgeDisplay } from '@/components/StatusBadge';
+import { SizingBadge } from '@/components/BetSizing';
+import { quickSize } from '@/lib/bet-sizing';
 import type { PropOpportunity } from '@/lib/types';
 
 interface CompareBetsProps {
