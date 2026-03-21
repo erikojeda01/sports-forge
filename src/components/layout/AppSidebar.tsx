@@ -105,8 +105,8 @@ export function AppSidebar() {
       </div>
       <SidebarContent className="pt-2">
         <NavGroup label="Overview" items={mainNav} />
-        <NavGroup label="Sports" items={sportNav as any} showSeason />
-        <NavGroup label="Tools" items={toolNav as any} />
+        <NavGroup label="Sports" items={sportNav} showSeason />
+        <NavGroup label="Tools" items={toolNav} />
       </SidebarContent>
       {!collapsed && (
         <div className="p-3 border-t border-sidebar-border">
