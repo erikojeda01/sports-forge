@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink, Zap, Eye, BarChart3, Info } from 'lucide-react';
+import {
+  ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink,
+  Zap, Eye, BarChart3, Info, Target, Play, Plus, RefreshCw, FileText,
+  AlertTriangle, ArrowUp, ArrowDown, Clock, Activity, Film, Shield,
+  ChevronDown, ChevronUp, Crosshair,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
-import type { Recommendation, RiskTier, BetStatus } from '@/lib/types';
+import type { Recommendation, RiskTier } from '@/lib/types';
 
 const openBets = betHistory.filter(b => b.status === 'open');
 const settledBets = betHistory.filter(b => b.status !== 'open');
@@ -15,18 +20,51 @@ const pushes = settledBets.filter(b => b.status === 'push').length;
 const totalPnl = settledBets.reduce((s, b) => s + (b.pnl || 0), 0);
 
 const sortedProps = [...topProps].sort((a, b) => b.edge - a.edge);
+const focusPlays = sortedProps.filter(p => p.recommendation === 'strong').slice(0, 4);
+
+// Mock edge movement data
+const edgeMovement = [
+  { player: 'Shohei Ohtani', prop: 'Total Bases O1.5', edge: 9.1, prevEdge: 7.4, direction: 'up' as const, book: 'Fanatics' },
+  { player: 'Aaron Judge', prop: 'Total Bases O1.5', edge: 8.2, prevEdge: 6.9, direction: 'up' as const, book: 'FanDuel' },
+  { player: 'Framber Valdez', prop: 'Strikeouts O5.5', edge: 7.1, prevEdge: 7.8, direction: 'down' as const, book: 'BetMGM' },
+  { player: 'Jayson Tatum', prop: 'Points O27.5', edge: 5.2, prevEdge: 6.1, direction: 'down' as const, book: 'DraftKings' },
+];
+
+const riskFlags: Record<string, string[]> = {
+  'Aaron Judge': ['Wind factor'],
+  'Mookie Betts': ['Day game after night'],
+  'Framber Valdez': [],
+  'Shohei Ohtani': [],
+  'Shota Imanaga': ['Pitch count watch'],
+  'Jayson Tatum': ['B2B risk'],
+  'Gerrit Cole': [],
+  'Ronald Acuña Jr.': ['Knee management'],
+};
+
+const filmHighlights = [
+  { player: 'Aaron Judge', note: 'Consistently squaring up breaking balls from LHP in last 3 games', impact: 'bullish' as const, sport: 'MLB' },
+  { player: 'Jayson Tatum', note: 'Drawing double teams more frequently, creating kick-out opportunities', impact: 'bearish' as const, sport: 'NBA' },
+  { player: 'Framber Valdez', note: 'Curveball spin rate up 4% — generating more whiffs in zone', impact: 'bullish' as const, sport: 'MLB' },
+];
+
+const systemInsights = [
+  { label: 'Strongest Sport', value: 'MLB', detail: '+14.2% ROI', trend: 'up' as const },
+  { label: 'Best Prop Type', value: 'Strikeouts', detail: '68% hit rate', trend: 'up' as const },
+  { label: 'Confidence Sweet Spot', value: '70–80', detail: '71% win rate', trend: 'up' as const },
+  { label: 'Weakest Market', value: 'H+R+RBI', detail: '−3.1% ROI', trend: 'down' as const },
+];
 
 function StatCard({ label, value, sub, trend }: { label: string; value: string; sub?: string; trend?: 'up' | 'down' | 'flat' }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-4">
-      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+    <div className="bg-card border border-border rounded-lg p-3.5">
+      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
       <div className="flex items-end gap-2">
-        <span className="text-xl font-semibold tabular-nums">{value}</span>
-        {trend === 'up' && <TrendingUp className="h-4 w-4 text-positive" />}
-        {trend === 'down' && <TrendingDown className="h-4 w-4 text-negative" />}
-        {trend === 'flat' && <Minus className="h-4 w-4 text-muted-foreground" />}
+        <span className="text-lg font-bold tabular-nums">{value}</span>
+        {trend === 'up' && <TrendingUp className="h-3.5 w-3.5 text-positive" />}
+        {trend === 'down' && <TrendingDown className="h-3.5 w-3.5 text-negative" />}
+        {trend === 'flat' && <Minus className="h-3.5 w-3.5 text-muted-foreground" />}
       </div>
-      {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
+      {sub && <p className="text-[10px] text-muted-foreground mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -37,7 +75,7 @@ export default function Dashboard() {
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
 
   return (
-    <div className="space-y-5 max-w-[1400px]">
+    <div className="space-y-4 max-w-[1440px]">
       {activeDrawer && (
         <PropDetailDrawer
           player={activeDrawer.player}
@@ -47,22 +85,106 @@ export default function Dashboard() {
         />
       )}
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-1">Today's overview and top opportunities</p>
+      {/* ─── HEADER + QUICK ACTIONS ─── */}
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Command Center</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">What should you do today?</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link to="/simulation" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
+            <Play className="h-3 w-3" /> Simulate
+          </Link>
+          <Link to="/tracker" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
+            <Plus className="h-3 w-3" /> Add Bet
+          </Link>
+          <Link to="/film" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
+            <Film className="h-3 w-3" /> Film Note
+          </Link>
+          <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors">
+            <RefreshCw className="h-3 w-3" /> Refresh
+          </button>
+        </div>
       </div>
 
-      {/* Summary Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      {/* ─── SUMMARY STATS ─── */}
+      <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5">
         <StatCard label="Open Bets" value={String(openBets.length)} sub={`$${openBets.reduce((s, b) => s + b.stake, 0)} at risk`} />
         <StatCard label="Win Rate" value={`${analyticsData.winRate}%`} trend="up" sub="Last 30 days" />
         <StatCard label="ROI" value={`${analyticsData.roi}%`} trend="up" />
-        <StatCard label="Total P&L" value={`$${totalPnl.toFixed(0)}`} trend={totalPnl > 0 ? 'up' : 'down'} />
+        <StatCard label="P&L" value={`$${totalPnl.toFixed(0)}`} trend={totalPnl > 0 ? 'up' : 'down'} />
         <StatCard label="Avg CLV" value={`+${analyticsData.avgCLV}%`} trend="up" />
-        <StatCard label="Record" value={`${wins}W-${losses}L-${pushes}P`} />
+        <StatCard label="Record" value={`${wins}W–${losses}L–${pushes}P`} />
       </div>
 
-      {/* ─── BEST EDGES TODAY ─── */}
+      {/* ─── TODAY'S FOCUS — TOP PLAYS ─── */}
+      <section>
+        <div className="flex items-center gap-2 mb-3">
+          <Target className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold">Today's Focus</h2>
+          <span className="text-[10px] text-muted-foreground">Top opportunities by edge × confidence</span>
+        </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {focusPlays.map((p, i) => (
+            <div key={p.id} className="bg-card border border-border rounded-lg p-4 relative group hover:border-primary/30 transition-colors">
+              <div className="absolute top-3 right-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted px-1.5 py-0.5 rounded">#{i + 1}</span>
+              </div>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{p.sport.toUpperCase()}</span>
+                <StatusBadge type={p.recommendation} />
+              </div>
+              <p className="font-bold text-sm">{p.player}</p>
+              <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
+
+              <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
+                <div>
+                  <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
+                  <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+                </div>
+                <div>
+                  <p className="text-[9px] text-muted-foreground uppercase">Conf</p>
+                  <p className={`text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
+                </div>
+                <div>
+                  <p className="text-[9px] text-muted-foreground uppercase">Book</p>
+                  <p className="text-xs font-medium text-primary">{p.sportsbook}</p>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
+
+              {riskFlags[p.player]?.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {riskFlags[p.player].map(f => (
+                    <span key={f} className="text-[9px] bg-caution/10 text-caution border border-caution/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                      <AlertTriangle className="h-2.5 w-2.5" />{f}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center gap-1.5 mt-3">
+                <button
+                  onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
+                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
+                >Analyze</button>
+                <Link
+                  to="/simulation"
+                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                >Simulate</Link>
+                <Link
+                  to="/tracker"
+                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                >+ Bet</Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ─── BEST EDGES TABLE ─── */}
       <section className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 p-4 border-b border-border">
           <Zap className="h-4 w-4 text-caution" />
@@ -72,14 +194,13 @@ export default function Dashboard() {
             <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
             <div className="absolute left-1/2 -translate-x-1/2 top-6 z-50 w-80 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150">
               <p className="font-semibold mb-1.5">How Best Edges Work</p>
-              <p className="text-muted-foreground leading-relaxed mb-2">Each row compares the sportsbook line vs. the model's projected outcome, showing expected edge, confidence, and risk level.</p>
-              <p className="text-muted-foreground leading-relaxed mb-2"><span className="text-foreground font-medium">Edge %</span> = difference between model probability and implied odds probability.</p>
+              <p className="text-muted-foreground leading-relaxed mb-2">Each row compares the sportsbook line vs. the model's projected outcome.</p>
+              <p className="text-muted-foreground leading-relaxed mb-2"><span className="text-foreground font-medium">Edge %</span> = model probability − implied probability.</p>
               <div className="space-y-1 text-muted-foreground">
                 <p><span className="text-positive font-medium">Strong Play</span> — high edge + high confidence</p>
-                <p><span className="text-caution font-medium">Lean</span> — moderate edge or higher uncertainty</p>
-                <p><span className="text-muted-foreground font-medium">Pass</span> — no clear advantage or too much risk</p>
+                <p><span className="text-caution font-medium">Lean</span> — moderate edge or uncertainty</p>
+                <p><span className="text-muted-foreground font-medium">Pass</span> — no clear advantage</p>
               </div>
-              <p className="text-muted-foreground/70 mt-2 text-[10px]">Ranked by edge. Always review context before placing a bet.</p>
             </div>
           </div>
           <span className="text-[10px] text-muted-foreground ml-auto">All sports · ranked by edge</span>
@@ -99,87 +220,265 @@ export default function Dashboard() {
                 <th className="text-center p-2.5 font-medium border-l border-border/40">Conf</th>
                 <th className="text-center p-2.5 font-medium">Risk</th>
                 <th className="text-left p-2.5 font-medium border-l border-border/40">Book</th>
+                <th className="text-left p-2.5 font-medium">Reason</th>
+                <th className="text-center p-2.5 font-medium">Move</th>
+                <th className="text-center p-2.5 font-medium">Flags</th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>
             </thead>
             <tbody>
-              {sortedProps.map((p) => (
-                <tr key={p.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
-                  <td className="p-2.5 pl-4"><StatusBadge type={p.recommendation} /></td>
-                  <td className="p-2.5"><span className="text-[10px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span></td>
-                  <td className="p-2.5">
-                    <div>
-                      <span className="font-semibold">{p.player}</span>
-                      <p className="text-[10px] text-muted-foreground">{p.game}</p>
-                    </div>
-                  </td>
-                  <td className="p-2.5 text-muted-foreground">{p.propType}</td>
-                  <td className="p-2.5 text-center">
-                    <span className={`text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
-                  </td>
-                  <td className="p-2.5 text-center tabular-nums border-l border-border/40">{p.line}</td>
-                  <td className="p-2.5 text-center tabular-nums font-bold">{p.modelProjection.toFixed(1)}</td>
-                  <td className="p-2.5 text-center">
-                    <span className={`tabular-nums text-sm font-black ${p.edge >= 7 ? 'text-positive' : p.edge >= 4 ? 'text-caution' : 'text-muted-foreground'}`}>
-                      +{p.edge.toFixed(1)}%
-                    </span>
-                  </td>
-                  <td className="p-2.5 text-center border-l border-border/40">
-                    <span className={`tabular-nums font-bold ${p.confidence >= 75 ? 'text-positive' : p.confidence >= 60 ? 'text-foreground' : 'text-muted-foreground'}`}>
-                      {p.confidence}
-                    </span>
-                  </td>
-                  <td className="p-2.5 text-center"><StatusBadge type={p.riskTier} className="text-[9px]" /></td>
-                  <td className="p-2.5 text-xs border-l border-border/40"><span className="text-primary font-medium">{p.sportsbook}</span></td>
-                  <td className="p-2.5 text-center">
-                    <button
-                      onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
-                      className="p-1 rounded hover:bg-primary/10 transition-colors"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5 text-primary" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {sortedProps.map((p) => {
+                const flags = riskFlags[p.player] || [];
+                const movement = edgeMovement.find(e => e.player === p.player);
+                return (
+                  <tr key={p.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
+                    <td className="p-2.5 pl-4"><StatusBadge type={p.recommendation} /></td>
+                    <td className="p-2.5"><span className="text-[10px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span></td>
+                    <td className="p-2.5">
+                      <div>
+                        <span className="font-semibold">{p.player}</span>
+                        <p className="text-[10px] text-muted-foreground">{p.game}</p>
+                      </div>
+                    </td>
+                    <td className="p-2.5 text-muted-foreground">{p.propType}</td>
+                    <td className="p-2.5 text-center">
+                      <span className={`text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
+                    </td>
+                    <td className="p-2.5 text-center tabular-nums border-l border-border/40">{p.line}</td>
+                    <td className="p-2.5 text-center tabular-nums font-bold">{p.modelProjection.toFixed(1)}</td>
+                    <td className="p-2.5 text-center">
+                      <span className={`tabular-nums text-sm font-black ${p.edge >= 7 ? 'text-positive' : p.edge >= 4 ? 'text-caution' : 'text-muted-foreground'}`}>
+                        +{p.edge.toFixed(1)}%
+                      </span>
+                    </td>
+                    <td className="p-2.5 text-center border-l border-border/40">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <div className="h-1 w-8 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${p.confidence >= 75 ? 'bg-positive' : p.confidence >= 60 ? 'bg-caution' : 'bg-muted-foreground'}`}
+                            style={{ width: `${p.confidence}%` }}
+                          />
+                        </div>
+                        <span className={`tabular-nums text-xs font-bold ${p.confidence >= 75 ? 'text-positive' : p.confidence >= 60 ? 'text-foreground' : 'text-muted-foreground'}`}>
+                          {p.confidence}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="p-2.5 text-center"><StatusBadge type={p.riskTier} className="text-[9px]" /></td>
+                    <td className="p-2.5 text-xs border-l border-border/40"><span className="text-primary font-medium">{p.sportsbook}</span></td>
+                    <td className="p-2.5 text-[11px] text-muted-foreground max-w-[160px] truncate">{p.rationale.split('.')[0]}</td>
+                    <td className="p-2.5 text-center">
+                      {movement ? (
+                        movement.direction === 'up'
+                          ? <ArrowUp className="h-3.5 w-3.5 text-positive mx-auto" />
+                          : <ArrowDown className="h-3.5 w-3.5 text-negative mx-auto" />
+                      ) : <Minus className="h-3 w-3 text-muted-foreground/40 mx-auto" />}
+                    </td>
+                    <td className="p-2.5 text-center">
+                      {flags.length > 0 ? (
+                        <span className="text-[9px] bg-caution/10 text-caution px-1.5 py-0.5 rounded whitespace-nowrap">{flags[0]}</span>
+                      ) : (
+                        <Shield className="h-3 w-3 text-positive/50 mx-auto" />
+                      )}
+                    </td>
+                    <td className="p-2.5 text-center">
+                      <button
+                        onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
+                        className="p-1 rounded hover:bg-primary/10 transition-colors"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 text-primary" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </section>
 
-      {/* Charts */}
-      <div className="grid lg:grid-cols-2 gap-4">
+      {/* ─── LIVE EDGE MOVEMENT + SYSTEM INSIGHTS ─── */}
+      <div className="grid lg:grid-cols-2 gap-3">
+        {/* Live Edge Movement */}
+        <section className="bg-card border border-border rounded-lg">
+          <div className="flex items-center gap-2 p-3.5 border-b border-border">
+            <Activity className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-semibold">Live Edge Movement</h2>
+          </div>
+          <div className="divide-y divide-border/40">
+            {edgeMovement.map((em, i) => {
+              const delta = em.edge - em.prevEdge;
+              const isUp = delta > 0;
+              return (
+                <div key={i} className="flex items-center gap-3 px-4 py-3">
+                  <div className={`flex items-center justify-center h-6 w-6 rounded ${isUp ? 'bg-positive/10' : 'bg-negative/10'}`}>
+                    {isUp ? <ArrowUp className="h-3.5 w-3.5 text-positive" /> : <ArrowDown className="h-3.5 w-3.5 text-negative" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold">{em.player}</p>
+                    <p className="text-[10px] text-muted-foreground">{em.prop} · {em.book}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className={`text-sm font-black tabular-nums ${isUp ? 'text-positive' : 'text-negative'}`}>
+                      {isUp ? '+' : ''}{delta.toFixed(1)}%
+                    </p>
+                    <p className="text-[10px] text-muted-foreground tabular-nums">
+                      {em.prevEdge.toFixed(1)}% → {em.edge.toFixed(1)}%
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* System Insights */}
+        <section className="bg-card border border-border rounded-lg">
+          <div className="flex items-center gap-2 p-3.5 border-b border-border">
+            <Crosshair className="h-4 w-4 text-caution" />
+            <h2 className="text-sm font-semibold">System Insights</h2>
+            <span className="text-[10px] text-muted-foreground ml-auto">Based on your history</span>
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-border/40">
+            {systemInsights.map((si, i) => (
+              <div key={i} className={`p-4 ${i >= 2 ? 'border-t border-border/40' : ''}`}>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{si.label}</p>
+                <p className="text-sm font-bold mt-1">{si.value}</p>
+                <div className="flex items-center gap-1 mt-0.5">
+                  {si.trend === 'up' ? <TrendingUp className="h-3 w-3 text-positive" /> : <TrendingDown className="h-3 w-3 text-negative" />}
+                  <span className={`text-xs tabular-nums font-medium ${si.trend === 'up' ? 'text-positive' : 'text-negative'}`}>{si.detail}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* ─── OPEN BETS + FILM HIGHLIGHTS ─── */}
+      <div className="grid lg:grid-cols-3 gap-3">
+        {/* Open Bets — Enhanced */}
+        <section className="lg:col-span-2 bg-card border border-border rounded-lg">
+          <div className="flex items-center justify-between p-3.5 border-b border-border">
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-semibold">Open Positions</h2>
+              <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{openBets.length}</span>
+            </div>
+            <Link to="/tracker" className="text-[10px] text-primary hover:underline font-medium">Full Tracker →</Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <th className="text-left p-2.5 pl-4 font-medium">Player</th>
+                  <th className="text-left p-2.5 font-medium">Prop</th>
+                  <th className="text-center p-2.5 font-medium">Side</th>
+                  <th className="text-center p-2.5 font-medium border-l border-border/40">Bet Line</th>
+                  <th className="text-center p-2.5 font-medium">Current</th>
+                  <th className="text-center p-2.5 font-medium">Δ</th>
+                  <th className="text-center p-2.5 font-medium border-l border-border/40">Edge</th>
+                  <th className="text-center p-2.5 font-medium">Conf</th>
+                  <th className="text-right p-2.5 font-medium border-l border-border/40">Stake</th>
+                </tr>
+              </thead>
+              <tbody>
+                {openBets.map((b) => {
+                  const currentLine = b.line + (Math.random() > 0.5 ? 0.5 : -0.5);
+                  const lineDelta = currentLine - b.line;
+                  return (
+                    <tr key={b.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
+                      <td className="p-2.5 pl-4 font-semibold">{b.player}</td>
+                      <td className="p-2.5 text-muted-foreground">{b.propType}</td>
+                      <td className="p-2.5 text-center">
+                        <span className={`text-xs font-bold ${b.side === 'over' ? 'text-positive' : 'text-negative'}`}>{b.side.toUpperCase()}</span>
+                      </td>
+                      <td className="p-2.5 text-center tabular-nums border-l border-border/40">{b.line}</td>
+                      <td className="p-2.5 text-center tabular-nums font-medium">{currentLine.toFixed(1)}</td>
+                      <td className="p-2.5 text-center">
+                        <span className={`text-[11px] tabular-nums font-bold ${lineDelta > 0 ? (b.side === 'over' ? 'text-negative' : 'text-positive') : (b.side === 'over' ? 'text-positive' : 'text-negative')}`}>
+                          {lineDelta > 0 ? '+' : ''}{lineDelta.toFixed(1)}
+                        </span>
+                      </td>
+                      <td className="p-2.5 text-center border-l border-border/40"><EdgeDisplay value={b.edge} /></td>
+                      <td className="p-2.5 text-center">
+                        <div className="flex items-center justify-center gap-1">
+                          <div className="h-1 w-6 rounded-full bg-muted overflow-hidden">
+                            <div className={`h-full rounded-full ${b.confidence >= 75 ? 'bg-positive' : b.confidence >= 60 ? 'bg-caution' : 'bg-muted-foreground'}`} style={{ width: `${b.confidence}%` }} />
+                          </div>
+                          <span className="text-[11px] tabular-nums">{b.confidence}</span>
+                        </div>
+                      </td>
+                      <td className="p-2.5 text-right tabular-nums font-medium border-l border-border/40">${b.stake}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Film Impact Highlights */}
+        <section className="bg-card border border-border rounded-lg">
+          <div className="flex items-center gap-2 p-3.5 border-b border-border">
+            <Film className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-semibold">Film Insights</h2>
+          </div>
+          <div className="divide-y divide-border/40">
+            {filmHighlights.map((fh, i) => (
+              <div key={i} className="p-3.5">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-[9px] font-bold uppercase text-muted-foreground">{fh.sport}</span>
+                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                    fh.impact === 'bullish' ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative'
+                  }`}>
+                    {fh.impact.toUpperCase()}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold">{fh.player}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{fh.note}</p>
+              </div>
+            ))}
+            <div className="p-3.5">
+              <Link to="/film" className="text-[10px] text-primary hover:underline font-medium">View all film insights →</Link>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ─── CHARTS ─── */}
+      <div className="grid lg:grid-cols-2 gap-3">
         <div className="bg-card border border-border rounded-lg p-4">
           <h2 className="text-sm font-semibold mb-3">Bankroll Trend</h2>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={160}>
             <AreaChart data={analyticsData.bankrollHistory}>
               <defs>
                 <linearGradient id="bankGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(142,71%,45%)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="hsl(142,71%,45%)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(var(--positive))" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="hsl(var(--positive))" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(215,12%,50%)' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: 'hsl(215,12%,50%)' }} axisLine={false} tickLine={false} domain={['dataMin - 200', 'dataMax + 200']} />
-              <Tooltip contentStyle={{ background: 'hsl(222,22%,11%)', border: '1px solid hsl(220,14%,18%)', borderRadius: '6px', fontSize: 12 }} />
-              <Area type="monotone" dataKey="value" stroke="hsl(142,71%,45%)" fill="url(#bankGrad)" strokeWidth={2} />
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} domain={['dataMin - 200', 'dataMax + 200']} />
+              <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '6px', fontSize: 12 }} />
+              <Area type="monotone" dataKey="value" stroke="hsl(var(--positive))" fill="url(#bankGrad)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
         <div className="bg-card border border-border rounded-lg p-4">
           <h2 className="text-sm font-semibold mb-3">CLV Trend</h2>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={160}>
             <LineChart data={analyticsData.clvHistory}>
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(215,12%,50%)' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: 'hsl(215,12%,50%)' }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: 'hsl(222,22%,11%)', border: '1px solid hsl(220,14%,18%)', borderRadius: '6px', fontSize: 12 }} />
-              <Line type="monotone" dataKey="clv" stroke="hsl(38,90%,50%)" strokeWidth={2} dot={{ r: 3 }} />
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '6px', fontSize: 12 }} />
+              <Line type="monotone" dataKey="clv" stroke="hsl(var(--caution))" strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Today's Slate */}
-      <div>
+      {/* ─── TODAY'S SLATE ─── */}
+      <section>
         <h2 className="text-sm font-semibold mb-3">Today's Slate</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
           {[...mlbGames, ...nbaGames].map((g) => (
@@ -203,86 +502,49 @@ export default function Dashboard() {
             </Link>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Open Bets */}
-      <div className="bg-card border border-border rounded-lg">
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <h2 className="text-sm font-semibold">Open Bets</h2>
-          <Link to="/tracker" className="text-xs text-primary hover:underline">View All</Link>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground">
-                <th className="text-left p-3 font-medium">Player</th>
-                <th className="text-left p-3 font-medium">Prop</th>
-                <th className="text-left p-3 font-medium">Side</th>
-                <th className="text-right p-3 font-medium">Line</th>
-                <th className="text-right p-3 font-medium">Odds</th>
-                <th className="text-right p-3 font-medium">Stake</th>
-                <th className="text-right p-3 font-medium">Edge</th>
-                <th className="text-left p-3 font-medium">Confidence</th>
-              </tr>
-            </thead>
-            <tbody>
-              {openBets.map((b) => (
-                <tr key={b.id} className="border-b border-border/50">
-                  <td className="p-3 font-medium">{b.player}</td>
-                  <td className="p-3 text-muted-foreground">{b.propType}</td>
-                  <td className="p-3"><span className={b.side === 'over' ? 'text-positive' : 'text-negative'}>{b.side.toUpperCase()}</span></td>
-                  <td className="p-3 text-right tabular-nums">{b.line}</td>
-                  <td className="p-3 text-right tabular-nums">{b.odds > 0 ? `+${b.odds}` : b.odds}</td>
-                  <td className="p-3 text-right tabular-nums">${b.stake}</td>
-                  <td className="p-3 text-right"><EdgeDisplay value={b.edge} /></td>
-                  <td className="p-3"><ConfidenceBar value={b.confidence} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Line Discrepancies */}
-      <div className="bg-card border border-border rounded-lg">
-        <div className="flex items-center justify-between p-4 border-b border-border">
+      {/* ─── LINE DISCREPANCIES ─── */}
+      <section className="bg-card border border-border rounded-lg">
+        <div className="flex items-center gap-2 p-3.5 border-b border-border">
+          <BarChart3 className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold">Sportsbook Line Discrepancies</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground">
-                <th className="text-left p-3 font-medium">Player</th>
-                <th className="text-left p-3 font-medium">Market</th>
-                <th className="text-right p-3 font-medium">Best Over</th>
-                <th className="text-left p-3 font-medium">Book</th>
-                <th className="text-right p-3 font-medium">Best Under</th>
-                <th className="text-left p-3 font-medium">Book</th>
-                <th className="text-right p-3 font-medium">Consensus</th>
-                <th className="text-left p-3 font-medium">Movement</th>
+              <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
+                <th className="text-left p-2.5 pl-4 font-medium">Player</th>
+                <th className="text-left p-2.5 font-medium">Market</th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40">Best Over</th>
+                <th className="text-left p-2.5 font-medium">Book</th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40">Best Under</th>
+                <th className="text-left p-2.5 font-medium">Book</th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40">Consensus</th>
+                <th className="text-center p-2.5 font-medium">Move</th>
               </tr>
             </thead>
             <tbody>
               {lineDiscrepancies.map((ld) => (
-                <tr key={ld.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                  <td className="p-3 font-medium">{ld.player}</td>
-                  <td className="p-3 text-muted-foreground">{ld.market}</td>
-                  <td className="p-3 text-right tabular-nums text-positive">{ld.bestOver.line}</td>
-                  <td className="p-3 text-xs text-primary font-medium">{ld.bestOver.book}</td>
-                  <td className="p-3 text-right tabular-nums text-negative">{ld.bestUnder.line}</td>
-                  <td className="p-3 text-xs text-primary font-medium">{ld.bestUnder.book}</td>
-                  <td className="p-3 text-right tabular-nums">{ld.consensus}</td>
-                  <td className="p-3">
-                    {ld.movement === 'up' && <TrendingUp className="h-3.5 w-3.5 text-positive" />}
-                    {ld.movement === 'down' && <TrendingDown className="h-3.5 w-3.5 text-negative" />}
-                    {ld.movement === 'stable' && <Minus className="h-3.5 w-3.5 text-muted-foreground" />}
+                <tr key={ld.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
+                  <td className="p-2.5 pl-4 font-semibold">{ld.player}</td>
+                  <td className="p-2.5 text-muted-foreground">{ld.market}</td>
+                  <td className="p-2.5 text-center tabular-nums text-positive font-medium border-l border-border/40">{ld.bestOver.line}</td>
+                  <td className="p-2.5 text-xs text-primary font-medium">{ld.bestOver.book}</td>
+                  <td className="p-2.5 text-center tabular-nums text-negative font-medium border-l border-border/40">{ld.bestUnder.line}</td>
+                  <td className="p-2.5 text-xs text-primary font-medium">{ld.bestUnder.book}</td>
+                  <td className="p-2.5 text-center tabular-nums border-l border-border/40">{ld.consensus}</td>
+                  <td className="p-2.5 text-center">
+                    {ld.movement === 'up' && <TrendingUp className="h-3.5 w-3.5 text-positive mx-auto" />}
+                    {ld.movement === 'down' && <TrendingDown className="h-3.5 w-3.5 text-negative mx-auto" />}
+                    {ld.movement === 'stable' && <Minus className="h-3.5 w-3.5 text-muted-foreground mx-auto" />}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
