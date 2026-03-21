@@ -304,7 +304,7 @@ export default function SettingsPage() {
         <FieldRow label="API Key" value="sk-proj-abc...xyz" secret />
         <FieldRow label="Model" value="gpt-4o" />
         <FieldRow label="Status" value="Connected" />
-        <button className="mb-3 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Key</button>
+        <button onClick={() => toast.info('API Key', { description: 'API key update requires backend connection. Current model: gpt-4o.' })} className="mb-3 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Key</button>
         <ControlRow label="Analysis Depth" description="Controls detail level of AI analysis">
           <SelectControl value={analysisDepth} onChange={setAnalysisDepth} options={[
             { value: 'quick', label: 'Quick' },
