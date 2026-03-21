@@ -157,7 +157,7 @@ export default function SettingsPage() {
           <SelectControl value={landingPage} onChange={setLandingPage} options={[
             { value: 'dashboard', label: 'Dashboard' },
             { value: 'default-sport', label: 'Default Sport Terminal' },
-            { value: 'best-edges', label: 'Best Edges' },
+            { value: 'best-edges', label: 'Highest Edge Plays' },
             { value: 'bet-tracker', label: 'Bet Tracker' },
           ]} />
         </ControlRow>
@@ -378,10 +378,10 @@ export default function SettingsPage() {
         <ControlRow label="Auto-Run Simulations" description="Re-run sims when lines change significantly">
           <Switch checked={simAutoRun} onCheckedChange={setSimAutoRun} />
         </ControlRow>
-        <ControlRow label="Daily Best Bets Report" description="Generate a summary of top edges each morning">
+        <ControlRow label="Daily Edge Report" description="Generate a summary of top opportunities each morning">
           <Switch checked={dailyReport} onCheckedChange={setDailyReport} />
         </ControlRow>
-        <ControlRow label="Best Bets Alert" description="Notify when a prop crosses your edge threshold">
+        <ControlRow label="Edge Threshold Alert" description="Notify when a prop crosses your edge threshold">
           <Switch checked={bestBetsAlert} onCheckedChange={setBestBetsAlert} />
         </ControlRow>
         <ControlRow label="Line Movement Alerts" description="Notify on significant line movement for tracked props">
@@ -395,7 +395,7 @@ export default function SettingsPage() {
 
       {/* SECTION: Account & Security */}
       <Section icon={Shield} title="Account & Security" description="Single-user private access and session management." defaultOpen={false}>
-        <FieldRow label="User" value="admin@edgelab.local" />
+        <FieldRow label="User" value="admin@silentedge.io" />
         <FieldRow label="Last Login" value="2026-03-21 08:14 AM" />
         <FieldRow label="Session" value="Active" />
         <button className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>

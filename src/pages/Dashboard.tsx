@@ -162,8 +162,8 @@ export default function Dashboard() {
       {/* ─── HEADER + QUICK ACTIONS ─── */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Command Center</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">What should you do today?</p>
+          <h1 className="text-2xl font-bold tracking-tight">Decision Center</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Today's highest-value opportunities</p>
         </div>
         <div className="flex items-center gap-2">
           {!sessionActive && (
@@ -376,25 +376,25 @@ export default function Dashboard() {
                 <Shield className="h-3 w-3 text-primary" />
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Discipline Reminder</p>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">Stick to your edge threshold. Avoid chasing losses. Trust the process over any single result.</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">Stay within your edge threshold. Avoid emotional adjustments. Trust the process over any single result.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── TOP PLAYS — SIMPLIFIED HERO ─── */}
+      {/* ─── TOP OPPORTUNITIES — SIMPLIFIED HERO ─── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Target className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Top Plays Today</h2>
-          <span className="text-[10px] text-muted-foreground">Just the plays that matter most</span>
+          <h2 className="text-sm font-semibold">Top Opportunities</h2>
+          <span className="text-[10px] text-muted-foreground">Highest-quality edges available</span>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
           {focusPlays.slice(0, 3).map((p, i) => {
             const labelMap = [
               { text: 'Highest Confidence', color: 'bg-positive/10 text-positive border-positive/20' },
-              { text: 'Best Value', color: 'bg-primary/10 text-primary border-primary/20' },
-              { text: 'Most Stable', color: 'bg-caution/10 text-caution border-caution/20' },
+              { text: 'Strongest Edge', color: 'bg-primary/10 text-primary border-primary/20' },
+              { text: 'Most Stable', color: 'bg-muted text-muted-foreground border-border' },
             ];
             const label = labelMap[i];
             return (
@@ -463,8 +463,8 @@ export default function Dashboard() {
       {/* ─── BEST EDGES TABLE ─── */}
       <section className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 p-4 border-b border-border">
-          <Zap className="h-4 w-4 text-caution" />
-          <h2 className="text-sm font-semibold">Best Edges Today</h2>
+          <Zap className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold">Highest Edge Plays</h2>
           <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedProps.length}</span>
           <span className="text-[10px] text-muted-foreground">All sports · ranked by edge</span>
           <div className="group relative ml-auto">

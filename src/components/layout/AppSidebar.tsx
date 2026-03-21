@@ -160,19 +160,19 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <div className="flex items-center h-14 px-4 border-b border-sidebar-border">
         {!collapsed && (
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded bg-primary flex items-center justify-center">
-              <span className="text-xs font-bold text-primary-foreground">E</span>
+          <div className="flex items-center gap-2.5">
+            <div className="h-7 w-7 rounded bg-primary/10 border border-primary/30 flex items-center justify-center">
+              <span className="text-xs font-bold text-primary">S</span>
             </div>
             <div>
-              <span className="text-sm font-semibold tracking-tight text-foreground">EdgeLab</span>
-              <span className="text-[9px] text-muted-foreground block -mt-0.5">Research Terminal</span>
+              <span className="text-sm font-semibold tracking-tight text-foreground">Silent Edge</span>
+              <span className="text-[9px] text-muted-foreground block -mt-0.5">Discipline. Data. Edge.</span>
             </div>
           </div>
         )}
         {collapsed && (
-          <div className="h-7 w-7 rounded bg-primary flex items-center justify-center mx-auto">
-            <span className="text-xs font-bold text-primary-foreground">E</span>
+          <div className="h-7 w-7 rounded bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto">
+            <span className="text-xs font-bold text-primary">S</span>
           </div>
         )}
       </div>
@@ -184,8 +184,8 @@ export function AppSidebar() {
       </SidebarContent>
       {!collapsed && (
         <div className="p-3 border-t border-sidebar-border">
-          <div className="text-[10px] text-muted-foreground/50 text-center">
-            MLB Season Active · Mar–Oct
+          <div className="text-[10px] text-muted-foreground/40 text-center tracking-wide">
+            Quiet decisions. Real edge.
           </div>
         </div>
       )}
