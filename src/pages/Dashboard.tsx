@@ -471,6 +471,34 @@ export default function Dashboard() {
         </div>
       </section>
 
+      {/* ─── COMPARE BAR ─── */}
+      {compareIds.size > 0 && (
+        <div className="sticky bottom-4 z-40 flex items-center justify-between bg-card border border-primary/30 rounded-lg px-4 py-3 shadow-xl">
+          <div className="flex items-center gap-3">
+            <Scale className="h-4 w-4 text-primary" />
+            <span className="text-sm font-semibold">Compare Bets</span>
+            <span className="text-[10px] text-muted-foreground">{compareIds.size}/2 selected</span>
+            {comparePair.map(p => (
+              <span key={p.id} className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded font-medium">
+                {p.player} · {p.propType}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setCompareIds(new Set())} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1">
+              Clear
+            </button>
+            <button
+              onClick={() => canCompare && setShowCompare(true)}
+              disabled={!canCompare}
+              className="text-[11px] font-semibold px-4 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Compare
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ─── LIVE EDGE MOVEMENT + SYSTEM INSIGHTS ─── */}
       <div className="grid lg:grid-cols-2 gap-3">
         {/* Live Edge Movement */}
