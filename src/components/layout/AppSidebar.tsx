@@ -16,7 +16,7 @@ const mainNav = [
 
 const sportNav = [
   { title: 'MLB', url: '/mlb', icon: Disc3, season: true, label: 'Active' },
-  { title: 'NBA', url: '/nba', icon: Trophy, season: false, label: 'Off' },
+  { title: 'NBA', url: '/nba', icon: Trophy, season: true, label: 'Active' },
   { title: 'NFL', url: '/nfl', icon: Target, season: false, label: 'Aug' },
   { title: 'NHL', url: '/nhl', icon: Crosshair, season: false, label: 'Oct' },
   { title: 'Soccer', url: '/soccer', icon: Volleyball, season: false, label: 'Varies' },
