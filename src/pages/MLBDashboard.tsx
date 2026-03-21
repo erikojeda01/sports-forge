@@ -494,12 +494,15 @@ export default function MLBDashboard() {
                             {mvmt === 'stable' && <Minus className="h-3 w-3 text-muted-foreground mx-auto" />}
                           </td>
                           <td className="p-2.5 text-center">
-                            <button
-                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
-                              className="p-1 rounded hover:bg-primary/10 transition-colors"
-                            >
-                              <ExternalLink className="h-3 w-3 text-primary" />
-                            </button>
+                            <div className="flex items-center justify-center gap-1">
+                              <WhyButton onClick={() => openWhyFromBatter(bp)} />
+                              <button
+                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
+                                className="p-1 rounded hover:bg-primary/10 transition-colors"
+                              >
+                                <ExternalLink className="h-3 w-3 text-primary" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {isExpanded && (
