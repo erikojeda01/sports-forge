@@ -295,7 +295,7 @@ export default function SettingsPage() {
           <FieldRow label="Odds API Provider" value="the-odds-api" />
           <FieldRow label="Odds API Key" value="api_key_7f3a9x2..." secret />
           <FieldRow label="Status" value="Connected" />
-          <button className="mt-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Odds API</button>
+          <button onClick={() => toast.info('Odds API', { description: 'API key update requires backend connection. Current status: Connected.' })} className="mt-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Odds API</button>
         </div>
       </Section>
 
