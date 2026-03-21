@@ -1,6 +1,7 @@
-import { DollarSign, Info } from 'lucide-react';
+import { DollarSign, Info, HelpCircle } from 'lucide-react';
 import { type SizingResult, getStateLabel } from '@/lib/bet-sizing';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const stateStyles: Record<SizingResult['state'], string> = {
   full: 'bg-positive/10 text-positive border-positive/20',
@@ -19,7 +20,7 @@ export function SizingBadge({ sizing, className }: { sizing: SizingResult; class
   );
 }
 
-/** Slightly larger display for cards */
+/** Slightly larger display for cards — now includes "Why?" tooltip */
 export function SizingDisplay({ sizing, showDollars = true, className }: { sizing: SizingResult; showDollars?: boolean; className?: string }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
@@ -27,6 +28,7 @@ export function SizingDisplay({ sizing, showDollars = true, className }: { sizin
       {showDollars && sizing.state !== 'blocked' && (
         <span className="text-[10px] text-muted-foreground tabular-nums">${sizing.dollars}</span>
       )}
+      <SizingTooltip sizing={sizing} />
     </div>
   );
 }
@@ -41,9 +43,12 @@ export function SizingCard({ sizing, className }: { sizing: SizingResult; classN
           <DollarSign className="h-4 w-4 text-primary" />
           <p className="text-xs font-semibold">Recommended Size</p>
         </div>
-        <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded border', stateStyles[sizing.state])}>
-          {getStateLabel(sizing.state)}
-        </span>
+        <div className="flex items-center gap-2">
+          <SizingTooltip sizing={sizing} />
+          <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded border', stateStyles[sizing.state])}>
+            {getStateLabel(sizing.state)}
+          </span>
+        </div>
       </div>
 
       {sizing.state !== 'blocked' ? (
@@ -94,25 +99,66 @@ export function SizingCard({ sizing, className }: { sizing: SizingResult; classN
   );
 }
 
-/** Tooltip-style explanation for "Why this size?" */
+/** "Why this size?" tooltip with methodology explanation + factor breakdown */
 export function SizingTooltip({ sizing }: { sizing: SizingResult }) {
   const b = sizing.breakdown;
+
+  const factors: { label: string; value: string; warn: boolean }[] = [
+    { label: 'Edge', value: `×${b.edgeMultiplier.toFixed(2)}`, warn: b.edgeMultiplier < 1 },
+    { label: 'Confidence', value: `×${b.confidenceMultiplier.toFixed(2)}`, warn: b.confidenceMultiplier < 1 },
+    { label: 'Risk', value: `×${b.riskPenalty.toFixed(2)}`, warn: b.riskPenalty < 1 },
+  ];
+  if (b.sessionPenalty < 1) factors.push({ label: 'Session', value: `×${b.sessionPenalty.toFixed(2)}`, warn: true });
+  if (b.behaviorPenalty < 1) factors.push({ label: 'Behavior', value: `×${b.behaviorPenalty.toFixed(2)}`, warn: true });
+
   return (
-    <div className="group relative inline-flex">
-      <button className="text-[9px] text-muted-foreground hover:text-foreground transition-colors underline decoration-dotted underline-offset-2">
-        Why?
-      </button>
-      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 w-56 rounded-lg border border-border bg-popover p-3 text-[10px] text-popover-foreground shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity">
-        <p className="font-semibold mb-1.5">Size Breakdown</p>
-        <div className="space-y-1">
-          <div className="flex justify-between"><span className="text-muted-foreground">Edge</span><span className="tabular-nums">×{b.edgeMultiplier.toFixed(2)}</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Confidence</span><span className="tabular-nums">×{b.confidenceMultiplier.toFixed(2)}</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Risk</span><span className={cn('tabular-nums', b.riskPenalty < 1 ? 'text-caution' : '')}>×{b.riskPenalty.toFixed(2)}</span></div>
-          {b.sessionPenalty < 1 && <div className="flex justify-between"><span className="text-muted-foreground">Session</span><span className="tabular-nums text-caution">×{b.sessionPenalty.toFixed(2)}</span></div>}
-          {b.behaviorPenalty < 1 && <div className="flex justify-between"><span className="text-muted-foreground">Behavior</span><span className="tabular-nums text-caution">×{b.behaviorPenalty.toFixed(2)}</span></div>}
-        </div>
-        {b.capApplied && <p className="text-caution mt-1">Capped by max % per bet</p>}
-      </div>
-    </div>
+    <TooltipProvider delayDuration={200}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            className="inline-flex items-center gap-0.5 text-[9px] text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Why this size?"
+          >
+            <HelpCircle className="h-3 w-3" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="w-64 p-0 bg-popover border-border shadow-xl" sideOffset={6}>
+          <div className="p-3 space-y-2.5">
+            <p className="text-[11px] font-semibold text-foreground">Why this size?</p>
+
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              Bet size is based on edge strength, confidence level, risk classification, bankroll rules, and current session behavior.
+            </p>
+
+            <div className="space-y-1 pt-1 border-t border-border/40">
+              {factors.map(f => (
+                <div key={f.label} className="flex items-center justify-between text-[10px]">
+                  <span className="text-muted-foreground">{f.label}</span>
+                  <span className={cn('tabular-nums font-medium', f.warn ? 'text-caution' : 'text-foreground')}>
+                    {f.value}
+                  </span>
+                </div>
+              ))}
+              {b.capApplied && (
+                <p className="text-[9px] text-caution mt-0.5">Capped by max % per bet</p>
+              )}
+            </div>
+
+            <div className="pt-1.5 border-t border-border/40 space-y-1">
+              <p className="text-[9px] text-muted-foreground leading-relaxed">
+                <span className="text-positive">↑</span> Higher edge and confidence increase size.
+              </p>
+              <p className="text-[9px] text-muted-foreground leading-relaxed">
+                <span className="text-caution">↓</span> Volatility, losing streaks, or drawdown reduce it.
+              </p>
+              <p className="text-[9px] text-muted-foreground/70 leading-relaxed italic">
+                Designed to protect discipline, not maximize aggression.
+              </p>
+            </div>
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
