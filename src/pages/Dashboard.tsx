@@ -249,6 +249,7 @@ export default function Dashboard() {
                 <th className="text-left p-2.5 font-medium">Reason</th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Move <HelpTip term="lineMovement" /></span></th>
                 <th className="text-center p-2.5 font-medium">Flags</th>
+                <th className="text-center p-2.5 font-medium">Why</th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>
             </thead>
