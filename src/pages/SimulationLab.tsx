@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, AreaChart, Area } from 'recharts';
 import { sampleSimulation } from '@/lib/mock-data';
 import { ConfidenceBar, EdgeDisplay, StatusBadge } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { Sliders, Save, RotateCcw, ChevronDown, ChevronUp, TrendingUp, TrendingDown, AlertTriangle, Zap, Target } from 'lucide-react';
 
 const tooltipStyle = { background: 'hsl(222,22%,11%)', border: '1px solid hsl(220,14%,18%)', borderRadius: '6px', fontSize: 12 };
