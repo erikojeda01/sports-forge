@@ -378,10 +378,10 @@ export default function SettingsPage() {
         <ControlRow label="Auto-Run Simulations" description="Re-run sims when lines change significantly">
           <Switch checked={simAutoRun} onCheckedChange={setSimAutoRun} />
         </ControlRow>
-        <ControlRow label="Daily Best Bets Report" description="Generate a summary of top edges each morning">
+        <ControlRow label="Daily Edge Report" description="Generate a summary of top opportunities each morning">
           <Switch checked={dailyReport} onCheckedChange={setDailyReport} />
         </ControlRow>
-        <ControlRow label="Best Bets Alert" description="Notify when a prop crosses your edge threshold">
+        <ControlRow label="Edge Threshold Alert" description="Notify when a prop crosses your edge threshold">
           <Switch checked={bestBetsAlert} onCheckedChange={setBestBetsAlert} />
         </ControlRow>
         <ControlRow label="Line Movement Alerts" description="Notify on significant line movement for tracked props">
