@@ -138,7 +138,7 @@ export function checkGuardrails(recentBets: { timestamp: number; stake: number; 
 }
 
 // ── Main Component ──
-type Tab = 'discipline' | 'behavior' | 'guardrails' | 'coach';
+type Tab = 'discipline' | 'behavior' | 'guardrails' | 'coach' | 'sessions';
 
 export function DisciplinePanel() {
   const [tab, setTab] = useState<Tab>('discipline');
@@ -147,6 +147,7 @@ export function DisciplinePanel() {
     { key: 'discipline', label: 'Discipline Score', icon: Shield },
     { key: 'behavior', label: 'Behavior Analytics', icon: Activity },
     { key: 'guardrails', label: 'Guardrails', icon: AlertTriangle },
+    { key: 'sessions', label: 'Sessions', icon: Timer },
     { key: 'coach', label: 'AI Coach', icon: Brain },
   ];
 
@@ -170,6 +171,7 @@ export function DisciplinePanel() {
       {tab === 'discipline' && <DisciplineScoreTab />}
       {tab === 'behavior' && <BehaviorTab />}
       {tab === 'guardrails' && <GuardrailsTab />}
+      {tab === 'sessions' && <SessionsTab />}
       {tab === 'coach' && <CoachTab />}
     </div>
   );
