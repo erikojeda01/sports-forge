@@ -560,7 +560,13 @@ export default function Dashboard() {
                       </div>
                     </td>
                     <td className="p-2.5 text-center"><StatusBadge type={p.riskTier} className="text-[9px]" /></td>
-                    <td className="p-2.5 text-xs border-l border-border/40"><span className="text-primary font-medium">{p.sportsbook}</span></td>
+                    <td className="p-2.5 text-center border-l border-border/40">
+                      <div className="flex items-center justify-center gap-1">
+                        <SizingBadge sizing={quickSize(p.edge, p.confidence, p.riskTier)} />
+                        <SizingTooltip sizing={quickSize(p.edge, p.confidence, p.riskTier)} />
+                      </div>
+                    </td>
+                    <td className="p-2.5 text-xs"><span className="text-primary font-medium">{p.sportsbook}</span></td>
                     <td className="p-2.5 text-[11px] text-muted-foreground max-w-[160px] truncate">{p.rationale.split('.')[0]}</td>
                     <td className="p-2.5 text-center">
                       {movement ? (
