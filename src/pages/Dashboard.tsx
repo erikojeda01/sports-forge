@@ -270,70 +270,77 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* ─── TODAY'S FOCUS — TOP PLAYS ─── */}
+      {/* ─── TOP PLAYS — SIMPLIFIED HERO ─── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Target className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Today's Focus</h2>
-          <span className="text-[10px] text-muted-foreground">Top opportunities by edge × confidence</span>
+          <h2 className="text-sm font-semibold">Top Plays Today</h2>
+          <span className="text-[10px] text-muted-foreground">Just the plays that matter most</span>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
-          {focusPlays.map((p, i) => (
-            <div key={p.id} className="bg-card border border-border rounded-lg p-4 relative group hover:border-primary/30 transition-colors">
-              <div className="absolute top-3 right-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted px-1.5 py-0.5 rounded">#{i + 1}</span>
-              </div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{p.sport.toUpperCase()}</span>
-                <StatusBadge type={p.recommendation} />
-              </div>
-              <p className="font-bold text-sm">{p.player}</p>
-              <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
-
-              <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
-                <div>
-                  <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
-                  <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {focusPlays.slice(0, 3).map((p, i) => {
+            const labelMap = [
+              { text: 'Highest Confidence', color: 'bg-positive/10 text-positive border-positive/20' },
+              { text: 'Best Value', color: 'bg-primary/10 text-primary border-primary/20' },
+              { text: 'Most Stable', color: 'bg-caution/10 text-caution border-caution/20' },
+            ];
+            const label = labelMap[i];
+            return (
+              <div key={p.id} className="bg-card border border-border rounded-lg p-4 relative group hover:border-primary/30 transition-colors">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${label.color}`}>
+                    {label.text}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span>
                 </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground uppercase">Conf</p>
-                  <p className={`text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
+                <p className="font-bold text-sm">{p.player}</p>
+                <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
+
+                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
+                    <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Conf</p>
+                    <p className={`text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Risk</p>
+                    <StatusBadge type={p.riskTier} className="text-[9px]" />
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground uppercase">Book</p>
-                  <p className="text-xs font-medium text-primary">{p.sportsbook}</p>
+
+                <p className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
+
+                {riskFlags[p.player]?.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {riskFlags[p.player].map(f => (
+                      <span key={f} className="text-[9px] bg-caution/10 text-caution border border-caution/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                        <AlertTriangle className="h-2.5 w-2.5" />{f}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5 mt-3">
+                  <button
+                    onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
+                    className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
+                  >Analyze</button>
+                  <Link
+                    to="/simulation"
+                    className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                  >Simulate</Link>
+                  <Link
+                    to="/tracker"
+                    className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                  >+ Bet</Link>
                 </div>
               </div>
-
-              <p className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
-
-              {riskFlags[p.player]?.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {riskFlags[p.player].map(f => (
-                    <span key={f} className="text-[9px] bg-caution/10 text-caution border border-caution/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
-                      <AlertTriangle className="h-2.5 w-2.5" />{f}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex items-center gap-1.5 mt-3">
-                <button
-                  onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
-                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
-                >Analyze</button>
-                <Link
-                  to="/simulation"
-                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
-                >Simulate</Link>
-                <Link
-                  to="/tracker"
-                  className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
-                >+ Bet</Link>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
