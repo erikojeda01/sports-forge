@@ -108,13 +108,21 @@ export default function Dashboard() {
       </div>
 
       {/* ─── SUMMARY STATS ─── */}
-      <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
         <StatCard label="Open Bets" value={String(openBets.length)} sub={`$${openBets.reduce((s, b) => s + b.stake, 0)} at risk`} />
         <StatCard label="Win Rate" value={`${analyticsData.winRate}%`} trend="up" sub="Last 30 days" />
         <StatCard label="ROI" value={`${analyticsData.roi}%`} trend="up" />
         <StatCard label="P&L" value={`$${totalPnl.toFixed(0)}`} trend={totalPnl > 0 ? 'up' : 'down'} />
         <StatCard label="Avg CLV" value={`+${analyticsData.avgCLV}%`} trend="up" />
         <StatCard label="Record" value={`${wins}W–${losses}L–${pushes}P`} />
+        <Link to="/discipline" className="bg-card border border-border rounded-lg p-3.5 hover:border-primary/30 transition-colors">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Discipline</p>
+          <div className="flex items-end gap-2">
+            <span className="text-lg font-bold tabular-nums text-caution">74</span>
+            <Shield className="h-3.5 w-3.5 text-caution" />
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-0.5">View details →</p>
+        </Link>
       </div>
 
       {/* ─── TODAY'S FOCUS — TOP PLAYS ─── */}
