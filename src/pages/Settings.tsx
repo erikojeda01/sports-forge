@@ -213,7 +213,7 @@ export default function SettingsPage() {
         <ControlRow label="Current Bankroll">
           <div className="flex items-center gap-2">
             <span className="text-sm font-mono font-semibold text-emerald-400 tabular-nums">${bankroll.toLocaleString()}</span>
-            <button className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/80 transition-colors">Edit</button>
+            <button onClick={() => { const val = prompt('Enter new bankroll amount:', String(bankroll)); if (val && !isNaN(Number(val))) { setBankroll(Number(val)); toast.success('Bankroll updated', { description: `New bankroll: $${Number(val).toLocaleString()}` }); } }} className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/80 transition-colors">Edit</button>
           </div>
         </ControlRow>
         <ControlRow label="Unit Type">
