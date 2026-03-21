@@ -1,9 +1,11 @@
 import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
   Film, Target, Trophy, Volleyball, Disc3, Crosshair, Circle,
+  GraduationCap, ChevronDown, ChevronRight,
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -21,6 +23,12 @@ const sportNav = [
   { title: 'NHL', url: '/nhl', icon: Crosshair, season: false, label: 'Oct' },
   { title: 'Soccer', url: '/soccer', icon: Volleyball, season: false, label: 'Varies' },
   { title: 'PGA', url: '/pga', icon: Circle, season: true, label: 'Active' },
+];
+
+const collegeNav = [
+  { title: 'NCAAF', url: '/college/football', icon: Target, season: false, label: 'Aug' },
+  { title: 'NCAAB', url: '/college/basketball', icon: Trophy, season: false, label: 'Nov' },
+  { title: 'College Baseball', url: '/college/baseball', icon: Disc3, season: true, label: 'Active' },
 ];
 
 const toolNav = [
@@ -80,6 +88,68 @@ function NavGroup({ label, items, showSeason }: { label: string; items: Array<{ 
   );
 }
 
+function CollegeNavGroup() {
+  const { state } = useSidebar();
+  const collapsed = state === 'collapsed';
+  const location = useLocation();
+  const isCollegeActive = location.pathname.startsWith('/college');
+  const [open, setOpen] = useState(isCollegeActive);
+
+  return (
+    <SidebarGroup>
+      {!collapsed ? (
+        <button
+          onClick={() => setOpen(!open)}
+          className="flex items-center justify-between w-full px-2 py-1 text-[10px] uppercase tracking-widest text-muted-foreground/60 font-semibold hover:text-muted-foreground transition-colors"
+        >
+          <span className="flex items-center gap-1.5">
+            <GraduationCap className="h-3 w-3" />
+            College
+          </span>
+          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        </button>
+      ) : (
+        <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/60 font-semibold">
+          <GraduationCap className="h-3.5 w-3.5 mx-auto" />
+        </SidebarGroupLabel>
+      )}
+      {(open || collapsed) && (
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {collegeNav.map((item) => {
+              const inSeason = item.season;
+              return (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild>
+                    <NavLink
+                      to={item.url}
+                      className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
+                      activeClassName="bg-sidebar-accent text-foreground font-medium"
+                    >
+                      <item.icon className="h-4 w-4 shrink-0" />
+                      {!collapsed && (
+                        <span className="flex-1 flex items-center justify-between">
+                          <span>{item.title}</span>
+                          <span className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                            inSeason ? 'bg-positive/15 text-positive' : 'text-muted-foreground/50'
+                          }`}>
+                            {inSeason && <Circle className="h-1.5 w-1.5 fill-positive inline mr-0.5 -mt-px" />}
+                            {item.label}
+                          </span>
+                        </span>
+                      )}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      )}
+    </SidebarGroup>
+  );
+}
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
@@ -107,6 +177,7 @@ export function AppSidebar() {
       <SidebarContent className="pt-2">
         <NavGroup label="Overview" items={mainNav} />
         <NavGroup label="Sports" items={sportNav} showSeason />
+        <CollegeNavGroup />
         <NavGroup label="Tools" items={toolNav} />
       </SidebarContent>
       {!collapsed && (
