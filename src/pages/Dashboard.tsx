@@ -100,6 +100,18 @@ export default function Dashboard() {
   const nbaGames = todaysGames.filter(g => g.sport === 'nba');
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+  const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
+  const [showCompare, setShowCompare] = useState(false);
+
+  const toggleCompare = (id: string) => {
+    setCompareIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) { next.delete(id); } else if (next.size < 2) { next.add(id); }
+      return next;
+    });
+  };
+  const comparePair = sortedProps.filter(p => compareIds.has(p.id));
+  const canCompare = comparePair.length === 2;
 
   const openWhy = (p: typeof topProps[0]) => {
     setWhyData({
