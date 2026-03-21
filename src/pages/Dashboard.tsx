@@ -164,6 +164,93 @@ export default function Dashboard() {
         </Link>
       </div>
 
+      {/* ─── TODAY'S PLAN — DAILY BRIEFING ─── */}
+      <section className="bg-card border border-primary/20 rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 p-4 border-b border-border bg-primary/5">
+          <BookOpen className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold">Today's Plan</h2>
+          <span className="text-[10px] text-muted-foreground">Daily strategy briefing</span>
+        </div>
+
+        <div className="grid lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/40">
+          {/* Recommended Bets */}
+          <div className="p-4">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Recommended Bets</p>
+            <p className="text-2xl font-black tabular-nums text-primary">{recommendedBets}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {strongPlays} strong · {leanPlays} lean · {totalEdges} total edges
+            </p>
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <CircleDot className="h-3 w-3 text-positive" />
+              <span className="text-[10px] text-muted-foreground">Avg confidence: <span className="font-bold text-foreground">{avgConfidence}</span></span>
+            </div>
+          </div>
+
+          {/* Exposure Summary */}
+          <div className="p-4">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Exposure Summary</p>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-muted-foreground">Recommended risk</span>
+                <span className="text-sm font-bold tabular-nums">${totalRecommendedRisk}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-muted-foreground">% of bankroll</span>
+                <span className={`text-sm font-bold tabular-nums ${Number(riskPct) > 10 ? 'text-caution' : 'text-positive'}`}>{riskPct}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                <div className={`h-full rounded-full transition-all ${Number(riskPct) > 10 ? 'bg-caution' : 'bg-positive'}`} style={{ width: `${Math.min(Number(riskPct) * 5, 100)}%` }} />
+              </div>
+              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                <span>Low: {sortedProps.filter(p => p.riskTier === 'low').length}</span>
+                <span>Med: {sortedProps.filter(p => p.riskTier === 'medium').length}</span>
+                <span>High: {highVolCount}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Strategy Notes */}
+          <div className="p-4">
+            <div className="flex items-center gap-1.5 mb-2">
+              <Lightbulb className="h-3 w-3 text-caution" />
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Strategy Notes</p>
+            </div>
+            <div className="space-y-1.5">
+              {strategyNotes.map((note, i) => (
+                <p key={i} className="text-[11px] text-muted-foreground leading-relaxed flex items-start gap-1.5">
+                  <span className="text-primary mt-0.5">•</span>
+                  {note}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          {/* Warnings & Discipline */}
+          <div className="p-4">
+            {dailyWarnings.length > 0 && (
+              <div className="mb-3">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">⚠ Risk Warnings</p>
+                <div className="space-y-1.5">
+                  {dailyWarnings.map((w, i) => (
+                    <p key={i} className="text-[11px] text-caution leading-relaxed flex items-start gap-1.5">
+                      <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" />
+                      {w}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="bg-muted/30 rounded-md p-3 border border-border/50">
+              <div className="flex items-center gap-1.5 mb-1">
+                <Shield className="h-3 w-3 text-primary" />
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Discipline Reminder</p>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">Stick to your edge threshold. Avoid chasing losses. Trust the process over any single result.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ─── TODAY'S FOCUS — TOP PLAYS ─── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
