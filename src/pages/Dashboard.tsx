@@ -4,6 +4,7 @@ import {
   Zap, Eye, BarChart3, Info, Target, Play, Plus, RefreshCw, FileText,
   AlertTriangle, ArrowUp, ArrowDown, Clock, Activity, Film, Shield,
   ChevronDown, ChevronUp, Crosshair, BookOpen, CircleDot, Lightbulb, Scale,
+  Timer, X, StopCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
