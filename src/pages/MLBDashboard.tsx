@@ -62,6 +62,30 @@ export default function MLBDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
   const [activeTab, setActiveTab] = useState<'boards' | 'lineups' | 'bullpen'>('boards');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhyFromProp = (p: typeof mlbProps[0]) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.propType, side: p.side, line: p.line,
+      book: p.sportsbook, odds: p.odds, modelProjection: p.modelProjection, edge: p.edge,
+      confidence: p.confidence, risk: p.riskTier, recommendation: p.recommendation,
+      simHitRate: simSnapshotData.find(s => s.player === p.player)?.overPct,
+      reasonsFor: [p.rationale],
+      reasonsAgainst: ['Line may move', 'Sample size uncertainty'],
+      uncertaintyFlags: ['Game conditions could shift'],
+    });
+  };
+
+  const openWhyFromBatter = (bp: typeof mlbBatterProps[0]) => {
+    const rec = bp.confidence >= 75 ? 'strong' as const : bp.confidence >= 60 ? 'lean' as const : 'pass' as const;
+    setWhyData({
+      player: bp.player, team: bp.team, prop: bp.propType, side: 'over', line: bp.line,
+      book: bp.sportsbook, modelProjection: bp.modelProjection, edge: bp.edge,
+      confidence: bp.confidence, risk: bp.confidence >= 70 ? 'low' : 'medium', recommendation: rec,
+      reasonsFor: bp.notes ? [bp.notes] : ['Favorable matchup context'],
+      reasonsAgainst: ['Variance in small-sample props'],
+    });
+  };
 
   const filteredBatters = mlbBatterProps
     .filter(bp => activeBatterFilter === 'All' || bp.propType === activeBatterFilter)
