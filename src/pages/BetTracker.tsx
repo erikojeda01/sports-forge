@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { betHistory } from '@/lib/mock-data';
 import type { BetStatus, BetRecord } from '@/lib/types';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, Cell } from 'recharts';
@@ -261,17 +262,20 @@ export default function BetTracker() {
       {/* Summary Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         {[
-          { label: 'Open Bets', value: openBets.length.toString() },
+          { label: 'Open Bets', value: openBets.length.toString(), help: undefined as any },
           { label: 'Record', value: `${wins}W-${losses}L-${pushes}P` },
           { label: 'Win Rate', value: `${settledBets.length > 0 ? ((wins / settledBets.length) * 100).toFixed(1) : 0}%`, positive: true },
           { label: 'Total P&L', value: `$${totalPnl.toFixed(2)}`, positive: totalPnl >= 0 },
-          { label: 'Avg Edge', value: `+${avgEdge.toFixed(1)}%` },
-          { label: 'Avg CLV', value: `+${(settledBets.reduce((s, b) => s + (b.clv || 0), 0) / Math.max(settledBets.length, 1)).toFixed(1)}%`, positive: true },
+          { label: 'Avg Edge', value: `+${avgEdge.toFixed(1)}%`, help: 'edge' as const },
+          { label: 'Avg CLV', value: `+${(settledBets.reduce((s, b) => s + (b.clv || 0), 0) / Math.max(settledBets.length, 1)).toFixed(1)}%`, positive: true, help: 'clv' as const },
           { label: '+CLV Rate', value: `${((positiveCLV / Math.max(settledBets.length, 1)) * 100).toFixed(0)}%`, positive: true },
           { label: 'Process Avg', value: 'B+', positive: true },
-        ].map(({ label, value, positive }) => (
+        ].map(({ label, value, positive, help }) => (
           <div key={label} className="bg-card border border-border rounded-lg p-3">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+            <div className="flex items-center gap-1">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+              {help && <HelpTip term={help} />}
+            </div>
             <p className={`text-lg font-semibold tabular-nums mt-1 ${positive ? 'text-positive' : positive === false ? 'text-negative' : ''}`}>{value}</p>
           </div>
         ))}

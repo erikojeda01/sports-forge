@@ -4,6 +4,7 @@ import {
   Minus, TrendingUp, TrendingDown, BarChart3, Zap, Eye, Plus, ExternalLink, Star,
 } from 'lucide-react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { PlayerDetailPanel } from '@/components/mlb/PlayerDetailPanel';
 import { PitcherDetailPanel } from '@/components/mlb/PitcherDetailPanel';
 import { BullpenPanel } from '@/components/mlb/BullpenPanel';
@@ -112,24 +113,25 @@ export default function MLBDashboard() {
           <Zap className="h-4 w-4 text-caution" />
           <h2 className="text-sm font-semibold">Best MLB Edges Today</h2>
           <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedEdges.length}</span>
-          <span className="text-[10px] text-muted-foreground ml-auto">Ranked by edge × confidence</span>
+          <span className="text-[10px] text-muted-foreground">Ranked by edge × confidence</span>
+          <HelpTip term="edge" className="ml-auto" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
               <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="text-left p-2.5 pl-4 font-medium">Signal</th>
+                <th className="text-left p-2.5 pl-4 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
                 <th className="text-left p-2.5 font-medium">Player</th>
                 <th className="text-left p-2.5 font-medium">Prop</th>
                 <th className="text-center p-2.5 font-medium">Side</th>
                 <th className="text-center p-2.5 font-medium border-l border-border/40">Line</th>
-                <th className="text-center p-2.5 font-medium">Model</th>
-                <th className="text-center p-2.5 font-medium">Edge</th>
-                <th className="text-center p-2.5 font-medium border-l border-border/40">Conf</th>
-                <th className="text-center p-2.5 font-medium">Risk</th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
                 <th className="text-left p-2.5 font-medium border-l border-border/40">Best Book</th>
                 <th className="text-center p-2.5 font-medium">Odds</th>
-                <th className="text-center p-2.5 font-medium">Sim O%</th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Sim O% <HelpTip term="simulation" /></span></th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>
             </thead>

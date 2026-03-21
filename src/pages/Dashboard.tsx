@@ -8,6 +8,7 @@ import {
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from 'recharts';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
 import type { Recommendation, RiskTier } from '@/lib/types';
@@ -219,19 +220,19 @@ export default function Dashboard() {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="text-left p-2.5 pl-4 font-medium">Signal</th>
+                <th className="text-left p-2.5 pl-4 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
                 <th className="text-left p-2.5 font-medium">Sport</th>
                 <th className="text-left p-2.5 font-medium">Player</th>
                 <th className="text-left p-2.5 font-medium">Prop</th>
                 <th className="text-center p-2.5 font-medium">Side</th>
                 <th className="text-center p-2.5 font-medium border-l border-border/40">Line</th>
-                <th className="text-center p-2.5 font-medium">Model</th>
-                <th className="text-center p-2.5 font-medium">Edge</th>
-                <th className="text-center p-2.5 font-medium border-l border-border/40">Conf</th>
-                <th className="text-center p-2.5 font-medium">Risk</th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
                 <th className="text-left p-2.5 font-medium border-l border-border/40">Book</th>
                 <th className="text-left p-2.5 font-medium">Reason</th>
-                <th className="text-center p-2.5 font-medium">Move</th>
+                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Move <HelpTip term="lineMovement" /></span></th>
                 <th className="text-center p-2.5 font-medium">Flags</th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>

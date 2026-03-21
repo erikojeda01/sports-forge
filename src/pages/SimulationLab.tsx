@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, AreaChart, Area } from 'recharts';
 import { sampleSimulation } from '@/lib/mock-data';
 import { ConfidenceBar, EdgeDisplay, StatusBadge } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { Sliders, Save, RotateCcw, ChevronDown, ChevronUp, TrendingUp, TrendingDown, AlertTriangle, Zap, Target } from 'lucide-react';
 
 const tooltipStyle = { background: 'hsl(222,22%,11%)', border: '1px solid hsl(220,14%,18%)', borderRadius: '6px', fontSize: 12 };
@@ -124,7 +125,7 @@ export default function SimulationLab() {
         <div className="lg:col-span-3 space-y-4">
           {/* Parameters */}
           <div className="bg-card border border-border rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Simulation Parameters</h2>
+            <h2 className="text-sm font-semibold flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Simulation Parameters <HelpTip term="simulation" /></h2>
             {[
               { label: 'Sport', value: 'MLB' },
               { label: 'Player', value: 'Aaron Judge' },

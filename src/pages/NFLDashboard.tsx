@@ -1,5 +1,6 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle, Shield, BarChart3, CheckCircle, XCircle } from 'lucide-react';
 
 const nflGames = [
@@ -214,6 +215,7 @@ export default function NFLDashboard() {
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Zap className="h-3.5 w-3.5 text-positive" />
           <h2 className="text-sm font-semibold">Best NFL Edges This Week</h2>
+          <HelpTip term="edge" />
           <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} plays</span>
         </div>
         <div className="overflow-x-auto">
