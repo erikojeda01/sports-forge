@@ -213,16 +213,23 @@ export function WhyThisBet({ data, onClose }: Props) {
   );
 }
 
-/** Small inline "Why?" button for tables */
-export function WhyButton({ onClick, className }: { onClick: () => void; className?: string }) {
+/** Small inline "Why?" button with optional quick reason for tables */
+export function WhyButton({ onClick, className, quickReason }: { onClick: () => void; className?: string; quickReason?: string }) {
   return (
-    <button
-      onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded border border-caution/30 bg-caution/5 text-caution hover:bg-caution/15 transition-colors ${className || ''}`}
-      title="Why this bet?"
-    >
-      <Lightbulb className="h-2.5 w-2.5" />
-      Why?
-    </button>
+    <div className={`inline-flex items-center gap-1.5 ${className || ''}`}>
+      <button
+        onClick={(e) => { e.stopPropagation(); onClick(); }}
+        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded border border-caution/30 bg-caution/5 text-caution hover:bg-caution/15 transition-colors shrink-0"
+        title="Why this bet?"
+      >
+        <Lightbulb className="h-2.5 w-2.5" />
+        Why?
+      </button>
+      {quickReason && (
+        <span className="text-[10px] text-muted-foreground italic truncate max-w-[140px]" title={quickReason}>
+          {quickReason}
+        </span>
+      )}
+    </div>
   );
 }
