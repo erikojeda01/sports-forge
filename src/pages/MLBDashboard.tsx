@@ -209,8 +209,8 @@ export default function MLBDashboard() {
                         </div>
                       )}
                     </td>
-                    <td className="p-2.5 text-center">
-                      <WhyButton onClick={() => openWhyFromProp(p)} />
+                    <td className="p-2.5">
+                      <WhyButton onClick={() => openWhyFromProp(p)} quickReason={p.rationale.split('.')[0]} />
                     </td>
                     <td className="p-2.5 text-center">
                       <button
