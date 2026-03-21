@@ -382,7 +382,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* ─── TOP PLAYS — SIMPLIFIED HERO ─── */}
+      {/* ─── TOP OPPORTUNITIES — SIMPLIFIED HERO ─── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Target className="h-4 w-4 text-primary" />
