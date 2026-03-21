@@ -9,6 +9,7 @@ import NBADashboard from "./pages/NBADashboard";
 import NFLDashboard from "./pages/NFLDashboard";
 import NHLDashboard from "./pages/NHLDashboard";
 import SoccerDashboard from "./pages/SoccerDashboard";
+import PGADashboard from "./pages/PGADashboard";
 import BetTracker from "./pages/BetTracker";
 import SimulationLab from "./pages/SimulationLab";
 import FilmRoom from "./pages/FilmRoom";
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/nfl" element={<NFLDashboard />} />
             <Route path="/nhl" element={<NHLDashboard />} />
             <Route path="/soccer" element={<SoccerDashboard />} />
+            <Route path="/pga" element={<PGADashboard />} />
             <Route path="/tracker" element={<BetTracker />} />
             <Route path="/simulation" element={<SimulationLab />} />
             <Route path="/film" element={<FilmRoom />} />
