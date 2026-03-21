@@ -113,7 +113,8 @@ export default function MLBDashboard() {
           <Zap className="h-4 w-4 text-caution" />
           <h2 className="text-sm font-semibold">Best MLB Edges Today</h2>
           <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedEdges.length}</span>
-          <span className="text-[10px] text-muted-foreground ml-auto">Ranked by edge × confidence</span>
+          <span className="text-[10px] text-muted-foreground">Ranked by edge × confidence</span>
+          <HelpTip term="edge" className="ml-auto" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
