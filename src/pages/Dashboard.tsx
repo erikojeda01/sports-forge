@@ -99,6 +99,7 @@ export default function Dashboard() {
           onClose={() => setActiveDrawer(null)}
         />
       )}
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* ─── HEADER + QUICK ACTIONS ─── */}
       <div className="flex items-start justify-between">
