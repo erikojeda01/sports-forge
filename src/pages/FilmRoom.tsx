@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { filmNotes } from '@/lib/mock-data';
 import type { Sport } from '@/lib/types';
 import { StatusBadge, ConfidenceBar } from '@/components/StatusBadge';
@@ -397,10 +398,14 @@ export default function FilmRoom() {
           <p className="text-sm text-muted-foreground mt-1">AI-assisted scouting · betting-relevant context extraction · qualitative edge engine</p>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
+          <button
+            onClick={() => toast.info('Import', { description: 'Video import requires backend connection. Configure in Settings → Film Room.' })}
+            className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5" /> Import
           </button>
-          <button className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5">
+          <button
+            onClick={() => toast.info('New Analysis', { description: 'Upload a video or add a scouting note to begin AI-powered film analysis.' })}
+            className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5" /> New Analysis
           </button>
         </div>
@@ -415,7 +420,8 @@ export default function FilmRoom() {
           { icon: Camera, label: 'Screenshot', desc: 'Still frame or screenshot', accent: 'group-hover:text-caution' },
           { icon: FileText, label: 'Scouting Note', desc: 'Text-only intelligence', accent: 'group-hover:text-purple-400' },
         ].map((a, i) => (
-          <button key={i} className="bg-card border border-border rounded-lg p-3 hover:border-primary/30 transition-all text-left group cursor-pointer">
+          <button key={i} onClick={() => toast.info(a.label, { description: `${a.desc}. Requires backend integration — configure in Settings.` })}
+            className="bg-card border border-border rounded-lg p-3 hover:border-primary/30 transition-all text-left group cursor-pointer active:scale-[0.98]">
             <a.icon className={`w-4 h-4 text-muted-foreground transition-colors mb-1.5 ${a.accent}`} />
             <p className="text-xs font-medium">{a.label}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">{a.desc}</p>

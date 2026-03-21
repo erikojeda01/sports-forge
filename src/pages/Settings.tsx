@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Eye, EyeOff, Key, Database, Sliders, DollarSign, Monitor, RefreshCw, Shield, Brain, Film, Zap, Target, TrendingUp, BarChart3, AlertTriangle, ChevronDown, ChevronRight, Info } from 'lucide-react';
 import { SPORTSBOOKS } from '@/lib/types';
 import { Switch } from '@/components/ui/switch';
@@ -212,7 +213,7 @@ export default function SettingsPage() {
         <ControlRow label="Current Bankroll">
           <div className="flex items-center gap-2">
             <span className="text-sm font-mono font-semibold text-emerald-400 tabular-nums">${bankroll.toLocaleString()}</span>
-            <button className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/80 transition-colors">Edit</button>
+            <button onClick={() => { const val = prompt('Enter new bankroll amount:', String(bankroll)); if (val && !isNaN(Number(val))) { setBankroll(Number(val)); toast.success('Bankroll updated', { description: `New bankroll: $${Number(val).toLocaleString()}` }); } }} className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/80 transition-colors">Edit</button>
           </div>
         </ControlRow>
         <ControlRow label="Unit Type">
@@ -294,7 +295,7 @@ export default function SettingsPage() {
           <FieldRow label="Odds API Provider" value="the-odds-api" />
           <FieldRow label="Odds API Key" value="api_key_7f3a9x2..." secret />
           <FieldRow label="Status" value="Connected" />
-          <button className="mt-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Odds API</button>
+          <button onClick={() => toast.info('Odds API', { description: 'API key update requires backend connection. Current status: Connected.' })} className="mt-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Odds API</button>
         </div>
       </Section>
 
@@ -303,7 +304,7 @@ export default function SettingsPage() {
         <FieldRow label="API Key" value="sk-proj-abc...xyz" secret />
         <FieldRow label="Model" value="gpt-4o" />
         <FieldRow label="Status" value="Connected" />
-        <button className="mb-3 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Key</button>
+        <button onClick={() => toast.info('API Key', { description: 'API key update requires backend connection. Current model: gpt-4o.' })} className="mb-3 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Key</button>
         <ControlRow label="Analysis Depth" description="Controls detail level of AI analysis">
           <SelectControl value={analysisDepth} onChange={setAnalysisDepth} options={[
             { value: 'quick', label: 'Quick' },
@@ -398,7 +399,7 @@ export default function SettingsPage() {
         <FieldRow label="User" value="admin@silentedge.io" />
         <FieldRow label="Last Login" value="2026-03-21 08:14 AM" />
         <FieldRow label="Session" value="Active" />
-        <button className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>
+        <button onClick={() => toast.info('Reset Password', { description: 'Password reset requires authentication backend. Feature available when connected.' })} className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>
       </Section>
     </div>
   );
