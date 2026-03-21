@@ -211,6 +211,7 @@ export default function NBADashboard() {
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Zap className="h-3.5 w-3.5 text-positive" />
           <h2 className="text-sm font-semibold">Best NBA Edges Today</h2>
+          <HelpTip term="edge" />
           <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
         </div>
         <div className="overflow-x-auto">
