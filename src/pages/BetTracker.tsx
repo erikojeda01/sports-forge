@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
 import { betHistory } from '@/lib/mock-data';
 import type { BetStatus, BetRecord } from '@/lib/types';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, Cell } from 'recharts';
