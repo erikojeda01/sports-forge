@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Shield, AlertTriangle, Brain, TrendingUp, TrendingDown, Activity,
-  Clock, Target, Zap, ChevronRight, X, BarChart3,
+  Clock, Target, Zap, ChevronRight, X, BarChart3, Timer,
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, LineChart, Line } from 'recharts';
 
