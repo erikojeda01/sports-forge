@@ -338,7 +338,8 @@ export default function NFLDashboard() {
                   <th className="text-center p-3 font-medium">Move</th>
                   <th className="text-left p-3 font-medium">Risk</th>
                   <th className="text-left p-3 font-medium">Signal</th>
-                  <th className="text-left p-3 font-medium">Book</th>
+                   <th className="text-left p-3 font-medium">Book</th>
+                   <th className="text-center p-3 font-medium">Why</th>
                 </tr>
               </thead>
               <tbody>
