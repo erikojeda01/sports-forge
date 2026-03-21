@@ -386,8 +386,8 @@ export default function Dashboard() {
       <section>
         <div className="flex items-center gap-2 mb-3">
           <Target className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Top Plays Today</h2>
-          <span className="text-[10px] text-muted-foreground">Just the plays that matter most</span>
+          <h2 className="text-sm font-semibold">Top Opportunities</h2>
+          <span className="text-[10px] text-muted-foreground">Highest-quality edges available</span>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
           {focusPlays.slice(0, 3).map((p, i) => {
