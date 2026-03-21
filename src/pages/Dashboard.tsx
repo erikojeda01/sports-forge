@@ -364,7 +364,10 @@ export default function Dashboard() {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="text-left p-2.5 pl-4 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
+                <th className="text-center p-2.5 pl-3 font-medium w-8">
+                  <Scale className="h-3 w-3 mx-auto text-muted-foreground/50" />
+                </th>
+                <th className="text-left p-2.5 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
                 <th className="text-left p-2.5 font-medium">Sport</th>
                 <th className="text-left p-2.5 font-medium">Player</th>
                 <th className="text-left p-2.5 font-medium">Prop</th>
@@ -386,9 +389,21 @@ export default function Dashboard() {
               {sortedProps.map((p) => {
                 const flags = riskFlags[p.player] || [];
                 const movement = edgeMovement.find(e => e.player === p.player);
+                const isSelected = compareIds.has(p.id);
                 return (
-                  <tr key={p.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
-                    <td className="p-2.5 pl-4"><StatusBadge type={p.recommendation} /></td>
+                  <tr key={p.id} className={`border-b border-border/40 hover:bg-muted/30 transition-colors ${isSelected ? 'bg-primary/5 border-primary/20' : ''}`}>
+                    <td className="p-2.5 pl-3 text-center">
+                      <button
+                        onClick={() => toggleCompare(p.id)}
+                        disabled={!isSelected && compareIds.size >= 2}
+                        className={`h-4 w-4 rounded border transition-colors flex items-center justify-center ${
+                          isSelected ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground disabled:opacity-30'
+                        }`}
+                      >
+                        {isSelected && <span className="text-[9px] font-bold text-primary-foreground">✓</span>}
+                      </button>
+                    </td>
+                    <td className="p-2.5"><StatusBadge type={p.recommendation} /></td>
                     <td className="p-2.5"><span className="text-[10px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span></td>
                     <td className="p-2.5">
                       <div>
