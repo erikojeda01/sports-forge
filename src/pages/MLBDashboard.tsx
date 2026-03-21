@@ -209,8 +209,8 @@ export default function MLBDashboard() {
                         </div>
                       )}
                     </td>
-                    <td className="p-2.5 text-center">
-                      <WhyButton onClick={() => openWhyFromProp(p)} />
+                    <td className="p-2.5">
+                      <WhyButton onClick={() => openWhyFromProp(p)} quickReason={p.rationale.split('.')[0]} />
                     </td>
                     <td className="p-2.5 text-center">
                       <button
@@ -365,7 +365,7 @@ export default function MLBDashboard() {
                           </td>
                           <td className="p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <WhyButton onClick={() => setWhyData({
+                              <WhyButton quickReason={pm.matchupSummary.length > 40 ? pm.matchupSummary.slice(0, 38) + '…' : pm.matchupSummary} onClick={() => setWhyData({
                                 player: pm.pitcher, team: pm.team, prop: 'Strikeouts', side: 'over', line: pm.kLine,
                                 book: 'FanDuel', modelProjection: pm.modelK, edge: kEdge,
                                 confidence: pm.confidence, risk: pm.confidence >= 70 ? 'low' : 'medium', recommendation: rec,
@@ -495,7 +495,7 @@ export default function MLBDashboard() {
                           </td>
                           <td className="p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <WhyButton onClick={() => openWhyFromBatter(bp)} />
+                              <WhyButton onClick={() => openWhyFromBatter(bp)} quickReason={`${bp.hand === 'R' ? 'RHB' : 'LHB'} vs ${bp.oppPitcher} · ${bp.recentTrend}`} />
                               <button
                                 onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
                                 className="p-1 rounded hover:bg-primary/10 transition-colors"

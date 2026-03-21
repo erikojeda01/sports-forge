@@ -308,8 +308,8 @@ export default function Dashboard() {
                         <Shield className="h-3 w-3 text-positive/50 mx-auto" />
                       )}
                     </td>
-                    <td className="p-2.5 text-center">
-                      <WhyButton onClick={() => openWhy(p)} />
+                    <td className="p-2.5">
+                      <WhyButton onClick={() => openWhy(p)} quickReason={p.rationale.split('.')[0]} />
                     </td>
                     <td className="p-2.5 text-center">
                       <button

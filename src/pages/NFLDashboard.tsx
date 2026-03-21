@@ -268,7 +268,7 @@ export default function NFLDashboard() {
                   <td className="p-3"><StatusBadge type={p.risk} /></td>
                   <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                   <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
-                  <td className="p-3 text-center"><WhyButton onClick={() => openWhyNFL(p)} /></td>
+                  <td className="p-3"><WhyButton onClick={() => openWhyNFL(p)} quickReason={p.reasonsFor[0]} /></td>
                 </tr>
               ))}
             </tbody>
@@ -363,7 +363,7 @@ export default function NFLDashboard() {
                       <td className="p-3"><StatusBadge type={p.risk} /></td>
                       <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                       <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
-                      <td className="p-3 text-center"><WhyButton onClick={() => openWhyNFL(p)} /></td>
+                      <td className="p-3"><WhyButton onClick={() => openWhyNFL(p)} quickReason={p.reasonsFor[0]} /></td>
                     </tr>
                     {expandedSkill === p.id && <tr><td colSpan={17}><SkillDetail p={p} /></td></tr>}
                   </Fragment>
