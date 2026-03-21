@@ -213,6 +213,7 @@ export default function NFLDashboard() {
 
   return (
     <div className="space-y-5 max-w-[1400px]">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       <div className="flex items-end justify-between">
         <div>
           <div className="flex items-center gap-2">
