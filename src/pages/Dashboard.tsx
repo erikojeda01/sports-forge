@@ -11,8 +11,9 @@ import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadg
 import { HelpTip } from '@/components/HelpTip';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
+import { CompareBets } from '@/components/CompareBets';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
-import type { Recommendation, RiskTier } from '@/lib/types';
+import type { PropOpportunity, Recommendation, RiskTier } from '@/lib/types';
 
 const openBets = betHistory.filter(b => b.status === 'open');
 const settledBets = betHistory.filter(b => b.status !== 'open');
