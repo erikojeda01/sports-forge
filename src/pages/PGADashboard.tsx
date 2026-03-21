@@ -19,7 +19,7 @@ const leaderboard = [
   { id: '3', player: 'Xander Schauffele', score: -6, today: -2, thru: 14, sgTotal: 3.1, sgApp: 1.9, sgPutt: 0.4, form: 'neutral' as const, note: '' },
   { id: '4', player: 'Collin Morikawa', score: -5, today: -1, thru: 16, sgTotal: 2.8, sgApp: 2.4, sgPutt: -0.2, form: 'neutral' as const, note: 'Elite approach, cold putter' },
   { id: '5', player: 'Viktor Hovland', score: -4, today: -2, thru: 'F', sgTotal: 2.2, sgApp: 1.1, sgPutt: 0.8, form: 'neutral' as const, note: '' },
-  { id: '6', player: 'Jon Rahm', score: -4, today: E, thru: 13, sgTotal: 2.0, sgApp: 1.8, sgPutt: -0.4, form: 'cold' as const, note: 'Struggling on greens' },
+  { id: '6', player: 'Jon Rahm', score: -4, today: 0, thru: 13, sgTotal: 2.0, sgApp: 1.8, sgPutt: -0.4, form: 'cold' as const, note: 'Struggling on greens' },
   { id: '7', player: 'Patrick Cantlay', score: -3, today: -1, thru: 'F', sgTotal: 1.6, sgApp: 0.9, sgPutt: 0.5, form: 'neutral' as const, note: '' },
   { id: '8', player: 'Wyndham Clark', score: -3, today: -3, thru: 12, sgTotal: 1.5, sgApp: 0.8, sgPutt: 0.4, form: 'hot' as const, note: 'Moving day surge' },
   { id: '9', player: 'Ludvig Åberg', score: -2, today: E, thru: 'F', sgTotal: 1.2, sgApp: 1.5, sgPutt: -0.6, form: 'neutral' as const, note: 'Approach elite, putter lag' },
