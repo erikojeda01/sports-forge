@@ -45,8 +45,10 @@ const MovementIcon = ({ dir }: { dir: string }) => {
 };
 
 const VolatilityBadge = ({ level }: { level: string }) => (
-  <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${level === 'high' ? 'bg-negative/15 text-negative' : level === 'medium' ? 'bg-caution/15 text-caution' : 'bg-positive/15 text-positive'}`}>
-    {level} vol
+  <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-1 rounded border ${level === 'high' ? 'bg-negative/20 text-negative border-negative/30 animate-pulse' : level === 'medium' ? 'bg-caution/15 text-caution border-caution/25' : 'bg-positive/10 text-positive border-positive/20'}`}>
+    {level === 'high' && <AlertTriangle className="h-3 w-3" />}
+    {level === 'medium' && <AlertTriangle className="h-2.5 w-2.5" />}
+    {level} variance
   </span>
 );
 
