@@ -364,12 +364,21 @@ export default function MLBDashboard() {
                             <StatusBadge type={rec} className="text-[9px]" />
                           </td>
                           <td className="p-2.5 text-center">
-                            <button
-                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
-                              className="p-1 rounded hover:bg-primary/10 transition-colors"
-                            >
-                              <ExternalLink className="h-3 w-3 text-primary" />
-                            </button>
+                            <div className="flex items-center justify-center gap-1">
+                              <WhyButton onClick={() => setWhyData({
+                                player: pm.pitcher, team: pm.team, prop: 'Strikeouts', side: 'over', line: pm.kLine,
+                                book: 'FanDuel', modelProjection: pm.modelK, edge: kEdge,
+                                confidence: pm.confidence, risk: pm.confidence >= 70 ? 'low' : 'medium', recommendation: rec,
+                                reasonsFor: [pm.matchupSummary, `Opp K rate: ${pm.oppKRate}%`],
+                                reasonsAgainst: [pm.pitchCountNotes || 'Pitch count could limit upside'],
+                              })} />
+                              <button
+                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
+                                className="p-1 rounded hover:bg-primary/10 transition-colors"
+                              >
+                                <ExternalLink className="h-3 w-3 text-primary" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {isExpanded && (
