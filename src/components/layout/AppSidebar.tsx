@@ -20,6 +20,7 @@ const sportNav = [
   { title: 'NFL', url: '/nfl', icon: Target, season: false, label: 'Aug' },
   { title: 'NHL', url: '/nhl', icon: Crosshair, season: false, label: 'Oct' },
   { title: 'Soccer', url: '/soccer', icon: Volleyball, season: false, label: 'Varies' },
+  { title: 'PGA', url: '/pga', icon: Circle, season: true, label: 'Active' },
 ];
 
 const toolNav = [

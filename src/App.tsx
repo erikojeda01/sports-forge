@@ -32,6 +32,7 @@ const App = () => (
             <Route path="/nfl" element={<NFLDashboard />} />
             <Route path="/nhl" element={<NHLDashboard />} />
             <Route path="/soccer" element={<SoccerDashboard />} />
+            <Route path="/pga" element={<PGADashboard />} />
             <Route path="/tracker" element={<BetTracker />} />
             <Route path="/simulation" element={<SimulationLab />} />
             <Route path="/film" element={<FilmRoom />} />
