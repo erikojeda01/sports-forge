@@ -198,20 +198,22 @@ export default function Dashboard() {
           <Zap className="h-4 w-4 text-caution" />
           <h2 className="text-sm font-semibold">Best Edges Today</h2>
           <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedProps.length}</span>
-          <div className="group relative ml-1">
-            <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
-            <div className="absolute left-1/2 -translate-x-1/2 top-6 z-50 w-80 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150">
-              <p className="font-semibold mb-1.5">How Best Edges Work</p>
-              <p className="text-muted-foreground leading-relaxed mb-2">Each row compares the sportsbook line vs. the model's projected outcome.</p>
-              <p className="text-muted-foreground leading-relaxed mb-2"><span className="text-foreground font-medium">Edge %</span> = model probability − implied probability.</p>
-              <div className="space-y-1 text-muted-foreground">
-                <p><span className="text-positive font-medium">Strong Play</span> — high edge + high confidence</p>
-                <p><span className="text-caution font-medium">Lean</span> — moderate edge or uncertainty</p>
-                <p><span className="text-muted-foreground font-medium">Pass</span> — no clear advantage</p>
+          <span className="text-[10px] text-muted-foreground">All sports · ranked by edge</span>
+          <div className="group relative ml-auto">
+            <div className="flex items-center justify-center h-5 w-5 rounded-full border border-border hover:border-muted-foreground/50 cursor-help transition-colors">
+              <span className="text-[10px] font-bold text-muted-foreground">?</span>
+            </div>
+            <div className="absolute right-0 top-7 z-50 w-80 rounded-lg border border-border bg-popover p-4 text-xs text-popover-foreground shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150">
+              <p className="font-semibold mb-2">How Edge Works</p>
+              <p className="text-muted-foreground leading-relaxed mb-2">Edge is calculated by comparing the model's predicted probability to the sportsbook's implied probability.</p>
+              <p className="text-muted-foreground leading-relaxed mb-2">If the model believes an outcome happens more often than the odds suggest, that difference becomes the edge.</p>
+              <div className="bg-muted/40 rounded-md px-3 py-2 mb-2">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Example</p>
+                <p className="text-foreground leading-relaxed">If a bet has a <span className="font-bold text-positive">60%</span> chance to hit, but the odds imply only <span className="font-bold">52%</span>, the edge is <span className="font-bold text-positive">+8%</span>.</p>
               </div>
+              <p className="text-muted-foreground/70 leading-relaxed">Positive edge means long-term value, not guaranteed short-term results.</p>
             </div>
           </div>
-          <span className="text-[10px] text-muted-foreground ml-auto">All sports · ranked by edge</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
