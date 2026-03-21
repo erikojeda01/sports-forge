@@ -198,6 +198,18 @@ export default function NFLDashboard() {
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
   const [expandedQB, setExpandedQB] = useState<string | null>(null);
   const [tab, setTab] = useState<'skill' | 'qb'>('skill');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
+  const openWhyNFL = (p: { player: string; team: string; prop: string; side: 'over' | 'under'; line: number; book: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number; reasonsFor: string[]; reasonsAgainst: string[]; flags: string[] }) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.prop, side: p.side, line: p.line,
+      book: p.book, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk, recommendation: p.recommendation,
+      simHitRate: p.overHit,
+      reasonsFor: p.reasonsFor, reasonsAgainst: p.reasonsAgainst,
+      uncertaintyFlags: p.flags.length ? p.flags : undefined,
+    });
+  };
 
   return (
     <div className="space-y-5 max-w-[1400px]">
