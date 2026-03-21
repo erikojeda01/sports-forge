@@ -10,6 +10,7 @@ import { PitcherDetailPanel } from '@/components/mlb/PitcherDetailPanel';
 import { BullpenPanel } from '@/components/mlb/BullpenPanel';
 import { LineupPanel } from '@/components/mlb/LineupPanel';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { todaysGames, mlbPitcherMatchups, mlbBatterProps, topProps, lineDiscrepancies } from '@/lib/mock-data';
 
 const mlbGames = todaysGames.filter(g => g.sport === 'mlb');
