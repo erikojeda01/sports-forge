@@ -24,6 +24,29 @@ const totalPnl = settledBets.reduce((s, b) => s + (b.pnl || 0), 0);
 const sortedProps = [...topProps].sort((a, b) => b.edge - a.edge);
 const focusPlays = sortedProps.filter(p => p.recommendation === 'strong').slice(0, 4);
 
+// Daily plan data
+const totalEdges = sortedProps.length;
+const strongPlays = sortedProps.filter(p => p.recommendation === 'strong').length;
+const leanPlays = sortedProps.filter(p => p.recommendation === 'lean').length;
+const avgConfidence = Math.round(sortedProps.reduce((s, p) => s + p.confidence, 0) / sortedProps.length);
+const highVolCount = sortedProps.filter(p => p.riskTier === 'high').length;
+const recommendedBets = strongPlays >= 4 ? '3–5' : strongPlays >= 2 ? '2–4' : '1–2';
+const totalRecommendedRisk = focusPlays.length * 50; // mock unit $50
+const bankroll = 5000;
+const riskPct = ((totalRecommendedRisk / bankroll) * 100).toFixed(1);
+
+const dailyWarnings: string[] = [];
+if (avgConfidence < 65) dailyWarnings.push('Limited high-confidence edges today — be selective');
+if (highVolCount > totalEdges * 0.5) dailyWarnings.push('High volatility slate — reduce exposure');
+if (strongPlays < 2) dailyWarnings.push('Few strong plays — consider smaller unit sizes');
+if (focusPlays.length >= 5) dailyWarnings.push('Many strong edges — avoid overexposure, pick the best');
+
+const strategyNotes = [
+  strongPlays >= 3 ? 'Strong MLB slate — focus on pitcher strikeouts and batter total bases' : 'Limited strong signals — be patient and wait for value',
+  avgConfidence >= 70 ? 'Model confidence is high today — trust projections' : 'Model confidence is moderate — lean on context and film',
+  highVolCount <= 2 ? 'Low-volatility slate favors steady plays' : 'High-variance props available — size down if taking them',
+];
+
 // Mock edge movement data
 const edgeMovement = [
   { player: 'Shohei Ohtani', prop: 'Total Bases O1.5', edge: 9.1, prevEdge: 7.4, direction: 'up' as const, book: 'Fanatics' },
