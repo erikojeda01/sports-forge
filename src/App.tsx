@@ -18,6 +18,7 @@ import SimulationLab from "./pages/SimulationLab";
 import FilmRoom from "./pages/FilmRoom";
 import Analytics from "./pages/Analytics";
 import SettingsPage from "./pages/Settings";
+import Discipline from "./pages/Discipline";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/simulation" element={<SimulationLab />} />
             <Route path="/film" element={<FilmRoom />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/discipline" element={<Discipline />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
   Film, Target, Trophy, Volleyball, Disc3, Crosshair, Circle,
-  GraduationCap, ChevronDown, ChevronRight,
+  GraduationCap, ChevronDown, ChevronRight, Shield,
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
@@ -35,6 +35,7 @@ const toolNav = [
   { title: 'Bet Tracker', url: '/tracker', icon: ClipboardList },
   { title: 'Simulation Lab', url: '/simulation', icon: FlaskConical },
   { title: 'Film Room', url: '/film', icon: Film },
+  { title: 'Discipline', url: '/discipline', icon: Shield },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Settings', url: '/settings', icon: Settings },
 ];
