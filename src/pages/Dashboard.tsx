@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import {
   ArrowUpRight, TrendingUp, TrendingDown, Minus, ChevronRight, ExternalLink,
   Zap, Eye, BarChart3, Info, Target, Play, Plus, RefreshCw, FileText,
