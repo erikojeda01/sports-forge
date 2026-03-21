@@ -158,6 +158,7 @@ export default function MLBDashboard() {
                 <th className="text-left p-2.5 font-medium border-l border-border/40">Best Book</th>
                 <th className="text-center p-2.5 font-medium">Odds</th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Sim O% <HelpTip term="simulation" /></span></th>
+                <th className="text-center p-2.5 font-medium">Why</th>
                 <th className="text-center p-2.5 font-medium"></th>
               </tr>
             </thead>
