@@ -398,10 +398,14 @@ export default function FilmRoom() {
           <p className="text-sm text-muted-foreground mt-1">AI-assisted scouting · betting-relevant context extraction · qualitative edge engine</p>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
+          <button
+            onClick={() => toast.info('Import', { description: 'Video import requires backend connection. Configure in Settings → Film Room.' })}
+            className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5" /> Import
           </button>
-          <button className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5">
+          <button
+            onClick={() => toast.info('New Analysis', { description: 'Upload a video or add a scouting note to begin AI-powered film analysis.' })}
+            className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5" /> New Analysis
           </button>
         </div>
