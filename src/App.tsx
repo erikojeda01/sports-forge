@@ -9,6 +9,7 @@ import NBADashboard from "./pages/NBADashboard";
 import NFLDashboard from "./pages/NFLDashboard";
 import NHLDashboard from "./pages/NHLDashboard";
 import SoccerDashboard from "./pages/SoccerDashboard";
+import PGADashboard from "./pages/PGADashboard";
 import BetTracker from "./pages/BetTracker";
 import SimulationLab from "./pages/SimulationLab";
 import FilmRoom from "./pages/FilmRoom";
