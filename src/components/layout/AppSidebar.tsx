@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
-  Film, Shield, Briefcase, Dribbble, Football, Disc3, Swords, CircleDot,
-  Flag, GraduationCap, ChevronDown, ChevronRight, Circle,
+  Film, Shield, Briefcase, Dribbble, Disc3, Swords, CircleDot,
+  Flag, GraduationCap, ChevronDown, ChevronRight, Circle, Hexagon,
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
