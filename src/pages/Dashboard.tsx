@@ -14,6 +14,8 @@ import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { CompareBets } from '@/components/CompareBets';
 import { topProps, todaysGames, lineDiscrepancies, betHistory, analyticsData } from '@/lib/mock-data';
+import { quickSize } from '@/lib/bet-sizing';
+import { SizingBadge, SizingDisplay, SizingTooltip } from '@/components/BetSizing';
 import type { PropOpportunity, Recommendation, RiskTier } from '@/lib/types';
 
 const openBets = betHistory.filter(b => b.status === 'open');
@@ -407,7 +409,7 @@ export default function Dashboard() {
                 <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
 
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
+                <div className="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-border/50">
                   <div>
                     <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
                     <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
@@ -419,6 +421,10 @@ export default function Dashboard() {
                   <div>
                     <p className="text-[9px] text-muted-foreground uppercase">Risk</p>
                     <StatusBadge type={p.riskTier} className="text-[9px]" />
+                  </div>
+                  <div>
+                    <p className="text-[9px] text-muted-foreground uppercase">Size</p>
+                    <SizingDisplay sizing={quickSize(p.edge, p.confidence, p.riskTier)} showDollars={false} />
                   </div>
                 </div>
 
@@ -494,7 +500,8 @@ export default function Dashboard() {
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
                 <th className="text-center p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
-                <th className="text-left p-2.5 font-medium border-l border-border/40">Book</th>
+                <th className="text-center p-2.5 font-medium border-l border-border/40">Size</th>
+                <th className="text-left p-2.5 font-medium">Book</th>
                 <th className="text-left p-2.5 font-medium">Reason</th>
                 <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Move <HelpTip term="lineMovement" /></span></th>
                 <th className="text-center p-2.5 font-medium">Flags</th>
@@ -553,7 +560,13 @@ export default function Dashboard() {
                       </div>
                     </td>
                     <td className="p-2.5 text-center"><StatusBadge type={p.riskTier} className="text-[9px]" /></td>
-                    <td className="p-2.5 text-xs border-l border-border/40"><span className="text-primary font-medium">{p.sportsbook}</span></td>
+                    <td className="p-2.5 text-center border-l border-border/40">
+                      <div className="flex items-center justify-center gap-1">
+                        <SizingBadge sizing={quickSize(p.edge, p.confidence, p.riskTier)} />
+                        <SizingTooltip sizing={quickSize(p.edge, p.confidence, p.riskTier)} />
+                      </div>
+                    </td>
+                    <td className="p-2.5 text-xs"><span className="text-primary font-medium">{p.sportsbook}</span></td>
                     <td className="p-2.5 text-[11px] text-muted-foreground max-w-[160px] truncate">{p.rationale.split('.')[0]}</td>
                     <td className="p-2.5 text-center">
                       {movement ? (

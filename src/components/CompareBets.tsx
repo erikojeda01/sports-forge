@@ -1,5 +1,7 @@
 import { X, Trophy, AlertTriangle, Shield, TrendingUp, ChevronRight, Scale } from 'lucide-react';
 import { StatusBadge, EdgeDisplay } from '@/components/StatusBadge';
+import { SizingBadge } from '@/components/BetSizing';
+import { quickSize } from '@/lib/bet-sizing';
 import type { PropOpportunity } from '@/lib/types';
 
 interface CompareBetsProps {
@@ -124,6 +126,15 @@ export function CompareBets({ bets, onClose }: CompareBetsProps) {
             </div>
           </div>
           <MetricRow label="Line" valA={a.line} valB={b.line} higherIsBetter={false} />
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-2 border-b border-border/30">
+            <div className="text-right">
+              <SizingBadge sizing={quickSize(a.edge, a.confidence, a.riskTier)} />
+            </div>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wider w-20 text-center">Size</span>
+            <div className="text-left">
+              <SizingBadge sizing={quickSize(b.edge, b.confidence, b.riskTier)} />
+            </div>
+          </div>
         </div>
 
         {/* Supporting & Risk Factors */}
