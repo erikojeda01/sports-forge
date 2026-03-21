@@ -133,7 +133,7 @@ export interface MLBBatterProp {
   team: string;
   battingOrder: number;
   oppPitcher: string;
-  hand: 'R' | 'L';
+  hand: 'R' | 'L' | 'S';
   pitcherHand: 'R' | 'L';
   propType: string;
   line: number;
