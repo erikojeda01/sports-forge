@@ -7,7 +7,8 @@ import {
   TrendingUp, TrendingDown, Minus, Film, Brain, Play, Scissors,
   Star, Eye, Shield, Zap, AlertTriangle, CheckCircle, XCircle,
   BarChart3, ArrowUpRight, ArrowDownRight, Bookmark, Hash, Calendar,
-  Monitor, Globe, ChevronRight, Layers, Activity, Target, Settings2
+  Monitor, Globe, ChevronRight, Layers, Activity, Target, Settings2,
+  Crosshair, Gauge, Flag, CircleDot, Flame, Snowflake, Scale
 } from 'lucide-react';
 
 // ── Tags ──
@@ -30,56 +31,139 @@ const videoQueue = [
   { id: 'vq6', title: 'Chris Sale — Full Start vs NYM', status: 'failed' as const, sport: 'mlb', game: 'ATL @ NYM', team: 'ATL', player: 'Chris Sale', duration: '22:18', created: '2026-03-19 8:00 PM', progress: 0, clipCount: 0, error: 'Video codec unsupported — re-upload in MP4' },
 ];
 
-// ── AI Analysis Results ──
+// ── AI Analysis Results (Structured 7-Section Format) ──
 const analysisResults = [
   {
     id: 'ar1', videoId: 'vq2', title: 'Aaron Judge vs LHP — March Film Study',
-    sport: 'mlb', player: 'Aaron Judge', team: 'NYY', date: '2026-03-20',
-    overallSummary: 'Judge is locked in vs left-handed pitching. Timing is elite — sitting on breaking balls and ambushing fastballs up in the zone. Barrel rate 18.4% in sample. Paxton tipped his slider grip twice in the 2nd inning, and Judge capitalized immediately.',
-    teamTendencies: 'NYY patient early in counts vs LHP. Aggressive with 2 strikes when pitcher falls behind. Lineup protection from Soto/Stanton amplifies Judge\'s pitch quality.',
+    sport: 'mlb', player: 'Aaron Judge', team: 'NYY', opponent: 'BOS', date: '2026-03-20',
+    // 1. Summary
+    summary: {
+      overview: 'Judge is locked in vs left-handed pitching. Timing is elite — sitting on breaking balls and ambushing fastballs up in the zone. Barrel rate 18.4% in film sample.',
+      keyPlayers: ['Aaron Judge', 'Juan Soto', 'James Paxton'],
+      context: 'NYY @ BOS, March series. Paxton starting for BOS. Cold weather (48°F) but Judge unaffected. Fenway RF short porch favors Judge pull power.',
+    },
+    // 2. Player-Level Observations
     playerObservations: [
-      { label: 'Swing Mechanics', note: 'Compact swing with elite bat speed. No length issues vs breaking balls away.' },
-      { label: 'Approach', note: 'Sitting breaking ball, adjusting to fastball. Excellent pitch recognition.' },
-      { label: 'Physical', note: 'No visible movement concerns. Full range of motion on swings. Weight transfer clean.' },
-      { label: 'Count Leverage', note: 'Aggressive 2-0, 3-1 counts. Patient with 2 strikes — low chase rate.' },
+      {
+        player: 'Aaron Judge', team: 'NYY',
+        roleChange: 'No change — batting 2nd, full-time everyday role',
+        usagePattern: '4 PA, all quality ABs. No intentional walks despite Soto behind him.',
+        movementQuality: 'Elite bat speed. Compact swing with no length issues. Full range of motion on swings. Weight transfer clean. No fatigue visible.',
+        matchupAdvantage: 'Crushing LHP — .648 SLG this month. Sat on breaking balls, adjusted to fastballs.',
+        consistency: 'High — barreled 3 of 4 balls in play. One lineout was unlucky.',
+      },
+      {
+        player: 'Juan Soto', team: 'NYY',
+        roleChange: 'No change — batting 3rd',
+        usagePattern: '5 PA. 2 walks, but expanded zone in later ABs.',
+        movementQuality: 'Slight hesitation on inside pitches. Could be fatigue or pitch recognition issue.',
+        matchupAdvantage: 'LHP normally a neutral matchup. Chase rate expanding — unusual.',
+        consistency: 'Medium — discipline declined in late ABs. Monitor.',
+      },
     ],
-    matchupNotes: 'Paxton showed a tell on his slider — glove position shifts slightly. Judge appeared to pick up on this in the 2nd AB. Vulnerability exploitable if Paxton starts again.',
-    visibleRisks: ['None significant — Judge in elite form', 'Minor: late-inning bullpen matchup vs elite RHP closer could suppress TB'],
+    // 3. Team-Level Observations
+    teamObservations: {
+      pace: 'Normal MLB pace. No tempo issues.',
+      offensiveTendencies: 'NYY patient early in counts vs LHP. Aggressive with 2 strikes when pitcher falls behind. Launch angle elevated vs LHP.',
+      defensiveWeaknesses: 'Catcher framing slightly below average — could impact K props for opposing pitcher.',
+      rotationPatterns: 'Soto/Judge/Stanton 1-2-3 punch creates pitch quality for all three. Lineup protection amplifies everyone.',
+      coachingTendencies: 'Boone managing aggressively — pinch-running in 6th, double switches. Active bullpen usage.',
+      exploitablePatterns: ['BOS bullpen fatigued — 8th inning reliever velocity down 2 mph', 'Paxton grip tell on slider identified'],
+    },
+    // 4. Context Flags
+    contextFlags: [
+      { flag: 'Pitcher Grip Tell', type: 'scheme-advantage', confidence: 'high' as const, direction: 'bullish' as const, detail: 'Paxton shifts glove left before slider delivery. Judge picked up on this in AB2 and capitalized immediately.' },
+      { flag: 'Elite Barrel Quality', type: 'barrel-quality', confidence: 'high' as const, direction: 'bullish' as const, detail: 'Judge barreled 3 of 4 balls in play. 18.4% barrel rate in film sample — elite tier.' },
+      { flag: 'Soto Discipline Declining', type: 'chase-rate', confidence: 'medium' as const, direction: 'bearish' as const, detail: 'Soto chased 2 breaking balls away in later ABs. Uncharacteristic. Possible fatigue or mechanical issue.' },
+      { flag: 'Bullpen Fatigue (BOS)', type: 'bullpen-fatigue', confidence: 'high' as const, direction: 'bullish' as const, detail: 'Brennan velocity dropped 2 mph by 3rd batter. Manager left him in too long. If BOS bullpen taxed again, late-inning value exists.' },
+      { flag: 'Lineup Protection Active', type: 'batting-order', confidence: 'high' as const, direction: 'bullish' as const, detail: 'Soto/Stanton behind Judge ensures quality pitches. No IBB despite threat level.' },
+      { flag: 'Late-Inning RHP Closer Risk', type: 'rotation-risk', confidence: 'medium' as const, direction: 'bearish' as const, detail: 'Elite RHP closer (Kimbrel 97+ mph) could suppress final AB. Limits ceiling on TB props slightly.' },
+    ],
+    // 5. Betting Implications
     bettingImplications: [
-      { prop: 'Total Bases O1.5', direction: 'bullish' as const, confidence: 88, reasoning: 'Film confirms elite barrel quality vs LHP. Grip tell adds edge.' },
-      { prop: 'Hits O1.5', direction: 'bullish' as const, confidence: 74, reasoning: 'Multi-hit upside clear from approach quality. Lined out once — unlucky.' },
-      { prop: 'Home Run', direction: 'neutral' as const, confidence: 52, reasoning: 'Power is real but single-game HR is always volatile. Lean skip.' },
+      { prop: 'Total Bases O1.5', direction: 'bullish' as const, confidence: 88, reasoning: 'Film confirms elite barrel quality vs LHP. Grip tell adds exploitable edge. Fenway RF porch favors pull power.', impactOnProjection: '+0.4 TB vs baseline', impactOnVolatility: 'Decreased — consistent hard contact', impactOnConfidence: '+12 points', relatedMarkets: ['Hits O1.5', 'Home Run Yes'] },
+      { prop: 'Hits O1.5', direction: 'bullish' as const, confidence: 74, reasoning: 'Multi-hit upside clear from approach quality. Lined out once — unlucky. Quality ABs across the board.', impactOnProjection: '+0.3 hits vs baseline', impactOnVolatility: 'Neutral', impactOnConfidence: '+8 points', relatedMarkets: ['Total Bases O1.5'] },
+      { prop: 'Home Run', direction: 'neutral' as const, confidence: 52, reasoning: 'Power is real but single-game HR is always volatile. Barrel quality supports power but small sample.', impactOnProjection: 'No change', impactOnVolatility: 'Unchanged — inherently volatile', impactOnConfidence: 'No adjustment', relatedMarkets: ['Total Bases O1.5'] },
+      { prop: 'Soto Hits O1.5', direction: 'bearish' as const, confidence: 58, reasoning: 'Chase rate expansion concerning. If discipline has declined, multi-hit less likely. Monitor before betting.', impactOnProjection: '-0.2 hits vs baseline', impactOnVolatility: 'Increased', impactOnConfidence: '-10 points', relatedMarkets: ['Soto TB O1.5'] },
     ],
-    sentimentOverall: 'bullish' as const,
+    // 6. Risk Factors
+    riskFactors: [
+      { risk: 'Paxton may not start again soon — grip tell insight has limited shelf life', severity: 'medium' as const },
+      { risk: 'Sample size is small (4 ABs) — barrel rate could regress', severity: 'low' as const },
+      { risk: 'Cold weather may affect bat speed in later games despite current performance', severity: 'low' as const },
+      { risk: 'Soto discipline decline could be one-game noise, not a trend', severity: 'medium' as const },
+      { risk: 'Late-inning RHP matchup could cap TB ceiling if game is close', severity: 'medium' as const },
+    ],
+    // 7. Final Signal
+    finalSignals: [
+      { player: 'Aaron Judge', prop: 'Total Bases O1.5', signal: 'bullish' as const, confidence: 88, summary: 'Strong film-backed edge. Barrel quality elite, grip tell identified, Fenway porch favorable.' },
+      { player: 'Aaron Judge', prop: 'Hits O1.5', signal: 'bullish' as const, confidence: 74, summary: 'Consistent quality contact. Lineout was unlucky. Multi-hit upside real.' },
+      { player: 'Aaron Judge', prop: 'Home Run', signal: 'neutral' as const, confidence: 52, summary: 'Power confirmed but single-game HR is inherently volatile. Not enough edge to bet.' },
+      { player: 'Juan Soto', prop: 'Hits O1.5', signal: 'bearish' as const, confidence: 58, summary: 'Chase rate expanding. Possible fatigue. Monitor before taking action.' },
+    ],
+    // Key Sequences
     keySequences: [
-      { time: '2:14:33', description: 'Judge barrels Paxton slider to RF gap — double', significance: 'high' as const },
-      { time: '3:41:08', description: 'Judge takes 3-1 fastball, lines single to CF', significance: 'medium' as const },
-      { time: '4:58:22', description: 'Judge strikes out on elevated fastball — only miss in 4 ABs', significance: 'low' as const },
+      { time: '2:14:33', description: 'Judge barrels Paxton slider to RF gap — double', significance: 'high' as const, players: ['Aaron Judge'], action: 'offense', impact: 'positive' as const, bettingNote: 'Confirms barrel quality vs LHP breaking ball' },
+      { time: '2:18:41', description: 'Paxton shifts glove before slider — grip tell visible', significance: 'high' as const, players: ['James Paxton'], action: 'pitching tell', impact: 'positive' as const, bettingNote: 'Exploitable if Paxton starts again. Judge recognized it.' },
+      { time: '3:41:08', description: 'Judge takes 3-1 fastball, lines single to CF', significance: 'medium' as const, players: ['Aaron Judge'], action: 'offense', impact: 'positive' as const, bettingNote: 'Patient approach in hitter counts. Quality at-bat.' },
+      { time: '4:02:15', description: 'Soto chases slider away — unusual expansion', significance: 'medium' as const, players: ['Juan Soto'], action: 'offense', impact: 'negative' as const, bettingNote: 'Discipline declining. Flag for monitoring.' },
+      { time: '4:58:22', description: 'Judge strikes out on elevated fastball 97mph', significance: 'low' as const, players: ['Aaron Judge'], action: 'offense', impact: 'neutral' as const, bettingNote: 'Only miss in 4 ABs. Elevated FB 97+ is his weakness.' },
+      { time: '5:22:09', description: 'BOS reliever Brennan velocity drops 2mph by 3rd batter', significance: 'high' as const, players: [], action: 'pitching fatigue', impact: 'positive' as const, bettingNote: 'BOS bullpen fatigued — late-inning value if taxed again.' },
     ],
   },
   {
     id: 'ar2', videoId: 'vq3', title: 'Framber Valdez Pitch Mix — TEX Matchup',
-    sport: 'mlb', player: 'Framber Valdez', team: 'HOU', date: '2026-03-19',
-    overallSummary: 'Valdez sinker is elite right now — 94.2 avg with 18 inches of horizontal movement. TEX lineup chasing sinkers out of the zone at 34% rate. Groundball rate 62% in this start. Control is sharp with only 1 walk.',
-    teamTendencies: 'HOU defense playing shifts behind Valdez effectively. Double play opportunities created by sinker approach.',
+    sport: 'mlb', player: 'Framber Valdez', team: 'HOU', opponent: 'TEX', date: '2026-03-19',
+    summary: {
+      overview: 'Valdez sinker is elite right now — 94.2 avg with 18 inches of horizontal movement. TEX lineup chasing sinkers out of the zone at 34% rate. Groundball rate 62%. Control is sharp with only 1 walk.',
+      keyPlayers: ['Framber Valdez', 'Corey Seager'],
+      context: 'HOU @ TEX. Valdez starting in Arlington. Mild weather (72°F). Neutral park factors. TEX lineup struggles vs elite sinker-ballers.',
+    },
     playerObservations: [
-      { label: 'Pitch Arsenal', note: 'Sinker (62%), Curveball (24%), Changeup (14%). Sinker velocity up 0.8 mph from April.' },
-      { label: 'Command', note: 'Living on glove side. Curveball 11-5 shape getting swings above zone.' },
-      { label: 'Stamina', note: '97 pitches through 7 IP. Could easily go 100+. Workhorse conditioning.' },
-      { label: 'Weakness', note: 'Changeup occasionally backs up — 2 hard-hit balls on hanging changes.' },
+      {
+        player: 'Framber Valdez', team: 'HOU',
+        roleChange: 'Ace role — no change',
+        usagePattern: '97 pitches through 7 IP. Sinker (62%), Curveball (24%), Changeup (14%). Workhorse conditioning.',
+        movementQuality: 'Sinker movement elite. Curveball 11-5 shape generating whiffs above zone. Physical looks strong, no fatigue through 7th.',
+        matchupAdvantage: 'TEX hitters swing over top of sinker consistently. Seager only real threat.',
+        consistency: 'Very high — command sharp. Only 1 walk. Living on glove side consistently.',
+      },
     ],
-    matchupNotes: 'TEX hitters swing over top of sinker consistently. Seager only real threat — sat on sinker and lined single. Rest of lineup overmatched.',
-    visibleRisks: ['Changeup command inconsistent — 2 hard-hit balls on mistakes', 'If sinker loses movement, damage risk rises quickly'],
+    teamObservations: {
+      pace: 'Valdez works quickly — sub-20 second pitch clock. Good rhythm.',
+      offensiveTendencies: 'HOU defense playing shifts behind Valdez effectively. DP opportunities maximized by sinker approach.',
+      defensiveWeaknesses: 'None visible — HOU defense elite behind Valdez.',
+      rotationPatterns: 'Standard. Valdez going deep reduces bullpen need.',
+      coachingTendencies: 'Baker lets Valdez work — no quick hook. 100+ pitch counts normal.',
+      exploitablePatterns: ['TEX swinging over sinker at alarming rate', 'Curveball whiff rate exploitable for K props'],
+    },
+    contextFlags: [
+      { flag: 'Elite Sinker Movement', type: 'groundball', confidence: 'high' as const, direction: 'bullish' as const, detail: '94.2 avg with 18" horizontal run. TEX hitters consistently swinging over top.' },
+      { flag: 'Workhorse Stamina', type: 'pitcher-leash', confidence: 'high' as const, direction: 'bullish' as const, detail: '97 pitches through 7 IP. No velocity drop. Could easily go 100+.' },
+      { flag: 'Curveball Whiff Machine', type: 'scheme-advantage', confidence: 'high' as const, direction: 'bullish' as const, detail: '11-5 curveball shape getting whiffs above the zone. TEX chasing at 34%.' },
+      { flag: 'Changeup Inconsistency', type: 'rotation-risk', confidence: 'medium' as const, direction: 'bearish' as const, detail: 'Changeup occasionally backs up — 2 hard-hit balls on hanging changes. Damage risk if sinker loses movement.' },
+      { flag: 'Seager Adjustment Risk', type: 'defensive-mismatch', confidence: 'medium' as const, direction: 'bearish' as const, detail: 'Seager sat on sinker and lined a single. Only real threat in lineup. Could adjust more in rematch.' },
+    ],
     bettingImplications: [
-      { prop: 'Strikeouts O5.5', direction: 'bullish' as const, confidence: 81, reasoning: 'TEX chasing at 34%. Curveball generating whiffs above zone. K upside clear.' },
-      { prop: 'Outs Recorded O18.5', direction: 'bullish' as const, confidence: 76, reasoning: 'Workhorse getting 100+ pitches. Deep starts are the norm.' },
-      { prop: 'Earned Runs U2.5', direction: 'bullish' as const, confidence: 72, reasoning: 'Groundball approach limits damage. TEX lineup overmatched.' },
+      { prop: 'Strikeouts O5.5', direction: 'bullish' as const, confidence: 81, reasoning: 'TEX chasing at 34%. Curveball generating whiffs above zone. K upside clear.', impactOnProjection: '+0.8 K vs baseline', impactOnVolatility: 'Decreased — consistent whiff generation', impactOnConfidence: '+10 points', relatedMarkets: ['Outs O18.5'] },
+      { prop: 'Outs Recorded O18.5', direction: 'bullish' as const, confidence: 76, reasoning: 'Workhorse getting 100+ pitches. Deep starts are the norm. No signs of fatigue.', impactOnProjection: '+1.5 outs vs baseline', impactOnVolatility: 'Decreased', impactOnConfidence: '+8 points', relatedMarkets: ['Strikeouts O5.5'] },
+      { prop: 'Earned Runs U2.5', direction: 'bullish' as const, confidence: 72, reasoning: 'Groundball approach limits damage. TEX lineup overmatched except Seager.', impactOnProjection: '-0.4 ER vs baseline', impactOnVolatility: 'Slightly increased due to changeup risk', impactOnConfidence: '+6 points', relatedMarkets: [] },
     ],
-    sentimentOverall: 'bullish' as const,
+    riskFactors: [
+      { risk: 'Changeup command inconsistent — 2 hard-hit balls on mistakes. If sinker loses movement, damage risk rises.', severity: 'medium' as const },
+      { risk: 'Seager could adjust in rematch — sat on sinker and succeeded.', severity: 'low' as const },
+      { risk: 'Arlington park can play hitter-friendly in warmer conditions.', severity: 'low' as const },
+    ],
+    finalSignals: [
+      { player: 'Framber Valdez', prop: 'Strikeouts O5.5', signal: 'bullish' as const, confidence: 81, summary: 'Curveball whiff rate elite. TEX chasing. Strong K upside.' },
+      { player: 'Framber Valdez', prop: 'Outs O18.5', signal: 'bullish' as const, confidence: 76, summary: 'Workhorse role. No fatigue. Deep starts standard.' },
+      { player: 'Framber Valdez', prop: 'Earned Runs U2.5', signal: 'bullish' as const, confidence: 72, summary: 'GB approach limits damage. Changeup risk is the only concern.' },
+    ],
     keySequences: [
-      { time: '0:42:15', description: 'Valdez induces 3 consecutive groundballs — sinker dominant', significance: 'high' as const },
-      { time: '1:28:33', description: 'Curveball above zone gets 2 swinging strikes — elite shape', significance: 'high' as const },
-      { time: '2:05:41', description: 'Hanging changeup lined to gap — only damage allowed', significance: 'medium' as const },
+      { time: '0:42:15', description: 'Valdez induces 3 consecutive groundballs — sinker dominant', significance: 'high' as const, players: ['Framber Valdez'], action: 'pitching', impact: 'positive' as const, bettingNote: 'Confirms elite sinker movement and GB approach.' },
+      { time: '1:28:33', description: 'Curveball above zone gets 2 swinging strikes', significance: 'high' as const, players: ['Framber Valdez'], action: 'pitching', impact: 'positive' as const, bettingNote: 'Whiff machine. K prop support.' },
+      { time: '2:05:41', description: 'Hanging changeup lined to gap — only damage allowed', significance: 'medium' as const, players: ['Framber Valdez'], action: 'pitching', impact: 'negative' as const, bettingNote: 'Changeup inconsistency is the primary risk factor.' },
+      { time: '2:48:12', description: 'Seager singles on sinker — only TEX hitter with timing', significance: 'medium' as const, players: ['Corey Seager'], action: 'offense', impact: 'negative' as const, bettingNote: 'Seager is the one batter who can time the sinker.' },
     ],
   },
 ];
@@ -107,6 +191,7 @@ const playerProfiles = [
     weaknesses: ['Elevated fastball 97+ can beat him', 'Slight pull tendency limits oppo TB'],
     recentClips: ['Judge crushes Paxton slider', 'Judge lines single to CF', 'Judge K on elevated FB'],
     matchupNotes: 'Dominates LHP. Exploits grip tells. Late-inning RHP closers are the only real threat.',
+    recurringThemes: ['LHP dominance consistent across 8 film sessions', 'Barrel quality trend improving month-over-month', 'Grip tell exploitation is a repeatable edge'],
     relatedProps: [
       { prop: 'Total Bases O1.5', filmConf: 88, betsLinked: 3, record: '2-1' },
       { prop: 'Hits O1.5', filmConf: 74, betsLinked: 1, record: '1-0' },
@@ -122,6 +207,7 @@ const playerProfiles = [
     weaknesses: ['Changeup backs up occasionally', 'Damage risk if sinker loses movement'],
     recentClips: ['Valdez sinker sequence', 'Curveball whiff above zone'],
     matchupNotes: 'TEX overmatched. Seager only real threat — sits on sinker.',
+    recurringThemes: ['Sinker movement has been elite across all recent film', 'Stamina is never a concern', 'Changeup inconsistency is a recurring minor risk'],
     relatedProps: [
       { prop: 'Strikeouts O5.5', filmConf: 81, betsLinked: 2, record: '2-0' },
       { prop: 'Outs O18.5', filmConf: 76, betsLinked: 1, record: '1-0' },
@@ -137,6 +223,7 @@ const playerProfiles = [
     weaknesses: ['Bottom of order behind him soft — limits RBI', 'Occasionally chases high fastball'],
     recentClips: ['Ohtani timing vs Webb sinker', 'Ohtani barrel to RF'],
     matchupNotes: 'Webb gave him trouble early but Ohtani adjusted by AB3. Expects to see more sinkers.',
+    recurringThemes: ['Adjustment speed is the most consistent edge', 'Power to all fields limits defensive shifts', 'RBI context matters — monitor lineup behind him'],
     relatedProps: [
       { prop: 'Total Bases O1.5', filmConf: 84, betsLinked: 2, record: '2-0' },
     ],
@@ -151,6 +238,7 @@ const playerProfiles = [
     weaknesses: ['Inconsistent 3PT shooting', 'Passive stretches in blowouts'],
     recentClips: ['Tatum post-up vs Herro'],
     matchupNotes: 'MIA wing defense vulnerable. Herro switch is exploitable.',
+    recurringThemes: ['Usage spike without Brown is consistent', 'Iso efficiency is matchup-dependent', '3PT shooting is volatile — avoid threes props'],
     relatedProps: [
       { prop: 'Points O27.5', filmConf: 72, betsLinked: 1, record: '1-0' },
     ],
@@ -169,6 +257,8 @@ const teamProfiles = [
     exploitableTrends: ['BOS bullpen fatigued — exploitable in late innings', 'LHP starters give up elevated contact to this lineup'],
     strength: 'Judge/Soto/Stanton core vs LHP is elite. Film confirms barrel quality across all three.',
     weakness: 'Bullpen depth thinning. 7th/8th inning matchups concerning if starters exit early.',
+    paceNotes: 'Standard MLB pace. No tempo exploitation available.',
+    matchupVulnerabilities: ['Elite RHP closers can suppress late-inning offense', 'Bottom of order struggles vs quality breaking balls'],
   },
   {
     team: 'LAD', sport: 'mlb' as Sport, noteCount: 14, clipCount: 10, analysisCount: 2,
@@ -180,6 +270,8 @@ const teamProfiles = [
     exploitableTrends: ['Bottom of order liability caps team total upside', 'Aggressive baserunning creates CS risk'],
     strength: 'Ohtani/Betts create elite top-of-order production.',
     weakness: 'Bottom of order is a scoring void. Catcher/pitcher spot automatic outs.',
+    paceNotes: 'Average game pace. Nothing exploitable.',
+    matchupVulnerabilities: ['Team total capped by bottom of order void', 'CS risk limits SB prop reliability'],
   },
   {
     team: 'BOS', sport: 'nba' as Sport, noteCount: 8, clipCount: 5, analysisCount: 1,
@@ -191,6 +283,8 @@ const teamProfiles = [
     exploitableTrends: ['Herro switch is exploitable', 'Bench scoring creates blowout variance'],
     strength: 'Tatum/Brown wing duo is top-3 in NBA.',
     weakness: 'Bench scoring inconsistent. Blowout risk creates garbage time variance.',
+    paceNotes: 'Pace up 3% recently. Could boost counting stats.',
+    matchupVulnerabilities: ['Post defense vulnerable to elite bigs', 'Blowout variance affects prop reliability'],
   },
 ];
 
@@ -223,6 +317,18 @@ const significanceDot = (s: 'high' | 'medium' | 'low') => {
   return <span className={`inline-block w-2 h-2 rounded-full ${cls}`} />;
 };
 
+const confidenceBadge = (level: 'high' | 'medium' | 'low') => {
+  if (level === 'high') return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-positive/10 text-positive border border-positive/20">HIGH</span>;
+  if (level === 'medium') return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-caution/10 text-caution border border-caution/20">MED</span>;
+  return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-muted text-muted-foreground border border-border">LOW</span>;
+};
+
+const severityBadge = (level: 'high' | 'medium' | 'low') => {
+  if (level === 'high') return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-negative/10 text-negative border border-negative/20"><AlertTriangle className="w-2.5 h-2.5" />HIGH</span>;
+  if (level === 'medium') return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-caution/10 text-caution border border-caution/20"><AlertTriangle className="w-2.5 h-2.5" />MED</span>;
+  return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-muted text-muted-foreground border border-border">LOW</span>;
+};
+
 const queueStatusBadge = (status: string) => {
   const map: Record<string, { label: string; cls: string }> = {
     queued: { label: 'Queued', cls: 'bg-muted text-muted-foreground border-border' },
@@ -233,6 +339,12 @@ const queueStatusBadge = (status: string) => {
   };
   const s = map[status] || map.queued;
   return <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded border ${s.cls}`}>{s.label}</span>;
+};
+
+const clipImpactIcon = (impact: 'positive' | 'negative' | 'neutral') => {
+  if (impact === 'positive') return <ArrowUpRight className="w-3 h-3 text-positive" />;
+  if (impact === 'negative') return <ArrowDownRight className="w-3 h-3 text-negative" />;
+  return <Minus className="w-3 h-3 text-muted-foreground" />;
 };
 
 // ── Component ──
@@ -281,7 +393,7 @@ export default function FilmRoom() {
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center"><Film className="w-4.5 h-4.5 text-primary" /></div>
             Film Intelligence System
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">AI-assisted video analysis · scouting intelligence · context engine</p>
+          <p className="text-sm text-muted-foreground mt-1">AI-assisted scouting · betting-relevant context extraction · qualitative edge engine</p>
         </div>
         <div className="flex gap-2">
           <button className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
@@ -389,7 +501,6 @@ export default function FilmRoom() {
 
           {/* Recent Notes + Active Saved Intel side by side */}
           <div className="grid lg:grid-cols-2 gap-4">
-            {/* Recent Scouting Notes */}
             <div className="bg-card border border-border rounded-lg">
               <div className="p-3 border-b border-border flex items-center justify-between">
                 <h2 className="text-sm font-semibold">Recent Scouting Notes</h2>
@@ -418,7 +529,6 @@ export default function FilmRoom() {
               </div>
             </div>
 
-            {/* Active Saved Intelligence */}
             <div className="bg-card border border-border rounded-lg">
               <div className="p-3 border-b border-border flex items-center justify-between">
                 <h2 className="text-sm font-semibold flex items-center gap-1.5"><Star className="w-3.5 h-3.5 text-caution" /> Active Intelligence</h2>
@@ -482,12 +592,9 @@ export default function FilmRoom() {
                     <p className="text-sm font-medium">{v.title}</p>
                     <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
                       <span className="uppercase font-semibold tracking-wider">{v.sport.toUpperCase()}</span>
-                      <span>·</span>
-                      <span>{v.game}</span>
+                      <span>·</span><span>{v.game}</span>
                       {v.player && <><span>·</span><span>{v.player}</span></>}
-                      <span>·</span>
-                      <Clock className="w-3 h-3" />
-                      <span>{v.duration}</span>
+                      <span>·</span><Clock className="w-3 h-3" /><span>{v.duration}</span>
                     </div>
                   </div>
                 </div>
@@ -496,26 +603,21 @@ export default function FilmRoom() {
                   {queueStatusBadge(v.status)}
                 </div>
               </div>
-
               {v.status === 'analyzing' && (
                 <div className="mt-2">
                   <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
-                    <span>AI Processing</span>
-                    <span className="tabular-nums">{v.progress}%</span>
+                    <span>AI Processing</span><span className="tabular-nums">{v.progress}%</span>
                   </div>
                   <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${v.progress}%` }} />
                   </div>
                 </div>
               )}
-
               {v.status === 'failed' && v.error && (
                 <div className="mt-2 flex items-center gap-2 px-3 py-1.5 bg-negative/5 rounded text-xs text-negative">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  {v.error}
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />{v.error}
                 </div>
               )}
-
               {(v.status === 'ready' || v.status === 'reviewed') && (
                 <div className="mt-2 flex gap-2">
                   <button className="text-[10px] px-3 py-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors flex items-center gap-1">
@@ -529,14 +631,13 @@ export default function FilmRoom() {
                   </button>
                 </div>
               )}
-
               <p className="text-[10px] text-muted-foreground mt-2">Uploaded: {v.created}</p>
             </div>
           ))}
         </div>
       )}
 
-      {/* ═══════════ AI ANALYSIS TAB ═══════════ */}
+      {/* ═══════════ AI ANALYSIS TAB — LIST ═══════════ */}
       {activeTab === 'analysis' && !selectedAnalysis && (
         <div className="space-y-3">
           {analysisResults.map(a => (
@@ -551,116 +652,270 @@ export default function FilmRoom() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {impactBadge(a.sentimentOverall)}
+                  {impactBadge(a.finalSignals[0]?.signal || 'neutral')}
                   <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{a.overallSummary}</p>
-              <div className="flex gap-2 mt-2">
-                <span className="text-[10px] text-muted-foreground">{a.keySequences.length} key sequences</span>
-                <span className="text-[10px] text-muted-foreground">·</span>
-                <span className="text-[10px] text-muted-foreground">{a.bettingImplications.length} betting implications</span>
-                <span className="text-[10px] text-muted-foreground">·</span>
-                <span className="text-[10px] text-muted-foreground">{a.visibleRisks.length} risks identified</span>
+              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{a.summary.overview}</p>
+              <div className="flex gap-3 mt-2 text-[10px] text-muted-foreground">
+                <span>{a.contextFlags.length} context flags</span>
+                <span>·</span>
+                <span>{a.bettingImplications.length} betting implications</span>
+                <span>·</span>
+                <span>{a.riskFactors.length} risks</span>
+                <span>·</span>
+                <span>{a.finalSignals.length} final signals</span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* AI Analysis Detail View */}
+      {/* ═══════════ AI ANALYSIS — 7-SECTION DETAIL VIEW ═══════════ */}
       {activeTab === 'analysis' && selectedAnalysisData && (
         <div className="space-y-4">
           <button onClick={() => setSelectedAnalysis(null)} className="text-xs text-primary hover:underline flex items-center gap-1">← Back to analyses</button>
 
-          {/* Header */}
+          {/* ── SECTION 1: Summary ── */}
           <div className="bg-card border border-border rounded-lg p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><Zap className="w-5 h-5 text-primary" /></div>
                 <div>
                   <h2 className="text-lg font-semibold">{selectedAnalysisData.title}</h2>
-                  <p className="text-xs text-muted-foreground">{selectedAnalysisData.sport.toUpperCase()} · {selectedAnalysisData.player} · {selectedAnalysisData.team} · {selectedAnalysisData.date}</p>
+                  <p className="text-xs text-muted-foreground">{selectedAnalysisData.sport.toUpperCase()} · {selectedAnalysisData.player} vs {selectedAnalysisData.opponent} · {selectedAnalysisData.date}</p>
                 </div>
               </div>
-              {impactBadge(selectedAnalysisData.sentimentOverall)}
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">{selectedAnalysisData.overallSummary}</p>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-4">
-            {/* Player Observations */}
-            <div className="bg-card border border-border rounded-lg p-4">
-              <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Eye className="w-3.5 h-3.5 text-primary" /> Player Observations</h3>
-              <div className="space-y-3">
-                {selectedAnalysisData.playerObservations.map((obs, i) => (
-                  <div key={i}>
-                    <p className="text-[10px] uppercase tracking-wider text-primary font-semibold">{obs.label}</p>
-                    <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{obs.note}</p>
-                  </div>
-                ))}
+              <div className="flex items-center gap-2">
+                {impactBadge(selectedAnalysisData.finalSignals[0]?.signal || 'neutral')}
               </div>
             </div>
-
-            {/* Team Tendencies + Matchup */}
-            <div className="space-y-4">
-              <div className="bg-card border border-border rounded-lg p-4">
-                <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-primary" /> Team Tendencies</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{selectedAnalysisData.teamTendencies}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-3">{selectedAnalysisData.summary.overview}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-muted/20 rounded-lg px-3 py-2">
+                <p className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1">Key Players</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedAnalysisData.summary.keyPlayers.map(p => (
+                    <span key={p} className="text-xs font-medium px-2 py-0.5 rounded bg-muted/50 border border-border">{p}</span>
+                  ))}
+                </div>
               </div>
-              <div className="bg-card border border-border rounded-lg p-4">
-                <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><Shield className="w-3.5 h-3.5 text-primary" /> Matchup Notes</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{selectedAnalysisData.matchupNotes}</p>
+              <div className="bg-muted/20 rounded-lg px-3 py-2">
+                <p className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1">Context</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{selectedAnalysisData.summary.context}</p>
               </div>
             </div>
           </div>
 
-          {/* Key Sequences */}
+          {/* ── SECTION 2: Player-Level Observations ── */}
           <div className="bg-card border border-border rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Play className="w-3.5 h-3.5 text-primary" /> Key Sequences</h3>
-            <div className="space-y-2">
-              {selectedAnalysisData.keySequences.map((seq, i) => (
-                <div key={i} className="flex items-center gap-3 px-3 py-2 bg-muted/20 rounded-lg hover:bg-muted/40 transition-colors cursor-pointer">
-                  {significanceDot(seq.significance)}
-                  <span className="text-xs tabular-nums text-primary font-mono w-16">{seq.time}</span>
-                  <span className="text-xs text-muted-foreground flex-1">{seq.description}</span>
-                  <span className="text-[9px] uppercase tracking-wider text-muted-foreground">{seq.significance}</span>
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><User className="w-3.5 h-3.5 text-primary" /> Player-Level Observations</h3>
+            <div className="space-y-4">
+              {selectedAnalysisData.playerObservations.map((obs, i) => (
+                <div key={i} className="border border-border/50 rounded-lg p-4 bg-muted/10">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
+                      {obs.player.split(' ').map(n => n[0]).join('')}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">{obs.player}</p>
+                      <p className="text-[10px] text-muted-foreground">{obs.team}</p>
+                    </div>
+                  </div>
+                  <div className="grid md:grid-cols-2 gap-3">
+                    {[
+                      { label: 'Role Change', value: obs.roleChange, icon: Activity },
+                      { label: 'Usage Pattern', value: obs.usagePattern, icon: BarChart3 },
+                      { label: 'Movement Quality', value: obs.movementQuality, icon: Gauge },
+                      { label: 'Matchup Advantage', value: obs.matchupAdvantage, icon: Crosshair },
+                      { label: 'Consistency', value: obs.consistency, icon: Target },
+                    ].map(item => (
+                      <div key={item.label} className="py-1.5">
+                        <p className="text-[9px] uppercase tracking-wider text-primary font-semibold flex items-center gap-1 mb-0.5">
+                          <item.icon className="w-3 h-3" />{item.label}
+                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{item.value}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Betting Implications */}
+          {/* ── SECTION 3: Team-Level Observations ── */}
           <div className="bg-card border border-border rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Betting Implications</h3>
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-primary" /> Team-Level Observations</h3>
+            <div className="grid md:grid-cols-2 gap-3">
+              {[
+                { label: 'Pace & Tempo', value: selectedAnalysisData.teamObservations.pace },
+                { label: 'Offensive Tendencies', value: selectedAnalysisData.teamObservations.offensiveTendencies },
+                { label: 'Defensive Weaknesses', value: selectedAnalysisData.teamObservations.defensiveWeaknesses },
+                { label: 'Rotation Patterns', value: selectedAnalysisData.teamObservations.rotationPatterns },
+                { label: 'Coaching Tendencies', value: selectedAnalysisData.teamObservations.coachingTendencies },
+              ].map(item => (
+                <div key={item.label} className="py-2 px-3 bg-muted/20 rounded-lg">
+                  <p className="text-[9px] uppercase tracking-wider text-primary font-semibold mb-0.5">{item.label}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{item.value}</p>
+                </div>
+              ))}
+            </div>
+            {selectedAnalysisData.teamObservations.exploitablePatterns.length > 0 && (
+              <div className="mt-3">
+                <p className="text-[9px] uppercase tracking-wider text-caution font-semibold mb-1.5 flex items-center gap-1"><Zap className="w-3 h-3" /> Exploitable Patterns</p>
+                <div className="space-y-1">
+                  {selectedAnalysisData.teamObservations.exploitablePatterns.map((p, i) => (
+                    <div key={i} className="flex items-start gap-2 px-3 py-1.5 bg-caution/5 border border-caution/10 rounded text-xs text-muted-foreground">
+                      <Zap className="w-3 h-3 text-caution shrink-0 mt-0.5" />{p}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ── SECTION 4: Context Flags (CRITICAL) ── */}
+          <div className="bg-card border border-primary/20 rounded-lg p-4">
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Flag className="w-3.5 h-3.5 text-primary" /> Context Flags <span className="text-[10px] text-muted-foreground font-normal ml-1">— qualitative signals stats can't see</span></h3>
+            <div className="space-y-2">
+              {selectedAnalysisData.contextFlags.map((cf, i) => (
+                <div key={i} className={`flex items-start gap-3 px-4 py-3 rounded-lg border ${cf.direction === 'bullish' ? 'bg-positive/5 border-positive/15' : cf.direction === 'bearish' ? 'bg-negative/5 border-negative/15' : 'bg-muted/20 border-border/50'}`}>
+                  <div className="shrink-0 mt-0.5">
+                    {cf.direction === 'bullish' ? <TrendingUp className="w-4 h-4 text-positive" /> : cf.direction === 'bearish' ? <TrendingDown className="w-4 h-4 text-negative" /> : <Minus className="w-4 h-4 text-muted-foreground" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-xs font-semibold">{cf.flag}</span>
+                      {impactBadge(cf.direction)}
+                      {confidenceBadge(cf.confidence)}
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{cf.detail}</p>
+                    <span className="text-[9px] text-muted-foreground/60 mt-1 inline-block">{cf.type}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── SECTION 5: Betting Implications (CORE OUTPUT) ── */}
+          <div className="bg-card border border-primary/30 rounded-lg p-4">
+            <h3 className="text-sm font-semibold mb-1 flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Betting Implications</h3>
+            <p className="text-[10px] text-muted-foreground mb-3">How film observations translate to prop-level edge</p>
             <div className="space-y-3">
               {selectedAnalysisData.bettingImplications.map((bi, i) => (
-                <div key={i} className="flex items-center gap-4 px-3 py-2.5 bg-muted/20 rounded-lg">
-                  {impactBadge(bi.direction)}
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold">{bi.prop}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{bi.reasoning}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Film Conf</p>
+                <div key={i} className={`border rounded-lg p-4 ${bi.direction === 'bullish' ? 'bg-positive/5 border-positive/15' : bi.direction === 'bearish' ? 'bg-negative/5 border-negative/15' : 'bg-muted/20 border-border/50'}`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      {impactBadge(bi.direction)}
+                      <span className="text-sm font-semibold">{bi.prop}</span>
+                    </div>
                     <ConfidenceBar value={bi.confidence} />
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-3">{bi.reasoning}</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-background/50 rounded px-2.5 py-1.5">
+                      <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Projection Impact</p>
+                      <p className={`text-xs font-semibold mt-0.5 ${bi.direction === 'bullish' ? 'text-positive' : bi.direction === 'bearish' ? 'text-negative' : ''}`}>{bi.impactOnProjection}</p>
+                    </div>
+                    <div className="bg-background/50 rounded px-2.5 py-1.5">
+                      <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Volatility Impact</p>
+                      <p className="text-xs font-medium mt-0.5">{bi.impactOnVolatility}</p>
+                    </div>
+                    <div className="bg-background/50 rounded px-2.5 py-1.5">
+                      <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Confidence Impact</p>
+                      <p className={`text-xs font-semibold mt-0.5 ${bi.impactOnConfidence.startsWith('+') ? 'text-positive' : bi.impactOnConfidence.startsWith('-') ? 'text-negative' : ''}`}>{bi.impactOnConfidence}</p>
+                    </div>
+                  </div>
+                  {bi.relatedMarkets.length > 0 && (
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <span className="text-[9px] text-muted-foreground">Related:</span>
+                      {bi.relatedMarkets.map(m => (
+                        <span key={m} className="text-[9px] px-1.5 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground">{m}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Key Sequences (Clip-Level Intelligence) ── */}
+          <div className="bg-card border border-border rounded-lg p-4">
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Play className="w-3.5 h-3.5 text-primary" /> Key Sequences <span className="text-[10px] text-muted-foreground font-normal ml-1">— clip-level intelligence</span></h3>
+            <div className="space-y-2">
+              {selectedAnalysisData.keySequences.map((seq, i) => (
+                <div key={i} className="flex items-start gap-3 px-3 py-2.5 bg-muted/20 rounded-lg hover:bg-muted/40 transition-colors cursor-pointer">
+                  <div className="flex items-center gap-2 shrink-0 mt-0.5">
+                    {significanceDot(seq.significance)}
+                    {clipImpactIcon(seq.impact)}
+                  </div>
+                  <span className="text-xs tabular-nums text-primary font-mono w-16 shrink-0">{seq.time}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-foreground">{seq.description}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[9px] text-muted-foreground/70">{seq.action}</span>
+                      {seq.players.length > 0 && <span className="text-[9px] text-muted-foreground">· {seq.players.join(', ')}</span>}
+                    </div>
+                    <p className="text-[10px] text-primary/70 mt-0.5 italic">{seq.bettingNote}</p>
+                  </div>
+                  <span className="text-[9px] uppercase tracking-wider text-muted-foreground shrink-0">{seq.significance}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── SECTION 6: Risk Factors ── */}
+          <div className="bg-card border border-negative/20 rounded-lg p-4">
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-negative" /> Risk Factors <span className="text-[10px] text-muted-foreground font-normal ml-1">— why this analysis could be wrong</span></h3>
+            <div className="space-y-2">
+              {selectedAnalysisData.riskFactors.map((rf, i) => (
+                <div key={i} className="flex items-start gap-3 px-3 py-2.5 bg-negative/5 border border-negative/10 rounded-lg">
+                  {severityBadge(rf.severity)}
+                  <p className="text-xs text-muted-foreground leading-relaxed flex-1">{rf.risk}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── SECTION 7: Final Signal ── */}
+          <div className="bg-gradient-to-r from-primary/5 via-card to-card border border-primary/30 rounded-lg p-4">
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Crosshair className="w-3.5 h-3.5 text-primary" /> Final Signal <span className="text-[10px] text-muted-foreground font-normal ml-1">— actionable output per player/prop</span></h3>
+            <div className="space-y-2">
+              {selectedAnalysisData.finalSignals.map((fs, i) => (
+                <div key={i} className={`flex items-center gap-4 px-4 py-3 rounded-lg border ${fs.signal === 'bullish' ? 'bg-positive/5 border-positive/20' : fs.signal === 'bearish' ? 'bg-negative/5 border-negative/20' : 'bg-muted/20 border-border/50'}`}>
+                  <div className="shrink-0">
+                    {fs.signal === 'bullish' ? <TrendingUp className="w-5 h-5 text-positive" /> : fs.signal === 'bearish' ? <TrendingDown className="w-5 h-5 text-negative" /> : <Minus className="w-5 h-5 text-muted-foreground" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-sm font-semibold">{fs.player}</span>
+                      <span className="text-xs text-muted-foreground">·</span>
+                      <span className="text-xs font-medium text-muted-foreground">{fs.prop}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{fs.summary}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    {impactBadge(fs.signal)}
+                    <div className="mt-1">
+                      <ConfidenceBar value={fs.confidence} />
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Visible Risks */}
-          <div className="bg-card border border-border rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-caution" /> Visible Risks</h3>
-            <div className="space-y-1.5">
-              {selectedAnalysisData.visibleRisks.map((risk, i) => (
-                <div key={i} className="flex items-start gap-2 px-3 py-1.5 bg-caution/5 border border-caution/10 rounded text-xs text-muted-foreground">
-                  <AlertTriangle className="w-3 h-3 text-caution shrink-0 mt-0.5" />
-                  {risk}
-                </div>
-              ))}
-            </div>
+          {/* Quick Actions */}
+          <div className="flex gap-2">
+            <button className="px-4 py-2 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5">
+              <Target className="w-3.5 h-3.5" /> Link Signals to Props
+            </button>
+            <button className="px-4 py-2 text-xs font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
+              <Star className="w-3.5 h-3.5" /> Save to Intel
+            </button>
+            <button className="px-4 py-2 text-xs font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
+              <BarChart3 className="w-3.5 h-3.5" /> Link to Bets
+            </button>
           </div>
         </div>
       )}
@@ -806,6 +1061,19 @@ export default function FilmRoom() {
             <p className="text-xs text-muted-foreground leading-relaxed">{selectedPlayerData.matchupNotes}</p>
           </div>
 
+          {/* Recurring Themes (Player Memory) */}
+          <div className="bg-card border border-primary/20 rounded-lg p-4">
+            <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><Layers className="w-3.5 h-3.5 text-primary" /> Recurring Themes <span className="text-[10px] text-muted-foreground font-normal">— accumulated intelligence</span></h3>
+            <div className="space-y-1.5">
+              {selectedPlayerData.recurringThemes.map((theme, i) => (
+                <div key={i} className="flex items-start gap-2 px-3 py-1.5 bg-primary/5 border border-primary/10 rounded text-xs text-muted-foreground">
+                  <CircleDot className="w-3 h-3 text-primary shrink-0 mt-0.5" />
+                  {theme}
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="bg-card border border-border rounded-lg p-4">
             <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Related Props & Betting History</h3>
             <div className="space-y-2">
@@ -851,12 +1119,9 @@ export default function FilmRoom() {
                     <p className="text-lg font-bold">{t.team}</p>
                     <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                       <span className="uppercase font-semibold tracking-wider">{t.sport.toUpperCase()}</span>
-                      <span>·</span>
-                      <FileText className="w-3 h-3" /> <span>{t.noteCount} notes</span>
-                      <span>·</span>
-                      <Scissors className="w-3 h-3" /> <span>{t.clipCount} clips</span>
-                      <span>·</span>
-                      <Zap className="w-3 h-3" /> <span>{t.analysisCount} analyses</span>
+                      <span>·</span><FileText className="w-3 h-3" /> <span>{t.noteCount} notes</span>
+                      <span>·</span><Scissors className="w-3 h-3" /> <span>{t.clipCount} clips</span>
+                      <span>·</span><Zap className="w-3 h-3" /> <span>{t.analysisCount} analyses</span>
                     </div>
                   </div>
                 </div>
@@ -903,6 +1168,22 @@ export default function FilmRoom() {
             </div>
           </div>
 
+          {/* Pace & Matchup Vulnerabilities (Team Memory) */}
+          <div className="grid lg:grid-cols-2 gap-4">
+            <div className="bg-card border border-border rounded-lg p-4">
+              <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><Activity className="w-3.5 h-3.5 text-primary" /> Pace & Tempo</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">{selectedTeamData.paceNotes}</p>
+            </div>
+            <div className="bg-card border border-border rounded-lg p-4">
+              <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-caution" /> Matchup Vulnerabilities</h3>
+              <div className="space-y-1">
+                {selectedTeamData.matchupVulnerabilities.map((v, i) => (
+                  <p key={i} className="text-xs text-muted-foreground py-0.5 pl-3">• {v}</p>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="grid lg:grid-cols-2 gap-4">
             <div className="bg-positive/5 border border-positive/20 rounded-lg p-4">
               <h3 className="text-sm font-semibold text-positive mb-2">Strength</h3>
@@ -919,8 +1200,7 @@ export default function FilmRoom() {
             <div className="space-y-1.5">
               {selectedTeamData.exploitableTrends.map((trend, i) => (
                 <div key={i} className="flex items-start gap-2 px-3 py-1.5 bg-caution/5 border border-caution/10 rounded text-xs text-muted-foreground">
-                  <Zap className="w-3 h-3 text-caution shrink-0 mt-0.5" />
-                  {trend}
+                  <Zap className="w-3 h-3 text-caution shrink-0 mt-0.5" />{trend}
                 </div>
               ))}
             </div>
