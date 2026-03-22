@@ -87,6 +87,7 @@ function EmptyState({ message }: { message: string }) {
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   // ─── Supabase queries ───
   const { data: gamesRaw, isLoading: gamesLoading } = useGames();
