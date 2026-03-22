@@ -763,8 +763,10 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-2 gap-3">
         <div className="bg-card border border-border rounded-lg p-4">
           <h2 className="text-sm font-semibold mb-3">Bankroll Trend</h2>
-          {perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.bankrollHistory.length === 0 ? (
-            <EmptyState message="Add performance snapshots to see bankroll trend" />
+          {!user ? (
+            <SignedOutState title="Sign in to view trends" message="Performance charts require authentication." />
+          ) : perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.bankrollHistory.length === 0 ? (
+            <NoDataState message="No performance snapshots yet" />
           ) : (
             <ResponsiveContainer width="100%" height={160}>
               <AreaChart data={perfSnapshots.bankrollHistory}>
