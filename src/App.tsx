@@ -21,6 +21,8 @@ import Analytics from "./pages/Analytics";
 import SettingsPage from "./pages/Settings";
 import Discipline from "./pages/Discipline";
 import Portfolio from "./pages/Portfolio";
+import Auth from "./pages/Auth";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +36,8 @@ const App = () => (
           <AppLayout>
             <Routes>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/mlb" element={<MLBDashboard />} />
               <Route path="/nba" element={<NBADashboard />} />
               <Route path="/nfl" element={<NFLDashboard />} />
