@@ -160,6 +160,14 @@ function CollegeNavGroup() {
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast.success('Signed out');
+    navigate('/auth');
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -187,13 +195,42 @@ export function AppSidebar() {
         <CollegeNavGroup />
         <NavGroup label="Tools" items={toolNav} />
       </SidebarContent>
-      {!collapsed && (
-        <div className="p-3 border-t border-sidebar-border">
+
+      {/* Auth footer */}
+      <div className="p-3 border-t border-sidebar-border space-y-2">
+        {user ? (
+          <>
+            {!collapsed && (
+              <div className="flex items-center gap-2 px-2 py-1.5">
+                <div className="h-6 w-6 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+                  <User className="h-3 w-3 text-primary" />
+                </div>
+                <span className="text-[10px] text-muted-foreground truncate">{user.email}</span>
+              </div>
+            )}
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 w-full px-2 py-1.5 text-[11px] text-muted-foreground hover:text-foreground rounded-md hover:bg-sidebar-accent transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed && <span>Sign out</span>}
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => navigate('/auth')}
+            className="flex items-center gap-2 w-full px-2 py-1.5 text-[11px] text-primary font-medium rounded-md hover:bg-sidebar-accent transition-colors"
+          >
+            <LogIn className="h-3.5 w-3.5 shrink-0" />
+            {!collapsed && <span>Sign in</span>}
+          </button>
+        )}
+        {!collapsed && (
           <div className="text-[10px] text-muted-foreground/40 text-center tracking-wide">
             Quiet decisions. Real edge.
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </Sidebar>
   );
 }
