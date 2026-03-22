@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { AuthProvider } from "@/hooks/use-auth";
 import Dashboard from "./pages/Dashboard";
 import MLBDashboard from "./pages/MLBDashboard";
 import NBADashboard from "./pages/NBADashboard";
@@ -26,33 +27,35 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Sonner />
-      <BrowserRouter>
-        <AppLayout>
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/mlb" element={<MLBDashboard />} />
-            <Route path="/nba" element={<NBADashboard />} />
-            <Route path="/nfl" element={<NFLDashboard />} />
-            <Route path="/nhl" element={<NHLDashboard />} />
-            <Route path="/soccer" element={<SoccerDashboard />} />
-            <Route path="/pga" element={<PGADashboard />} />
-            <Route path="/college/football" element={<NCAAFDashboard />} />
-            <Route path="/college/basketball" element={<NCAABDashboard />} />
-            <Route path="/college/baseball" element={<CollegeBaseballDashboard />} />
-            <Route path="/tracker" element={<BetTracker />} />
-            <Route path="/simulation" element={<SimulationLab />} />
-            <Route path="/film" element={<FilmRoom />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/discipline" element={<Discipline />} />
-            <Route path="/portfolio" element={<Portfolio />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AppLayout>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Sonner />
+        <BrowserRouter>
+          <AppLayout>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/mlb" element={<MLBDashboard />} />
+              <Route path="/nba" element={<NBADashboard />} />
+              <Route path="/nfl" element={<NFLDashboard />} />
+              <Route path="/nhl" element={<NHLDashboard />} />
+              <Route path="/soccer" element={<SoccerDashboard />} />
+              <Route path="/pga" element={<PGADashboard />} />
+              <Route path="/college/football" element={<NCAAFDashboard />} />
+              <Route path="/college/basketball" element={<NCAABDashboard />} />
+              <Route path="/college/baseball" element={<CollegeBaseballDashboard />} />
+              <Route path="/tracker" element={<BetTracker />} />
+              <Route path="/simulation" element={<SimulationLab />} />
+              <Route path="/film" element={<FilmRoom />} />
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/discipline" element={<Discipline />} />
+              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AppLayout>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
