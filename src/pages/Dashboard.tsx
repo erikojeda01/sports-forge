@@ -708,8 +708,10 @@ export default function Dashboard() {
             </div>
             <Link to="/tracker" className="text-[10px] text-primary hover:underline font-medium">Full Tracker →</Link>
           </div>
-          {betsLoading ? <LoadingSkeleton rows={3} /> : openBets.length === 0 ? (
-            <EmptyState message="No open positions — add bets via the tracker" />
+          {!user ? (
+            <SignedOutState title="Sign in to view your bets" message="Your open positions and bet history require authentication." />
+          ) : betsLoading ? <LoadingSkeleton rows={3} /> : openBets.length === 0 ? (
+            <NoDataState message="No open positions — add bets via the tracker" />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
