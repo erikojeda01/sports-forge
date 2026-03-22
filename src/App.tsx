@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { AuthProvider } from "@/hooks/use-auth";
 import Dashboard from "./pages/Dashboard";
 import MLBDashboard from "./pages/MLBDashboard";
 import NBADashboard from "./pages/NBADashboard";

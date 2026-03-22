@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/use-auth';
 
+// Public tables — no auth required
 export function useGames() {
   return useQuery({
     queryKey: ['games'],
@@ -23,17 +25,6 @@ export function usePlays() {
   });
 }
 
-export function useUserBets() {
-  return useQuery({
-    queryKey: ['user_bets'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('user_bets').select('*');
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-}
-
 export function useLineDiscrepancies() {
   return useQuery({
     queryKey: ['line_discrepancies'],
@@ -45,11 +36,33 @@ export function useLineDiscrepancies() {
   });
 }
 
-export function usePerformanceSnapshots() {
+// Private tables — require authenticated user
+export function useUserBets() {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['performance_snapshots'],
+    queryKey: ['user_bets', user?.id],
+    enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from('performance_snapshots').select('*');
+      const { data, error } = await supabase
+        .from('user_bets')
+        .select('*')
+        .eq('user_id', user!.id);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function usePerformanceSnapshots() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['performance_snapshots', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('performance_snapshots')
+        .select('*')
+        .eq('user_id', user!.id);
       if (error) throw error;
       return data ?? [];
     },
