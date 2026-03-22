@@ -19,6 +19,8 @@ import { SizingBadge, SizingDisplay, SizingTooltip } from '@/components/BetSizin
 import { Skeleton } from '@/components/ui/skeleton';
 import { useGames, usePlays, useUserBets, useLineDiscrepancies, usePerformanceSnapshots } from '@/hooks/use-supabase-data';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/use-auth';
+import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import type { PropOpportunity, Recommendation, RiskTier, Sportsbook, Side } from '@/lib/types';
 
 // ─── Map Supabase rows to app types ───
@@ -85,6 +87,7 @@ function EmptyState({ message }: { message: string }) {
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   // ─── Supabase queries ───
   const { data: gamesRaw, isLoading: gamesLoading } = useGames();
@@ -705,8 +708,10 @@ export default function Dashboard() {
             </div>
             <Link to="/tracker" className="text-[10px] text-primary hover:underline font-medium">Full Tracker →</Link>
           </div>
-          {betsLoading ? <LoadingSkeleton rows={3} /> : openBets.length === 0 ? (
-            <EmptyState message="No open positions — add bets via the tracker" />
+          {!user ? (
+            <SignedOutState title="Sign in to view your bets" message="Your open positions and bet history require authentication." />
+          ) : betsLoading ? <LoadingSkeleton rows={3} /> : openBets.length === 0 ? (
+            <NoDataState message="No open positions — add bets via the tracker" />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
@@ -758,8 +763,10 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-2 gap-3">
         <div className="bg-card border border-border rounded-lg p-4">
           <h2 className="text-sm font-semibold mb-3">Bankroll Trend</h2>
-          {perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.bankrollHistory.length === 0 ? (
-            <EmptyState message="Add performance snapshots to see bankroll trend" />
+          {!user ? (
+            <SignedOutState title="Sign in to view trends" message="Performance charts require authentication." />
+          ) : perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.bankrollHistory.length === 0 ? (
+            <NoDataState message="No performance snapshots yet" />
           ) : (
             <ResponsiveContainer width="100%" height={160}>
               <AreaChart data={perfSnapshots.bankrollHistory}>
@@ -779,8 +786,10 @@ export default function Dashboard() {
         </div>
         <div className="bg-card border border-border rounded-lg p-4">
           <h2 className="text-sm font-semibold mb-3">CLV Trend</h2>
-          {perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.clvHistory.length === 0 ? (
-            <EmptyState message="Add performance snapshots to see CLV trend" />
+          {!user ? (
+            <SignedOutState title="Sign in to view CLV" message="CLV tracking requires authentication." />
+          ) : perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.clvHistory.length === 0 ? (
+            <NoDataState message="No CLV data yet" />
           ) : (
             <ResponsiveContainer width="100%" height={160}>
               <LineChart data={perfSnapshots.clvHistory}>
