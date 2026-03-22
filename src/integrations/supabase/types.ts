@@ -14,7 +14,195 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      games: {
+        Row: {
+          away_team: string | null
+          game_time: string | null
+          home_team: string | null
+          id: number | null
+          props_tracked: number | null
+          sport: string | null
+          status: string | null
+        }
+        Insert: {
+          away_team?: string | null
+          game_time?: string | null
+          home_team?: string | null
+          id?: number | null
+          props_tracked?: number | null
+          sport?: string | null
+          status?: string | null
+        }
+        Update: {
+          away_team?: string | null
+          game_time?: string | null
+          home_team?: string | null
+          id?: number | null
+          props_tracked?: number | null
+          sport?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      line_discrepancies: {
+        Row: {
+          best_over_book: string | null
+          best_over_line: number | null
+          best_under_book: string | null
+          best_under_line: number | null
+          consensus_line: number | null
+          id: number | null
+          market: string | null
+          movement: string | null
+          player_name: string | null
+          sport: string | null
+        }
+        Insert: {
+          best_over_book?: string | null
+          best_over_line?: number | null
+          best_under_book?: string | null
+          best_under_line?: number | null
+          consensus_line?: number | null
+          id?: number | null
+          market?: string | null
+          movement?: string | null
+          player_name?: string | null
+          sport?: string | null
+        }
+        Update: {
+          best_over_book?: string | null
+          best_over_line?: number | null
+          best_under_book?: string | null
+          best_under_line?: number | null
+          consensus_line?: number | null
+          id?: number | null
+          market?: string | null
+          movement?: string | null
+          player_name?: string | null
+          sport?: string | null
+        }
+        Relationships: []
+      }
+      performance_snapshots: {
+        Row: {
+          bankroll: number | null
+          clv: number | null
+          id: number | null
+          snapshot_date: string | null
+          units_won: number | null
+          user_id: string | null
+          win_rate: number | null
+        }
+        Insert: {
+          bankroll?: number | null
+          clv?: number | null
+          id?: number | null
+          snapshot_date?: string | null
+          units_won?: number | null
+          user_id?: string | null
+          win_rate?: number | null
+        }
+        Update: {
+          bankroll?: number | null
+          clv?: number | null
+          id?: number | null
+          snapshot_date?: string | null
+          units_won?: number | null
+          user_id?: string | null
+          win_rate?: number | null
+        }
+        Relationships: []
+      }
+      plays: {
+        Row: {
+          book: string | null
+          confidence_score: number | null
+          edge_percent: number | null
+          id: number | null
+          is_active: boolean | null
+          is_top_play: boolean | null
+          line: number | null
+          market: string | null
+          odds: number | null
+          player_name: string | null
+          reasoning: string | null
+          side: string | null
+          sport: string | null
+          team: string | null
+        }
+        Insert: {
+          book?: string | null
+          confidence_score?: number | null
+          edge_percent?: number | null
+          id?: number | null
+          is_active?: boolean | null
+          is_top_play?: boolean | null
+          line?: number | null
+          market?: string | null
+          odds?: number | null
+          player_name?: string | null
+          reasoning?: string | null
+          side?: string | null
+          sport?: string | null
+          team?: string | null
+        }
+        Update: {
+          book?: string | null
+          confidence_score?: number | null
+          edge_percent?: number | null
+          id?: number | null
+          is_active?: boolean | null
+          is_top_play?: boolean | null
+          line?: number | null
+          market?: string | null
+          odds?: number | null
+          player_name?: string | null
+          reasoning?: string | null
+          side?: string | null
+          sport?: string | null
+          team?: string | null
+        }
+        Relationships: []
+      }
+      user_bets: {
+        Row: {
+          id: number | null
+          line: number | null
+          market: string | null
+          odds: number | null
+          player_name: string | null
+          result: string | null
+          side: string | null
+          sportsbook: string | null
+          stake: number | null
+          user_id: string | null
+        }
+        Insert: {
+          id?: number | null
+          line?: number | null
+          market?: string | null
+          odds?: number | null
+          player_name?: string | null
+          result?: string | null
+          side?: string | null
+          sportsbook?: string | null
+          stake?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          id?: number | null
+          line?: number | null
+          market?: string | null
+          odds?: number | null
+          player_name?: string | null
+          result?: string | null
+          side?: string | null
+          sportsbook?: string | null
+          stake?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
