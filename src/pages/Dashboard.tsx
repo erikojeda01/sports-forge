@@ -786,8 +786,10 @@ export default function Dashboard() {
         </div>
         <div className="bg-card border border-border rounded-lg p-4">
           <h2 className="text-sm font-semibold mb-3">CLV Trend</h2>
-          {perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.clvHistory.length === 0 ? (
-            <EmptyState message="Add performance snapshots to see CLV trend" />
+          {!user ? (
+            <SignedOutState title="Sign in to view CLV" message="CLV tracking requires authentication." />
+          ) : perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.clvHistory.length === 0 ? (
+            <NoDataState message="No CLV data yet" />
           ) : (
             <ResponsiveContainer width="100%" height={160}>
               <LineChart data={perfSnapshots.clvHistory}>
