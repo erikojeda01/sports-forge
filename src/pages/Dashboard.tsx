@@ -19,6 +19,8 @@ import { SizingBadge, SizingDisplay, SizingTooltip } from '@/components/BetSizin
 import { Skeleton } from '@/components/ui/skeleton';
 import { useGames, usePlays, useUserBets, useLineDiscrepancies, usePerformanceSnapshots } from '@/hooks/use-supabase-data';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/use-auth';
+import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import type { PropOpportunity, Recommendation, RiskTier, Sportsbook, Side } from '@/lib/types';
 
 // ─── Map Supabase rows to app types ───
