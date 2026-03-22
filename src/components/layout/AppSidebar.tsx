@@ -2,8 +2,13 @@ import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
   Film, Shield, Briefcase, Dribbble, Disc3, Swords, Goal,
   Flag, GraduationCap, ChevronDown, ChevronRight, Circle, ShieldHalf,
+  LogOut, LogIn, User,
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
+import { useAuth } from '@/hooks/use-auth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import {
