@@ -455,6 +455,9 @@ export default function NBADashboard() {
           </div>
         </div>
 
+        {/* Live Odds */}
+        <LiveOddsPanel />
+
         {/* Context */}
         <div className="bg-card border border-border rounded-lg">
           <div className="px-4 py-3 border-b border-border">
