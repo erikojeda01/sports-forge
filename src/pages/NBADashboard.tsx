@@ -2,6 +2,7 @@ import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
 import { HelpTip } from '@/components/HelpTip';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
 /* ─── MOCK DATA ─── */
@@ -453,6 +454,9 @@ export default function NBADashboard() {
             ))}
           </div>
         </div>
+
+        {/* Live Odds */}
+        <LiveOddsPanel />
 
         {/* Context */}
         <div className="bg-card border border-border rounded-lg">
