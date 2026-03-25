@@ -74,8 +74,8 @@ export function LiveOddsPanel() {
       const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db');
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
-      const list: OddsGame[] = Array.isArray(data) ? data : [data];
-      setGames(list);
+      const rawList: OddsGameRaw[] = Array.isArray(data) ? data : [data];
+      setGames(rawList.map(normalizeGame));
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
@@ -140,27 +140,27 @@ export function LiveOddsPanel() {
                 {/* Away row */}
                 <span className="font-medium truncate">{game.away_team}</span>
                 <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${game.best_away_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
-                    {formatOdds(game.best_away_moneyline)}
+                  <span className={`font-semibold tabular-nums ${game.away_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.away_moneyline)}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_away_moneyline_book}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.away_moneyline_book}</span>
                 </div>
                 <div className="text-center">
-                  <span className="tabular-nums text-muted-foreground">{game.best_away_spread}</span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_away_spread_book}</span>
+                  <span className="tabular-nums text-muted-foreground">{game.away_spread}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.away_spread_book}</span>
                 </div>
 
                 {/* Home row */}
                 <span className="font-medium truncate">{game.home_team}</span>
                 <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${game.best_home_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
-                    {formatOdds(game.best_home_moneyline)}
+                  <span className={`font-semibold tabular-nums ${game.home_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.home_moneyline)}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_home_moneyline_book}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.home_moneyline_book}</span>
                 </div>
                 <div className="text-center">
-                  <span className="tabular-nums text-muted-foreground">{game.best_home_spread}</span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_home_spread_book}</span>
+                  <span className="tabular-nums text-muted-foreground">{game.home_spread}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.home_spread_book}</span>
                 </div>
               </div>
             </div>
