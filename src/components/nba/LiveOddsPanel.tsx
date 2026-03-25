@@ -4,14 +4,19 @@ import { Loader2, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface OddsGame {
+  game_id: string;
+  sport_key: string;
+  commence_time: string;
   home_team: string;
   away_team: string;
-  commence_time: string;
-  bookmaker: string;
-  moneyline_home: number;
-  moneyline_away: number;
-  spread_home: number;
-  spread_away: number;
+  best_home_moneyline: number;
+  best_home_moneyline_book: string;
+  best_away_moneyline: number;
+  best_away_moneyline_book: string;
+  best_home_spread: number;
+  best_home_spread_book: string;
+  best_away_spread: number;
+  best_away_spread_book: string;
 }
 
 function formatOdds(val: number) {
@@ -70,7 +75,7 @@ export function LiveOddsPanel() {
           </p>
         )}
 
-        {games.map((game, i) => {
+        {games.map((game) => {
           let timeLabel = '';
           try {
             timeLabel = format(new Date(game.commence_time), 'MMM d · h:mm a');
@@ -79,39 +84,46 @@ export function LiveOddsPanel() {
           }
 
           return (
-            <div key={i} className="border border-border/50 rounded-md p-3 space-y-2.5">
-              {/* Header */}
+            <div key={game.game_id} className="border border-border/50 rounded-md p-3 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-semibold">
                   {game.away_team} <span className="text-muted-foreground font-normal">@</span> {game.home_team}
                 </h4>
-                <span className="text-[10px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
-                  {game.bookmaker}
-                </span>
               </div>
 
               <p className="text-[10px] text-muted-foreground">{timeLabel}</p>
 
               {/* Odds grid */}
               <div className="grid grid-cols-3 gap-2 text-xs">
-                {/* Column headers */}
                 <span className="text-muted-foreground" />
                 <span className="text-muted-foreground text-center font-medium">Moneyline</span>
                 <span className="text-muted-foreground text-center font-medium">Spread</span>
 
                 {/* Away row */}
                 <span className="font-medium truncate">{game.away_team}</span>
-                <span className={`text-center font-semibold tabular-nums ${game.moneyline_away > 0 ? 'text-positive' : 'text-negative'}`}>
-                  {formatOdds(game.moneyline_away)}
-                </span>
-                <span className="text-center tabular-nums text-muted-foreground">{game.spread_away}</span>
+                <div className="text-center">
+                  <span className={`font-semibold tabular-nums ${game.best_away_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.best_away_moneyline)}
+                  </span>
+                  <span className="block text-[9px] text-muted-foreground">{game.best_away_moneyline_book}</span>
+                </div>
+                <div className="text-center">
+                  <span className="tabular-nums text-muted-foreground">{game.best_away_spread}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.best_away_spread_book}</span>
+                </div>
 
                 {/* Home row */}
                 <span className="font-medium truncate">{game.home_team}</span>
-                <span className={`text-center font-semibold tabular-nums ${game.moneyline_home > 0 ? 'text-positive' : 'text-negative'}`}>
-                  {formatOdds(game.moneyline_home)}
-                </span>
-                <span className="text-center tabular-nums text-muted-foreground">{game.spread_home}</span>
+                <div className="text-center">
+                  <span className={`font-semibold tabular-nums ${game.best_home_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.best_home_moneyline)}
+                  </span>
+                  <span className="block text-[9px] text-muted-foreground">{game.best_home_moneyline_book}</span>
+                </div>
+                <div className="text-center">
+                  <span className="tabular-nums text-muted-foreground">{game.best_home_spread}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.best_home_spread_book}</span>
+                </div>
               </div>
             </div>
           );
