@@ -28,7 +28,7 @@ export function LiveOddsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db');');
+      const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db');
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
       const list: OddsGame[] = Array.isArray(data) ? data : [data];
