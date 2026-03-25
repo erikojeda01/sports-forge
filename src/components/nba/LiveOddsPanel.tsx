@@ -3,20 +3,58 @@ import { Button } from '@/components/ui/button';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 
-interface OddsGame {
+interface OddsGameRaw {
+  id?: string;
   game_id: string;
-  sport_key: string;
+  sport_key?: string;
   commence_time: string;
   home_team: string;
   away_team: string;
-  best_home_moneyline: number;
-  best_home_moneyline_book: string;
-  best_away_moneyline: number;
-  best_away_moneyline_book: string;
-  best_home_spread: number;
-  best_home_spread_book: string;
-  best_away_spread: number;
-  best_away_spread_book: string;
+  bookmaker?: string;
+  moneyline_home?: number;
+  moneyline_away?: number;
+  spread_home?: number;
+  spread_away?: number;
+  best_home_moneyline?: number;
+  best_home_moneyline_book?: string;
+  best_away_moneyline?: number;
+  best_away_moneyline_book?: string;
+  best_home_spread?: number;
+  best_home_spread_book?: string;
+  best_away_spread?: number;
+  best_away_spread_book?: string;
+}
+
+interface OddsGame {
+  game_id: string;
+  commence_time: string;
+  home_team: string;
+  away_team: string;
+  home_moneyline: number;
+  home_moneyline_book: string;
+  away_moneyline: number;
+  away_moneyline_book: string;
+  home_spread: number;
+  home_spread_book: string;
+  away_spread: number;
+  away_spread_book: string;
+}
+
+function normalizeGame(raw: OddsGameRaw): OddsGame {
+  return {
+    game_id: raw.game_id,
+    commence_time: raw.commence_time,
+    home_team: raw.home_team,
+    away_team: raw.away_team,
+    home_moneyline: raw.best_home_moneyline ?? raw.moneyline_home ?? 0,
+    home_moneyline_book: raw.best_home_moneyline_book ?? raw.bookmaker ?? '',
+    away_moneyline: raw.best_away_moneyline ?? raw.moneyline_away ?? 0,
+    away_moneyline_book: raw.best_away_moneyline_book ?? raw.bookmaker ?? '',
+    home_spread: raw.best_home_spread ?? raw.spread_home ?? 0,
+    home_spread_book: raw.best_home_spread_book ?? raw.bookmaker ?? '',
+    away_spread: raw.best_away_spread ?? raw.spread_away ?? 0,
+    away_spread_book: raw.best_away_spread_book ?? raw.bookmaker ?? '',
+  };
 }
 
 function formatOdds(val: number) {
@@ -36,8 +74,8 @@ export function LiveOddsPanel() {
       const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db');
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
-      const list: OddsGame[] = Array.isArray(data) ? data : [data];
-      setGames(list);
+      const rawList: OddsGameRaw[] = Array.isArray(data) ? data : [data];
+      setGames(rawList.map(normalizeGame));
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
@@ -102,27 +140,27 @@ export function LiveOddsPanel() {
                 {/* Away row */}
                 <span className="font-medium truncate">{game.away_team}</span>
                 <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${game.best_away_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
-                    {formatOdds(game.best_away_moneyline)}
+                  <span className={`font-semibold tabular-nums ${game.away_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.away_moneyline)}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_away_moneyline_book}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.away_moneyline_book}</span>
                 </div>
                 <div className="text-center">
-                  <span className="tabular-nums text-muted-foreground">{game.best_away_spread}</span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_away_spread_book}</span>
+                  <span className="tabular-nums text-muted-foreground">{game.away_spread}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.away_spread_book}</span>
                 </div>
 
                 {/* Home row */}
                 <span className="font-medium truncate">{game.home_team}</span>
                 <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${game.best_home_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
-                    {formatOdds(game.best_home_moneyline)}
+                  <span className={`font-semibold tabular-nums ${game.home_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.home_moneyline)}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_home_moneyline_book}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.home_moneyline_book}</span>
                 </div>
                 <div className="text-center">
-                  <span className="tabular-nums text-muted-foreground">{game.best_home_spread}</span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_home_spread_book}</span>
+                  <span className="tabular-nums text-muted-foreground">{game.home_spread}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.home_spread_book}</span>
                 </div>
               </div>
             </div>
