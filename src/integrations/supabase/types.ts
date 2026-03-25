@@ -83,6 +83,51 @@ export type Database = {
         }
         Relationships: []
       }
+      odds_snapshots: {
+        Row: {
+          away_team: string | null
+          bookmaker: string | null
+          commence_time: string | null
+          created_at: string | null
+          game_id: string | null
+          home_team: string | null
+          id: string
+          moneyline_away: number | null
+          moneyline_home: number | null
+          sports_key: string
+          spread_away: number | null
+          spread_home: number | null
+        }
+        Insert: {
+          away_team?: string | null
+          bookmaker?: string | null
+          commence_time?: string | null
+          created_at?: string | null
+          game_id?: string | null
+          home_team?: string | null
+          id?: string
+          moneyline_away?: number | null
+          moneyline_home?: number | null
+          sports_key: string
+          spread_away?: number | null
+          spread_home?: number | null
+        }
+        Update: {
+          away_team?: string | null
+          bookmaker?: string | null
+          commence_time?: string | null
+          created_at?: string | null
+          game_id?: string | null
+          home_team?: string | null
+          id?: string
+          moneyline_away?: number | null
+          moneyline_home?: number | null
+          sports_key?: string
+          spread_away?: number | null
+          spread_home?: number | null
+        }
+        Relationships: []
+      }
       performance_snapshots: {
         Row: {
           bankroll: number | null

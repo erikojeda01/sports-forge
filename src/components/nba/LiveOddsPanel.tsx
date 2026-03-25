@@ -8,8 +8,10 @@ interface OddsGame {
   away_team: string;
   commence_time: string;
   bookmaker: string;
-  moneyline: { home: number; away: number };
-  spread: { home: string; away: string };
+  moneyline_home: number;
+  moneyline_away: number;
+  spread_home: number;
+  spread_away: number;
 }
 
 function formatOdds(val: number) {
@@ -26,7 +28,7 @@ export function LiveOddsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook/nba-odds');
+      const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook-test/nba-odds-db');
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
       const list: OddsGame[] = Array.isArray(data) ? data : [data];
@@ -99,17 +101,17 @@ export function LiveOddsPanel() {
 
                 {/* Away row */}
                 <span className="font-medium truncate">{game.away_team}</span>
-                <span className={`text-center font-semibold tabular-nums ${game.moneyline.away > 0 ? 'text-positive' : 'text-negative'}`}>
-                  {formatOdds(game.moneyline.away)}
+                <span className={`text-center font-semibold tabular-nums ${game.moneyline_away > 0 ? 'text-positive' : 'text-negative'}`}>
+                  {formatOdds(game.moneyline_away)}
                 </span>
-                <span className="text-center tabular-nums text-muted-foreground">{game.spread.away}</span>
+                <span className="text-center tabular-nums text-muted-foreground">{game.spread_away}</span>
 
                 {/* Home row */}
                 <span className="font-medium truncate">{game.home_team}</span>
-                <span className={`text-center font-semibold tabular-nums ${game.moneyline.home > 0 ? 'text-positive' : 'text-negative'}`}>
-                  {formatOdds(game.moneyline.home)}
+                <span className={`text-center font-semibold tabular-nums ${game.moneyline_home > 0 ? 'text-positive' : 'text-negative'}`}>
+                  {formatOdds(game.moneyline_home)}
                 </span>
-                <span className="text-center tabular-nums text-muted-foreground">{game.spread.home}</span>
+                <span className="text-center tabular-nums text-muted-foreground">{game.spread_home}</span>
               </div>
             </div>
           );
