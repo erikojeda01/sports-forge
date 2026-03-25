@@ -3,20 +3,58 @@ import { Button } from '@/components/ui/button';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 
-interface OddsGame {
+interface OddsGameRaw {
+  id?: string;
   game_id: string;
-  sport_key: string;
+  sport_key?: string;
   commence_time: string;
   home_team: string;
   away_team: string;
-  best_home_moneyline: number;
-  best_home_moneyline_book: string;
-  best_away_moneyline: number;
-  best_away_moneyline_book: string;
-  best_home_spread: number;
-  best_home_spread_book: string;
-  best_away_spread: number;
-  best_away_spread_book: string;
+  bookmaker?: string;
+  moneyline_home?: number;
+  moneyline_away?: number;
+  spread_home?: number;
+  spread_away?: number;
+  best_home_moneyline?: number;
+  best_home_moneyline_book?: string;
+  best_away_moneyline?: number;
+  best_away_moneyline_book?: string;
+  best_home_spread?: number;
+  best_home_spread_book?: string;
+  best_away_spread?: number;
+  best_away_spread_book?: string;
+}
+
+interface OddsGame {
+  game_id: string;
+  commence_time: string;
+  home_team: string;
+  away_team: string;
+  home_moneyline: number;
+  home_moneyline_book: string;
+  away_moneyline: number;
+  away_moneyline_book: string;
+  home_spread: number;
+  home_spread_book: string;
+  away_spread: number;
+  away_spread_book: string;
+}
+
+function normalizeGame(raw: OddsGameRaw): OddsGame {
+  return {
+    game_id: raw.game_id,
+    commence_time: raw.commence_time,
+    home_team: raw.home_team,
+    away_team: raw.away_team,
+    home_moneyline: raw.best_home_moneyline ?? raw.moneyline_home ?? 0,
+    home_moneyline_book: raw.best_home_moneyline_book ?? raw.bookmaker ?? '',
+    away_moneyline: raw.best_away_moneyline ?? raw.moneyline_away ?? 0,
+    away_moneyline_book: raw.best_away_moneyline_book ?? raw.bookmaker ?? '',
+    home_spread: raw.best_home_spread ?? raw.spread_home ?? 0,
+    home_spread_book: raw.best_home_spread_book ?? raw.bookmaker ?? '',
+    away_spread: raw.best_away_spread ?? raw.spread_away ?? 0,
+    away_spread_book: raw.best_away_spread_book ?? raw.bookmaker ?? '',
+  };
 }
 
 function formatOdds(val: number) {
