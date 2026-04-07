@@ -42,32 +42,32 @@ function normalizeConfidence(val: unknown): string | number | undefined {
 }
 
 function normalizeGame(raw: unknown, index: number): OddsGameRaw {
-  const game = raw && typeof raw === 'object' ? (raw as Partial<OddsGameRaw>) : {};
+  const g = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
 
   return {
     game_id:
-      normalizeText(game.game_id) ||
-      `${normalizeText(game.away_team, 'away')}-${normalizeText(game.home_team, 'home')}-${normalizeText(game.commence_time, String(index))}`,
-    sport_key: normalizeText(game.sport_key) || undefined,
-    commence_time: normalizeText(game.commence_time),
-    home_team: normalizeText(game.home_team, 'Home team'),
-    away_team: normalizeText(game.away_team, 'Away team'),
-    best_home_moneyline: normalizeNumber(game.best_home_moneyline),
-    best_home_moneyline_book: normalizeText(game.best_home_moneyline_book) || undefined,
-    best_away_moneyline: normalizeNumber(game.best_away_moneyline),
-    best_away_moneyline_book: normalizeText(game.best_away_moneyline_book) || undefined,
-    best_home_implied_pct: normalizeNumber(game.best_home_implied_pct),
-    best_away_implied_pct: normalizeNumber(game.best_away_implied_pct),
-    model_home_pct: normalizeNumber(game.model_home_pct),
-    model_away_pct: normalizeNumber(game.model_away_pct),
-    home_edge_pct: normalizeNumber(game.home_edge_pct),
-    away_edge_pct: normalizeNumber(game.away_edge_pct),
-    recommendation: normalizeText(game.recommendation) || undefined,
-    confidence: normalizeConfidence(game.confidence),
-    best_home_spread: normalizeNumber(game.best_home_spread),
-    best_home_spread_book: normalizeText(game.best_home_spread_book) || undefined,
-    best_away_spread: normalizeNumber(game.best_away_spread),
-    best_away_spread_book: normalizeText(game.best_away_spread_book) || undefined,
+      normalizeText(g.game_id) ||
+      `${normalizeText(g.away_team, 'away')}-${normalizeText(g.home_team, 'home')}-${normalizeText(g.commence_time, String(index))}`,
+    sport_key: normalizeText(g.sport_key || g.sports_key) || undefined,
+    commence_time: normalizeText(g.commence_time),
+    home_team: normalizeText(g.home_team, 'Home team'),
+    away_team: normalizeText(g.away_team, 'Away team'),
+    best_home_moneyline: normalizeNumber(g.best_home_moneyline) ?? normalizeNumber(g.moneyline_home),
+    best_home_moneyline_book: normalizeText(g.best_home_moneyline_book || g.bookmaker) || undefined,
+    best_away_moneyline: normalizeNumber(g.best_away_moneyline) ?? normalizeNumber(g.moneyline_away),
+    best_away_moneyline_book: normalizeText(g.best_away_moneyline_book || g.bookmaker) || undefined,
+    best_home_implied_pct: normalizeNumber(g.best_home_implied_pct),
+    best_away_implied_pct: normalizeNumber(g.best_away_implied_pct),
+    model_home_pct: normalizeNumber(g.model_home_pct),
+    model_away_pct: normalizeNumber(g.model_away_pct),
+    home_edge_pct: normalizeNumber(g.home_edge_pct),
+    away_edge_pct: normalizeNumber(g.away_edge_pct),
+    recommendation: normalizeText(g.recommendation) || undefined,
+    confidence: normalizeConfidence(g.confidence),
+    best_home_spread: normalizeNumber(g.best_home_spread) ?? normalizeNumber(g.spread_home),
+    best_home_spread_book: normalizeText(g.best_home_spread_book || g.bookmaker) || undefined,
+    best_away_spread: normalizeNumber(g.best_away_spread) ?? normalizeNumber(g.spread_away),
+    best_away_spread_book: normalizeText(g.best_away_spread_book || g.bookmaker) || undefined,
   };
 }
 
