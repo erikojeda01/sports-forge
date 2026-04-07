@@ -4,40 +4,27 @@ import { Loader2, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface OddsGameRaw {
-  id?: string;
   game_id: string;
   sport_key?: string;
   commence_time: string;
   home_team: string;
   away_team: string;
-  bookmaker?: string;
-  moneyline_home?: number;
-  moneyline_away?: number;
-  spread_home?: number;
-  spread_away?: number;
   best_home_moneyline?: number;
   best_home_moneyline_book?: string;
   best_away_moneyline?: number;
   best_away_moneyline_book?: string;
+  best_home_implied_pct?: number;
+  best_away_implied_pct?: number;
+  model_home_pct?: number;
+  model_away_pct?: number;
+  home_edge_pct?: number;
+  away_edge_pct?: number;
+  recommendation?: string;
+  confidence?: string | number;
   best_home_spread?: number;
   best_home_spread_book?: string;
   best_away_spread?: number;
   best_away_spread_book?: string;
-}
-
-interface OddsGame {
-  game_id: string;
-  commence_time: string;
-  home_team: string;
-  away_team: string;
-  home_moneyline: number;
-  home_moneyline_book: string;
-  away_moneyline: number;
-  away_moneyline_book: string;
-  home_spread: number;
-  home_spread_book: string;
-  away_spread: number;
-  away_spread_book: string;
 }
 
 const TRACKED_BOOKS = ['FanDuel', 'DraftKings', 'BetMGM'];
@@ -50,35 +37,38 @@ function isTrackedBook(book: string | undefined): boolean {
 function hasTrackedOdds(raw: OddsGameRaw): boolean {
   return (
     isTrackedBook(raw.best_home_moneyline_book) ||
-    isTrackedBook(raw.best_away_moneyline_book) ||
-    isTrackedBook(raw.best_home_spread_book) ||
-    isTrackedBook(raw.best_away_spread_book)
+    isTrackedBook(raw.best_away_moneyline_book)
   );
 }
 
-function normalizeGame(raw: OddsGameRaw): OddsGame {
-  return {
-    game_id: raw.game_id,
-    commence_time: raw.commence_time,
-    home_team: raw.home_team,
-    away_team: raw.away_team,
-    home_moneyline: raw.best_home_moneyline ?? raw.moneyline_home ?? 0,
-    home_moneyline_book: raw.best_home_moneyline_book ?? raw.bookmaker ?? '',
-    away_moneyline: raw.best_away_moneyline ?? raw.moneyline_away ?? 0,
-    away_moneyline_book: raw.best_away_moneyline_book ?? raw.bookmaker ?? '',
-    home_spread: raw.best_home_spread ?? raw.spread_home ?? 0,
-    home_spread_book: raw.best_home_spread_book ?? raw.bookmaker ?? '',
-    away_spread: raw.best_away_spread ?? raw.spread_away ?? 0,
-    away_spread_book: raw.best_away_spread_book ?? raw.bookmaker ?? '',
-  };
-}
-
-function formatOdds(val: number) {
+function formatOdds(val: number | undefined) {
+  if (val == null) return '—';
   return val > 0 ? `+${val}` : `${val}`;
 }
 
+function formatPct(val: number | undefined) {
+  if (val == null) return '—';
+  return `${val.toFixed(1)}%`;
+}
+
+function edgeColor(val: number | undefined) {
+  if (val == null) return 'text-muted-foreground';
+  if (val > 0) return 'text-positive';
+  if (val < 0) return 'text-negative';
+  return 'text-muted-foreground';
+}
+
+function recColor(rec: string | undefined) {
+  if (!rec) return 'text-muted-foreground';
+  const r = rec.toLowerCase();
+  if (r.includes('strong') || r.includes('bet')) return 'text-positive';
+  if (r.includes('lean')) return 'text-amber-400';
+  if (r.includes('pass') || r.includes('avoid')) return 'text-negative';
+  return 'text-muted-foreground';
+}
+
 export function LiveOddsPanel() {
-  const [games, setGames] = useState<OddsGame[]>([]);
+  const [games, setGames] = useState<OddsGameRaw[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fetched, setFetched] = useState(false);
@@ -91,7 +81,7 @@ export function LiveOddsPanel() {
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
       const rawList: OddsGameRaw[] = Array.isArray(data) ? data : [data];
-      setGames(rawList.filter(hasTrackedOdds).map(normalizeGame));
+      setGames(rawList.filter(hasTrackedOdds));
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
@@ -139,44 +129,65 @@ export function LiveOddsPanel() {
 
           return (
             <div key={game.game_id} className="border border-border/50 rounded-md p-3 space-y-2.5">
-              <div className="flex items-center justify-between">
+              {/* Matchup + time */}
+              <div>
                 <h4 className="text-sm font-semibold">
                   {game.away_team} <span className="text-muted-foreground font-normal">@</span> {game.home_team}
                 </h4>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{timeLabel}</p>
               </div>
 
-              <p className="text-[10px] text-muted-foreground">{timeLabel}</p>
-
               {/* Odds grid */}
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <span className="text-muted-foreground" />
-                <span className="text-muted-foreground text-center font-medium">Moneyline</span>
-                <span className="text-muted-foreground text-center font-medium">Spread</span>
+              <div className="grid grid-cols-4 gap-1.5 text-xs">
+                <span />
+                <span className="text-muted-foreground text-center font-medium">ML</span>
+                <span className="text-muted-foreground text-center font-medium">Implied</span>
+                <span className="text-muted-foreground text-center font-medium">Model</span>
 
                 {/* Away row */}
                 <span className="font-medium truncate">{game.away_team}</span>
                 <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${game.away_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
-                    {formatOdds(game.away_moneyline)}
+                  <span className={`font-semibold tabular-nums ${(game.best_away_moneyline ?? 0) > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.best_away_moneyline)}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.away_moneyline_book}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.best_away_moneyline_book || '—'}</span>
                 </div>
-                <div className="text-center">
-                  <span className="tabular-nums text-muted-foreground">{game.away_spread}</span>
-                  <span className="block text-[9px] text-muted-foreground">{game.away_spread_book}</span>
-                </div>
+                <span className="text-center tabular-nums text-muted-foreground">{formatPct(game.best_away_implied_pct)}</span>
+                <span className="text-center tabular-nums font-medium">{formatPct(game.model_away_pct)}</span>
 
                 {/* Home row */}
                 <span className="font-medium truncate">{game.home_team}</span>
                 <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${game.home_moneyline > 0 ? 'text-positive' : 'text-negative'}`}>
-                    {formatOdds(game.home_moneyline)}
+                  <span className={`font-semibold tabular-nums ${(game.best_home_moneyline ?? 0) > 0 ? 'text-positive' : 'text-negative'}`}>
+                    {formatOdds(game.best_home_moneyline)}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.home_moneyline_book}</span>
+                  <span className="block text-[9px] text-muted-foreground">{game.best_home_moneyline_book || '—'}</span>
                 </div>
-                <div className="text-center">
-                  <span className="tabular-nums text-muted-foreground">{game.home_spread}</span>
-                  <span className="block text-[9px] text-muted-foreground">{game.home_spread_book}</span>
+                <span className="text-center tabular-nums text-muted-foreground">{formatPct(game.best_home_implied_pct)}</span>
+                <span className="text-center tabular-nums font-medium">{formatPct(game.model_home_pct)}</span>
+              </div>
+
+              {/* Edge + Recommendation */}
+              <div className="flex items-center gap-3 pt-1 border-t border-border/30 text-[11px]">
+                <div className="flex gap-2">
+                  <span className="text-muted-foreground">Edge:</span>
+                  <span className={`tabular-nums font-semibold ${edgeColor(game.away_edge_pct)}`}>
+                    {game.away_team?.split(' ').pop()} {formatPct(game.away_edge_pct)}
+                  </span>
+                  <span className="text-muted-foreground">/</span>
+                  <span className={`tabular-nums font-semibold ${edgeColor(game.home_edge_pct)}`}>
+                    {game.home_team?.split(' ').pop()} {formatPct(game.home_edge_pct)}
+                  </span>
+                </div>
+                <div className="ml-auto flex items-center gap-2">
+                  {game.recommendation && (
+                    <span className={`font-semibold uppercase tracking-wide ${recColor(game.recommendation)}`}>
+                      {game.recommendation}
+                    </span>
+                  )}
+                  {game.confidence != null && (
+                    <span className="text-muted-foreground">({game.confidence})</span>
+                  )}
                 </div>
               </div>
             </div>
