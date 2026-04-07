@@ -91,7 +91,7 @@ export function LiveOddsPanel() {
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
       const rawList: OddsGameRaw[] = Array.isArray(data) ? data : [data];
-      setGames(rawList.map(normalizeGame));
+      setGames(rawList.filter(hasTrackedOdds).map(normalizeGame));
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
