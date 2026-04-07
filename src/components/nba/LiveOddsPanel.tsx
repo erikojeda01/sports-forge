@@ -40,6 +40,22 @@ interface OddsGame {
   away_spread_book: string;
 }
 
+const TRACKED_BOOKS = ['FanDuel', 'DraftKings', 'BetMGM'];
+
+function isTrackedBook(book: string | undefined): boolean {
+  if (!book) return false;
+  return TRACKED_BOOKS.some(tb => book.toLowerCase().includes(tb.toLowerCase()));
+}
+
+function hasTrackedOdds(raw: OddsGameRaw): boolean {
+  return (
+    isTrackedBook(raw.best_home_moneyline_book) ||
+    isTrackedBook(raw.best_away_moneyline_book) ||
+    isTrackedBook(raw.best_home_spread_book) ||
+    isTrackedBook(raw.best_away_spread_book)
+  );
+}
+
 function normalizeGame(raw: OddsGameRaw): OddsGame {
   return {
     game_id: raw.game_id,
@@ -75,7 +91,7 @@ export function LiveOddsPanel() {
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
       const rawList: OddsGameRaw[] = Array.isArray(data) ? data : [data];
-      setGames(rawList.map(normalizeGame));
+      setGames(rawList.filter(hasTrackedOdds).map(normalizeGame));
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
