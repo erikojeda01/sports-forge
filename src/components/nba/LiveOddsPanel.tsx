@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
@@ -27,18 +27,48 @@ interface OddsGameRaw {
   best_away_spread_book?: string;
 }
 
-const TRACKED_BOOKS = ['FanDuel', 'DraftKings', 'BetMGM'];
+const READ_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db';
 
-function isTrackedBook(book: string | undefined): boolean {
-  if (!book) return false;
-  return TRACKED_BOOKS.some(tb => book.toLowerCase().includes(tb.toLowerCase()));
+function normalizeNumber(val: unknown): number | undefined {
+  return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
 }
 
-function hasTrackedOdds(raw: OddsGameRaw): boolean {
-  return (
-    isTrackedBook(raw.best_home_moneyline_book) ||
-    isTrackedBook(raw.best_away_moneyline_book)
-  );
+function normalizeText(val: unknown, fallback = ''): string {
+  return typeof val === 'string' ? val : fallback;
+}
+
+function normalizeConfidence(val: unknown): string | number | undefined {
+  return typeof val === 'string' || typeof val === 'number' ? val : undefined;
+}
+
+function normalizeGame(raw: unknown, index: number): OddsGameRaw {
+  const game = raw && typeof raw === 'object' ? (raw as Partial<OddsGameRaw>) : {};
+
+  return {
+    game_id:
+      normalizeText(game.game_id) ||
+      `${normalizeText(game.away_team, 'away')}-${normalizeText(game.home_team, 'home')}-${normalizeText(game.commence_time, String(index))}`,
+    sport_key: normalizeText(game.sport_key) || undefined,
+    commence_time: normalizeText(game.commence_time),
+    home_team: normalizeText(game.home_team, 'Home team'),
+    away_team: normalizeText(game.away_team, 'Away team'),
+    best_home_moneyline: normalizeNumber(game.best_home_moneyline),
+    best_home_moneyline_book: normalizeText(game.best_home_moneyline_book) || undefined,
+    best_away_moneyline: normalizeNumber(game.best_away_moneyline),
+    best_away_moneyline_book: normalizeText(game.best_away_moneyline_book) || undefined,
+    best_home_implied_pct: normalizeNumber(game.best_home_implied_pct),
+    best_away_implied_pct: normalizeNumber(game.best_away_implied_pct),
+    model_home_pct: normalizeNumber(game.model_home_pct),
+    model_away_pct: normalizeNumber(game.model_away_pct),
+    home_edge_pct: normalizeNumber(game.home_edge_pct),
+    away_edge_pct: normalizeNumber(game.away_edge_pct),
+    recommendation: normalizeText(game.recommendation) || undefined,
+    confidence: normalizeConfidence(game.confidence),
+    best_home_spread: normalizeNumber(game.best_home_spread),
+    best_home_spread_book: normalizeText(game.best_home_spread_book) || undefined,
+    best_away_spread: normalizeNumber(game.best_away_spread),
+    best_away_spread_book: normalizeText(game.best_away_spread_book) || undefined,
+  };
 }
 
 function formatOdds(val: number | undefined) {
@@ -73,15 +103,28 @@ export function LiveOddsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [fetched, setFetched] = useState(false);
 
+  useEffect(() => {
+    console.log('[LiveOddsPanel] rendered game count', games.length);
+  }, [games.length]);
+
   const fetchOdds = async () => {
+    console.log('[LiveOddsPanel] button click fired');
+    console.log('[LiveOddsPanel] fetch URL used', READ_WEBHOOK_URL);
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db');
+      const res = await fetch(READ_WEBHOOK_URL);
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
-      const rawList: OddsGameRaw[] = Array.isArray(data) ? data : [data];
-      setGames(rawList.filter(hasTrackedOdds));
+      console.log('[LiveOddsPanel] raw JSON response', data);
+
+      const rawList = Array.isArray(data)
+        ? data
+        : data && typeof data === 'object'
+          ? [data]
+          : [];
+
+      setGames(rawList.map((game, index) => normalizeGame(game, index)));
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
@@ -116,6 +159,12 @@ export function LiveOddsPanel() {
         {!fetched && !loading && !error && (
           <p className="text-xs text-muted-foreground text-center py-4">
             Click "Get Odds" to load live NBA odds.
+          </p>
+        )}
+
+        {fetched && !loading && !error && games.length === 0 && (
+          <p className="text-xs text-muted-foreground text-center py-4">
+            No live odds were returned from the production feed.
           </p>
         )}
 
