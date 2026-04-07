@@ -138,7 +138,9 @@ export function LiveOddsPanel() {
           ? [data]
           : [];
 
-      setGames(rawList.map((game, index) => normalizeGame(game, index)));
+      const normalized = rawList.map((game, index) => normalizeGame(game, index));
+      normalized.forEach((g, i) => console.log(`[LiveOddsPanel] normalized game[${i}]`, JSON.parse(JSON.stringify(g))));
+      setGames(normalized);
       setFetched(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
