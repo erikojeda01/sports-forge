@@ -41,8 +41,22 @@ function normalizeConfidence(val: unknown): string | number | undefined {
   return typeof val === 'string' || typeof val === 'number' ? val : undefined;
 }
 
+function parseNum(val: unknown): number | undefined {
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  if (typeof val === 'string') {
+    const n = Number(val);
+    if (Number.isFinite(n)) return n;
+  }
+  return undefined;
+}
+
 function normalizeGame(raw: unknown, index: number): OddsGameRaw {
   const g = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+
+  const missing: string[] = [];
+  const check = (key: string) => { if (g[key] == null) missing.push(key); };
+  ['best_home_implied_pct','best_away_implied_pct','model_home_pct','model_away_pct','home_edge_pct','away_edge_pct'].forEach(check);
+  if (missing.length) console.warn('[LiveOddsPanel] missing V1 fields for game', g.home_team, ':', missing, '| raw object:', g);
 
   return {
     game_id:
@@ -52,21 +66,21 @@ function normalizeGame(raw: unknown, index: number): OddsGameRaw {
     commence_time: normalizeText(g.commence_time),
     home_team: normalizeText(g.home_team, 'Home team'),
     away_team: normalizeText(g.away_team, 'Away team'),
-    best_home_moneyline: normalizeNumber(g.best_home_moneyline) ?? normalizeNumber(g.moneyline_home),
+    best_home_moneyline: parseNum(g.best_home_moneyline) ?? parseNum(g.moneyline_home),
     best_home_moneyline_book: normalizeText(g.best_home_moneyline_book || g.bookmaker) || undefined,
-    best_away_moneyline: normalizeNumber(g.best_away_moneyline) ?? normalizeNumber(g.moneyline_away),
+    best_away_moneyline: parseNum(g.best_away_moneyline) ?? parseNum(g.moneyline_away),
     best_away_moneyline_book: normalizeText(g.best_away_moneyline_book || g.bookmaker) || undefined,
-    best_home_implied_pct: normalizeNumber(g.best_home_implied_pct),
-    best_away_implied_pct: normalizeNumber(g.best_away_implied_pct),
-    model_home_pct: normalizeNumber(g.model_home_pct),
-    model_away_pct: normalizeNumber(g.model_away_pct),
-    home_edge_pct: normalizeNumber(g.home_edge_pct),
-    away_edge_pct: normalizeNumber(g.away_edge_pct),
+    best_home_implied_pct: parseNum(g.best_home_implied_pct),
+    best_away_implied_pct: parseNum(g.best_away_implied_pct),
+    model_home_pct: parseNum(g.model_home_pct),
+    model_away_pct: parseNum(g.model_away_pct),
+    home_edge_pct: parseNum(g.home_edge_pct),
+    away_edge_pct: parseNum(g.away_edge_pct),
     recommendation: normalizeText(g.recommendation) || undefined,
     confidence: normalizeConfidence(g.confidence),
-    best_home_spread: normalizeNumber(g.best_home_spread) ?? normalizeNumber(g.spread_home),
+    best_home_spread: parseNum(g.best_home_spread) ?? parseNum(g.spread_home),
     best_home_spread_book: normalizeText(g.best_home_spread_book || g.bookmaker) || undefined,
-    best_away_spread: normalizeNumber(g.best_away_spread) ?? normalizeNumber(g.spread_away),
+    best_away_spread: parseNum(g.best_away_spread) ?? parseNum(g.spread_away),
     best_away_spread_book: normalizeText(g.best_away_spread_book || g.bookmaker) || undefined,
   };
 }
