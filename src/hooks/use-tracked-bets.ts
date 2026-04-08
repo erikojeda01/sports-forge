@@ -1,0 +1,96 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/use-auth';
+
+export interface TrackedBet {
+  id: number | null;
+  game: string | null;
+  team: string | null;
+  odds: number | null;
+  implied_pct: number | null;
+  model_pct: number | null;
+  edge_pct: number | null;
+  tier: string | null;
+  result: string | null;
+  closing_line: number | null;
+  clv: number | null;
+  created_at: string | null;
+  side: string | null;
+  market: string | null;
+  player_name: string | null;
+  sportsbook: string | null;
+  stake: number | null;
+  line: number | null;
+}
+
+export interface NewBetInput {
+  game: string;
+  team: string;
+  odds: number;
+  implied_pct: number;
+  model_pct: number;
+  edge_pct: number;
+  tier: string;
+  side: string;
+  sportsbook?: string;
+}
+
+export function useTrackedBets() {
+  const { user } = useAuth();
+  const [bets, setBets] = useState<TrackedBet[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchBets = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    const { data, error } = await supabase
+      .from('user_bets')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      setBets(data as unknown as TrackedBet[]);
+    }
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    fetchBets();
+  }, [fetchBets]);
+
+  const addBet = async (input: NewBetInput): Promise<boolean> => {
+    if (!user) return false;
+    const { error } = await supabase.from('user_bets').insert({
+      user_id: user.id,
+      game: input.game,
+      team: input.team,
+      odds: input.odds,
+      implied_pct: input.implied_pct,
+      model_pct: input.model_pct,
+      edge_pct: input.edge_pct,
+      tier: input.tier,
+      side: input.side,
+      sportsbook: input.sportsbook || null,
+      result: 'open',
+    } as any);
+    if (error) {
+      console.error('[useTrackedBets] insert error', error);
+      return false;
+    }
+    await fetchBets();
+    return true;
+  };
+
+  const updateResult = async (id: number, result: string) => {
+    if (!user) return;
+    await supabase
+      .from('user_bets')
+      .update({ result } as any)
+      .eq('id', id as any)
+      .eq('user_id', user.id);
+    await fetchBets();
+  };
+
+  return { bets, loading, fetchBets, addBet, updateResult };
+}

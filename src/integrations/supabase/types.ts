@@ -211,39 +211,66 @@ export type Database = {
       }
       user_bets: {
         Row: {
+          closing_line: number | null
+          clv: number | null
+          created_at: string | null
+          edge_pct: number | null
+          game: string | null
           id: number | null
+          implied_pct: number | null
           line: number | null
           market: string | null
+          model_pct: number | null
           odds: number | null
           player_name: string | null
           result: string | null
           side: string | null
           sportsbook: string | null
           stake: number | null
+          team: string | null
+          tier: string | null
           user_id: string | null
         }
         Insert: {
+          closing_line?: number | null
+          clv?: number | null
+          created_at?: string | null
+          edge_pct?: number | null
+          game?: string | null
           id?: number | null
+          implied_pct?: number | null
           line?: number | null
           market?: string | null
+          model_pct?: number | null
           odds?: number | null
           player_name?: string | null
           result?: string | null
           side?: string | null
           sportsbook?: string | null
           stake?: number | null
+          team?: string | null
+          tier?: string | null
           user_id?: string | null
         }
         Update: {
+          closing_line?: number | null
+          clv?: number | null
+          created_at?: string | null
+          edge_pct?: number | null
+          game?: string | null
           id?: number | null
+          implied_pct?: number | null
           line?: number | null
           market?: string | null
+          model_pct?: number | null
           odds?: number | null
           player_name?: string | null
           result?: string | null
           side?: string | null
           sportsbook?: string | null
           stake?: number | null
+          team?: string | null
+          tier?: string | null
           user_id?: string | null
         }
         Relationships: []

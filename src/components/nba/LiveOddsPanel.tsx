@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { Loader2, RefreshCw, Plus } from 'lucide-react';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
+import { AddBetDialog } from './AddBetDialog';
+import { useTrackedBets, type NewBetInput } from '@/hooks/use-tracked-bets';
 
 interface OddsGameRaw {
   game_id: string;
@@ -111,6 +114,9 @@ export function LiveOddsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [fetched, setFetched] = useState(false);
   const [edgeFilter, setEdgeFilter] = useState<EdgeFilter>('all');
+  const [betDialogOpen, setBetDialogOpen] = useState(false);
+  const [betPrefill, setBetPrefill] = useState<NewBetInput | null>(null);
+  const { addBet } = useTrackedBets();
 
   useEffect(() => {
     console.log('[LiveOddsPanel] rendered game count', games.length);
@@ -142,146 +148,204 @@ export function LiveOddsPanel() {
     return sorted.filter((g) => maxEdge(g) >= edgeFilter);
   }, [games, edgeFilter]);
 
+  const handleAddBet = (game: OddsGameRaw, side: 'home' | 'away') => {
+    const isHome = side === 'home';
+    const edge = isHome ? game.home_edge_pct : game.away_edge_pct;
+    const tier = getEdgeTier(edge);
+
+    setBetPrefill({
+      game: `${game.away_team} @ ${game.home_team}`,
+      team: isHome ? game.home_team : game.away_team,
+      odds: (isHome ? game.best_home_moneyline : game.best_away_moneyline) ?? 0,
+      implied_pct: (isHome ? game.best_home_implied_pct : game.best_away_implied_pct) ?? 0,
+      model_pct: (isHome ? game.model_home_pct : game.model_away_pct) ?? 0,
+      edge_pct: edge ?? 0,
+      tier: tier.label,
+      side: isHome ? 'Home ML' : 'Away ML',
+      sportsbook: isHome ? game.best_home_moneyline_book : game.best_away_moneyline_book,
+    });
+    setBetDialogOpen(true);
+  };
+
+  const handleConfirmBet = async (bet: NewBetInput) => {
+    const ok = await addBet(bet);
+    if (ok) {
+      toast.success('Bet tracked', { description: `${bet.team} — ${bet.tier}` });
+    } else {
+      toast.error('Failed to save bet', { description: 'Sign in to track bets.' });
+    }
+  };
+
   return (
-    <div className="bg-card border border-border rounded-lg">
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-        <h3 className="text-xs font-semibold">Live Odds</h3>
-        <Button size="sm" variant="outline" onClick={fetchOdds} disabled={loading} className="h-7 text-xs gap-1.5">
-          {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-          {fetched ? 'Refresh Odds' : 'Get Odds'}
-        </Button>
-      </div>
-
-      {/* Edge filter bar */}
-      {fetched && games.length > 0 && (
-        <div className="px-4 py-2 border-b border-border/50 flex items-center gap-1.5">
-          <span className="text-[10px] text-muted-foreground mr-1">Edge:</span>
-          {EDGE_FILTERS.map((f) => (
-            <button
-              key={f.label}
-              onClick={() => setEdgeFilter(f.value)}
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${
-                edgeFilter === f.value
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+    <>
+      <div className="bg-card border border-border rounded-lg">
+        {/* Header */}
+        <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+          <h3 className="text-xs font-semibold">Live Odds</h3>
+          <Button size="sm" variant="outline" onClick={fetchOdds} disabled={loading} className="h-7 text-xs gap-1.5">
+            {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
+            {fetched ? 'Refresh Odds' : 'Get Odds'}
+          </Button>
         </div>
-      )}
 
-      <div className="p-3 space-y-3">
-        {error && (
-          <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-2">{error}</div>
+        {/* Edge filter bar */}
+        {fetched && games.length > 0 && (
+          <div className="px-4 py-2 border-b border-border/50 flex items-center gap-1.5">
+            <span className="text-[10px] text-muted-foreground mr-1">Edge:</span>
+            {EDGE_FILTERS.map((f) => (
+              <button
+                key={f.label}
+                onClick={() => setEdgeFilter(f.value)}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${
+                  edgeFilter === f.value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         )}
 
-        {!fetched && !loading && !error && (
-          <p className="text-xs text-muted-foreground text-center py-4">Click "Get Odds" to load live NBA odds.</p>
-        )}
+        <div className="p-3 space-y-3">
+          {error && (
+            <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-2">{error}</div>
+          )}
 
-        {fetched && !loading && !error && games.length === 0 && (
-          <p className="text-xs text-muted-foreground text-center py-4">No live odds were returned from the production feed.</p>
-        )}
+          {!fetched && !loading && !error && (
+            <p className="text-xs text-muted-foreground text-center py-4">Click "Get Odds" to load live NBA odds.</p>
+          )}
 
-        {fetched && !loading && sortedFiltered.length === 0 && games.length > 0 && (
-          <p className="text-xs text-muted-foreground text-center py-4">No games match the selected edge filter.</p>
-        )}
+          {fetched && !loading && !error && games.length === 0 && (
+            <p className="text-xs text-muted-foreground text-center py-4">No live odds were returned from the production feed.</p>
+          )}
 
-        {sortedFiltered.map((game) => {
-          const bestEdge = maxEdge(game);
-          const tier = getEdgeTier(bestEdge > -Infinity ? bestEdge : undefined);
-          const homePositive = (game.home_edge_pct ?? -1) > 0;
-          const awayPositive = (game.away_edge_pct ?? -1) > 0;
+          {fetched && !loading && sortedFiltered.length === 0 && games.length > 0 && (
+            <p className="text-xs text-muted-foreground text-center py-4">No games match the selected edge filter.</p>
+          )}
 
-          let timeLabel = '';
-          try {
-            timeLabel = format(new Date(game.commence_time), 'MMM d · h:mm a');
-          } catch {
-            timeLabel = game.commence_time;
-          }
+          {sortedFiltered.map((game) => {
+            const bestEdge = maxEdge(game);
+            const tier = getEdgeTier(bestEdge > -Infinity ? bestEdge : undefined);
+            const homePositive = (game.home_edge_pct ?? -1) > 0;
+            const awayPositive = (game.away_edge_pct ?? -1) > 0;
 
-          return (
-            <div key={game.game_id} className="border border-border/50 rounded-md p-3 space-y-2.5">
-              {/* Matchup + time + tier */}
-              <div className="flex items-start justify-between">
-                <div>
-                  <h4 className="text-sm font-semibold">
-                    {game.away_team} <span className="text-muted-foreground font-normal">@</span> {game.home_team}
-                  </h4>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{timeLabel}</p>
+            let timeLabel = '';
+            try {
+              timeLabel = format(new Date(game.commence_time), 'MMM d · h:mm a');
+            } catch {
+              timeLabel = game.commence_time;
+            }
+
+            return (
+              <div key={game.game_id} className="border border-border/50 rounded-md p-3 space-y-2.5">
+                {/* Matchup + time + tier */}
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="text-sm font-semibold">
+                      {game.away_team} <span className="text-muted-foreground font-normal">@</span> {game.home_team}
+                    </h4>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{timeLabel}</p>
+                  </div>
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${tier.className}`}>{tier.label}</span>
                 </div>
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${tier.className}`}>{tier.label}</span>
-              </div>
 
-              {/* Odds grid — 5 cols now with Edge */}
-              <div className="grid grid-cols-5 gap-1.5 text-xs">
-                <span />
-                <span className="text-muted-foreground text-center font-medium">ML</span>
-                <span className="text-muted-foreground text-center font-medium">Implied</span>
-                <span className="text-muted-foreground text-center font-medium">Model</span>
-                <span className="text-muted-foreground text-center font-medium">Edge</span>
+                {/* Odds grid — 6 cols with Edge + Bet */}
+                <div className="grid grid-cols-6 gap-1.5 text-xs items-center">
+                  <span />
+                  <span className="text-muted-foreground text-center font-medium">ML</span>
+                  <span className="text-muted-foreground text-center font-medium">Implied</span>
+                  <span className="text-muted-foreground text-center font-medium">Model</span>
+                  <span className="text-muted-foreground text-center font-medium">Edge</span>
+                  <span />
 
-                {/* Away row */}
-                <span className={`font-medium truncate ${awayPositive ? 'text-foreground' : 'text-muted-foreground/60'}`}>
-                  {game.away_team}
-                </span>
-                <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${awayPositive ? ((game.best_away_moneyline ?? 0) > 0 ? 'text-positive' : 'text-foreground') : 'text-muted-foreground/60'}`}>
-                    {formatOdds(game.best_away_moneyline)}
+                  {/* Away row */}
+                  <span className={`font-medium truncate ${awayPositive ? 'text-foreground' : 'text-muted-foreground/60'}`}>
+                    {game.away_team}
                   </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_away_moneyline_book || '—'}</span>
-                </div>
-                <span className={`text-center tabular-nums ${awayPositive ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
-                  {formatPct(game.best_away_implied_pct)}
-                </span>
-                <span className={`text-center tabular-nums ${awayPositive ? 'font-medium text-foreground' : 'text-muted-foreground/60'}`}>
-                  {formatPct(game.model_away_pct)}
-                </span>
-                <span className={`text-center tabular-nums font-semibold ${awayPositive ? 'text-positive' : 'text-muted-foreground/60'}`}>
-                  {formatPct(game.away_edge_pct)}
-                </span>
-
-                {/* Home row */}
-                <span className={`font-medium truncate ${homePositive ? 'text-foreground' : 'text-muted-foreground/60'}`}>
-                  {game.home_team}
-                </span>
-                <div className="text-center">
-                  <span className={`font-semibold tabular-nums ${homePositive ? ((game.best_home_moneyline ?? 0) > 0 ? 'text-positive' : 'text-foreground') : 'text-muted-foreground/60'}`}>
-                    {formatOdds(game.best_home_moneyline)}
-                  </span>
-                  <span className="block text-[9px] text-muted-foreground">{game.best_home_moneyline_book || '—'}</span>
-                </div>
-                <span className={`text-center tabular-nums ${homePositive ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
-                  {formatPct(game.best_home_implied_pct)}
-                </span>
-                <span className={`text-center tabular-nums ${homePositive ? 'font-medium text-foreground' : 'text-muted-foreground/60'}`}>
-                  {formatPct(game.model_home_pct)}
-                </span>
-                <span className={`text-center tabular-nums font-semibold ${homePositive ? 'text-positive' : 'text-muted-foreground/60'}`}>
-                  {formatPct(game.home_edge_pct)}
-                </span>
-              </div>
-
-              {/* Recommendation + confidence */}
-              {(game.recommendation || game.confidence != null) && (
-                <div className="flex items-center justify-end gap-2 pt-1 border-t border-border/30 text-[11px]">
-                  {game.recommendation && (
-                    <span className={`font-semibold uppercase tracking-wide ${tier.className}`}>
-                      {game.recommendation}
+                  <div className="text-center">
+                    <span className={`font-semibold tabular-nums ${awayPositive ? ((game.best_away_moneyline ?? 0) > 0 ? 'text-positive' : 'text-foreground') : 'text-muted-foreground/60'}`}>
+                      {formatOdds(game.best_away_moneyline)}
                     </span>
-                  )}
-                  {game.confidence != null && (
-                    <span className="text-muted-foreground">({game.confidence})</span>
-                  )}
+                    <span className="block text-[9px] text-muted-foreground">{game.best_away_moneyline_book || '—'}</span>
+                  </div>
+                  <span className={`text-center tabular-nums ${awayPositive ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
+                    {formatPct(game.best_away_implied_pct)}
+                  </span>
+                  <span className={`text-center tabular-nums ${awayPositive ? 'font-medium text-foreground' : 'text-muted-foreground/60'}`}>
+                    {formatPct(game.model_away_pct)}
+                  </span>
+                  <span className={`text-center tabular-nums font-semibold ${awayPositive ? 'text-positive' : 'text-muted-foreground/60'}`}>
+                    {formatPct(game.away_edge_pct)}
+                  </span>
+                  <div className="text-center">
+                    {awayPositive && (
+                      <button
+                        onClick={() => handleAddBet(game, 'away')}
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-positive/10 text-positive hover:bg-positive/20 transition-colors border border-positive/20"
+                      >
+                        <Plus className="h-2.5 w-2.5" />Bet
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Home row */}
+                  <span className={`font-medium truncate ${homePositive ? 'text-foreground' : 'text-muted-foreground/60'}`}>
+                    {game.home_team}
+                  </span>
+                  <div className="text-center">
+                    <span className={`font-semibold tabular-nums ${homePositive ? ((game.best_home_moneyline ?? 0) > 0 ? 'text-positive' : 'text-foreground') : 'text-muted-foreground/60'}`}>
+                      {formatOdds(game.best_home_moneyline)}
+                    </span>
+                    <span className="block text-[9px] text-muted-foreground">{game.best_home_moneyline_book || '—'}</span>
+                  </div>
+                  <span className={`text-center tabular-nums ${homePositive ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
+                    {formatPct(game.best_home_implied_pct)}
+                  </span>
+                  <span className={`text-center tabular-nums ${homePositive ? 'font-medium text-foreground' : 'text-muted-foreground/60'}`}>
+                    {formatPct(game.model_home_pct)}
+                  </span>
+                  <span className={`text-center tabular-nums font-semibold ${homePositive ? 'text-positive' : 'text-muted-foreground/60'}`}>
+                    {formatPct(game.home_edge_pct)}
+                  </span>
+                  <div className="text-center">
+                    {homePositive && (
+                      <button
+                        onClick={() => handleAddBet(game, 'home')}
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-positive/10 text-positive hover:bg-positive/20 transition-colors border border-positive/20"
+                      >
+                        <Plus className="h-2.5 w-2.5" />Bet
+                      </button>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-          );
-        })}
+
+                {/* Recommendation + confidence */}
+                {(game.recommendation || game.confidence != null) && (
+                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-border/30 text-[11px]">
+                    {game.recommendation && (
+                      <span className={`font-semibold uppercase tracking-wide ${tier.className}`}>
+                        {game.recommendation}
+                      </span>
+                    )}
+                    {game.confidence != null && (
+                      <span className="text-muted-foreground">({game.confidence})</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </div>
+
+      <AddBetDialog
+        open={betDialogOpen}
+        onOpenChange={setBetDialogOpen}
+        prefill={betPrefill}
+        onConfirm={handleConfirmBet}
+      />
+    </>
   );
 }
