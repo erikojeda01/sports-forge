@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { AddBetDialog } from './AddBetDialog';
 import { useTrackedBets, type NewBetInput } from '@/hooks/use-tracked-bets';
+import { classifyEdge, formatStake } from '@/lib/rules-engine';
 
 interface OddsGameRaw {
   game_id: string;
@@ -91,11 +92,8 @@ function maxEdge(game: OddsGameRaw): number {
   return Math.max(game.home_edge_pct ?? -Infinity, game.away_edge_pct ?? -Infinity);
 }
 
-function getEdgeTier(edge: number | undefined): { label: string; className: string } {
-  if (edge == null || edge < 0.5) return { label: 'PASS', className: 'text-negative' };
-  if (edge >= 3) return { label: 'STRONG PLAY', className: 'text-positive' };
-  if (edge >= 1.5) return { label: 'PLAYABLE', className: 'text-positive' };
-  return { label: 'LEAN', className: 'text-amber-400' };
+function getEdgeTier(edge: number | undefined) {
+  return classifyEdge(edge);
 }
 
 function formatOdds(val: number | undefined) {
@@ -151,7 +149,7 @@ export function LiveOddsPanel() {
   const handleAddBet = (game: OddsGameRaw, side: 'home' | 'away') => {
     const isHome = side === 'home';
     const edge = isHome ? game.home_edge_pct : game.away_edge_pct;
-    const tier = getEdgeTier(edge);
+    const tier = classifyEdge(edge);
 
     setBetPrefill({
       game: `${game.away_team} @ ${game.home_team}`,
@@ -160,7 +158,8 @@ export function LiveOddsPanel() {
       implied_pct: (isHome ? game.best_home_implied_pct : game.best_away_implied_pct) ?? 0,
       model_pct: (isHome ? game.model_home_pct : game.model_away_pct) ?? 0,
       edge_pct: edge ?? 0,
-      tier: tier.label,
+      tier: tier.tier,
+      rec_stake: tier.stake,
       side: isHome ? 'Home ML' : 'Away ML',
       sportsbook: isHome ? game.best_home_moneyline_book : game.best_away_moneyline_book,
     });
@@ -240,7 +239,7 @@ export function LiveOddsPanel() {
 
             return (
               <div key={game.game_id} className="border border-border/50 rounded-md p-3 space-y-2.5">
-                {/* Matchup + time + tier */}
+                {/* Matchup + time + tier + stake */}
                 <div className="flex items-start justify-between">
                   <div>
                     <h4 className="text-sm font-semibold">
@@ -248,7 +247,12 @@ export function LiveOddsPanel() {
                     </h4>
                     <p className="text-[10px] text-muted-foreground mt-0.5">{timeLabel}</p>
                   </div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider ${tier.className}`}>{tier.label}</span>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-bold uppercase tracking-wider ${tier.className}`}>{tier.tier}</span>
+                    {tier.stake > 0 && (
+                      <p className="text-[9px] text-muted-foreground mt-0.5">{formatStake(tier.stake)} rec</p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Odds grid — 6 cols with Edge + Bet */}

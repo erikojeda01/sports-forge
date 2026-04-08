@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CheckCircle } from 'lucide-react';
+import { formatStake } from '@/lib/rules-engine';
 import type { NewBetInput } from '@/hooks/use-tracked-bets';
 
 interface AddBetDialogProps {
@@ -19,8 +20,9 @@ function formatPct(val: number | undefined) {
 }
 
 function tierColor(tier: string) {
-  if (tier === 'STRONG PLAY' || tier === 'PLAYABLE') return 'text-positive';
-  if (tier === 'LEAN') return 'text-amber-400';
+  const t = tier.toUpperCase();
+  if (t === 'A PLAY' || t === 'B PLAY') return 'text-positive';
+  if (t === 'C PLAY') return 'text-amber-400';
   return 'text-negative';
 }
 
@@ -80,6 +82,10 @@ export function AddBetDialog({ open, onOpenChange, prefill, onConfirm }: AddBetD
             <div className="flex justify-between">
               <span className="text-muted-foreground">Tier</span>
               <span className={`font-bold uppercase tracking-wide ${tierColor(prefill.tier)}`}>{prefill.tier}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Rec. Stake</span>
+              <span className="font-bold tabular-nums text-foreground">{formatStake(prefill.rec_stake ?? 0)}</span>
             </div>
           </div>
 

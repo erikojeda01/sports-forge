@@ -21,6 +21,10 @@ export interface TrackedBet {
   sportsbook: string | null;
   stake: number | null;
   line: number | null;
+  rec_stake: number | null;
+  followed_system: boolean | null;
+  clv_quality: string | null;
+  notes: string | null;
 }
 
 export interface NewBetInput {
@@ -32,6 +36,7 @@ export interface NewBetInput {
   edge_pct: number;
   tier: string;
   side: string;
+  rec_stake?: number;
   sportsbook?: string;
 }
 
@@ -72,6 +77,8 @@ export function useTrackedBets() {
       tier: input.tier,
       side: input.side,
       sportsbook: input.sportsbook || null,
+      rec_stake: input.rec_stake ?? null,
+      followed_system: true,
       result: 'open',
     } as any);
     if (error) {
