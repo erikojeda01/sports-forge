@@ -106,7 +106,11 @@ function formatPct(val: number | undefined) {
   return `${val.toFixed(1)}%`;
 }
 
-export function LiveOddsPanel() {
+interface LiveOddsPanelProps {
+  onGamesLoaded?: (games: OddsGameRaw[]) => void;
+}
+
+export function LiveOddsPanel({ onGamesLoaded }: LiveOddsPanelProps = {}) {
   const [games, setGames] = useState<OddsGameRaw[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
