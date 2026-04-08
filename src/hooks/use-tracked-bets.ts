@@ -26,6 +26,9 @@ export interface TrackedBet {
   followed_system: boolean | null;
   clv_quality: string | null;
   notes: string | null;
+  unit_amount: number | null;
+  dollar_amount: number | null;
+  profit: number | null;
 }
 
 export interface NewBetInput {
@@ -39,6 +42,8 @@ export interface NewBetInput {
   side: string;
   rec_stake?: number;
   sportsbook?: string;
+  unit_amount?: number;
+  dollar_amount?: number;
 }
 
 export function useTrackedBets() {
