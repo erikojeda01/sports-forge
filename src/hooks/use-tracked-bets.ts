@@ -84,6 +84,8 @@ export function useTrackedBets() {
       side: input.side,
       sportsbook: input.sportsbook || null,
       rec_stake: input.rec_stake ?? null,
+      unit_amount: input.unit_amount ?? null,
+      dollar_amount: input.dollar_amount ?? null,
       followed_system: true,
       result: 'open',
     } as any);
