@@ -3,6 +3,8 @@ import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadg
 import { HelpTip } from '@/components/HelpTip';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
 /* ─── MOCK DATA ─── */
@@ -187,6 +189,7 @@ export default function NBADashboard() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+  const { alerts, processGames, clearAlerts } = useEdgeAlerts();
 
   const openWhy = (p: typeof nbaProps[0]) => {
     setWhyData({
@@ -455,8 +458,11 @@ export default function NBADashboard() {
           </div>
         </div>
 
+        {/* Edge Alerts */}
+        <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
+
         {/* Live Odds */}
-        <LiveOddsPanel />
+        <LiveOddsPanel onGamesLoaded={processGames} />
 
         {/* Context */}
         <div className="bg-card border border-border rounded-lg">
