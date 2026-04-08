@@ -103,7 +103,7 @@ export function EdgeAlertsPanel({
                   a.isStrong ? 'text-positive' : 'text-primary'
                 }`}
               >
-                {a.isStrong ? 'STRONG PLAY' : 'PLAYABLE'}
+                {a.tier}
               </span>
               <span className="text-[9px] text-muted-foreground tabular-nums">
                 {new Date(a.timestamp).toLocaleTimeString([], {

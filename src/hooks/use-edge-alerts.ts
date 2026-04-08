@@ -10,16 +10,26 @@ export interface EdgeAlert {
   modelPct: number;
   impliedPct: number;
   isStrong: boolean;
+  tier: 'A PLAY' | 'B PLAY';
   timestamp: number;
+}
+
+function edgeTier(edge: number): 'A PLAY' | 'B PLAY' | null {
+  if (edge >= 3) return 'A PLAY';
+  if (edge >= 1.5) return 'B PLAY';
+  return null;
 }
 
 /**
  * Tracks qualifying edge alerts (≥1.5%) across refreshes.
- * Deduplicates by game_id + side so the same opportunity isn't alerted twice.
+ * Deduplicates by game_id + side + tier so the same opportunity isn't alerted twice
+ * unless the edge tier changes (e.g. B → A).
  */
 export function useEdgeAlerts() {
   const [alerts, setAlerts] = useState<EdgeAlert[]>([]);
-  const seenRef = useRef<Set<string>>(new Set());
+  const seenRef = useRef<Map<string, string>>(new Map());
+  const [lastRefresh, setLastRefresh] = useState<number | null>(null);
+  const [gameCount, setGameCount] = useState(0);
 
   const processGames = useCallback(
     (
@@ -38,46 +48,41 @@ export function useEdgeAlerts() {
       }>
     ) => {
       const newAlerts: EdgeAlert[] = [];
+      setLastRefresh(Date.now());
+      setGameCount(games.length);
 
       for (const g of games) {
-        // Check home side
+        const sides: Array<{ side: 'home' | 'away'; edge: number; team: string; opp: string; ml?: number; model?: number; implied?: number }> = [];
+
         if ((g.home_edge_pct ?? 0) >= 1.5) {
-          const key = `${g.game_id}::home`;
-          if (!seenRef.current.has(key)) {
-            seenRef.current.add(key);
-            newAlerts.push({
-              id: key,
-              team: g.home_team,
-              opponent: g.away_team,
-              side: 'home',
-              moneyline: g.best_home_moneyline ?? 0,
-              edge: g.home_edge_pct!,
-              modelPct: g.model_home_pct ?? 0,
-              impliedPct: g.best_home_implied_pct ?? 0,
-              isStrong: g.home_edge_pct! >= 3,
-              timestamp: Date.now(),
-            });
-          }
+          sides.push({ side: 'home', edge: g.home_edge_pct!, team: g.home_team, opp: g.away_team, ml: g.best_home_moneyline, model: g.model_home_pct, implied: g.best_home_implied_pct });
+        }
+        if ((g.away_edge_pct ?? 0) >= 1.5) {
+          sides.push({ side: 'away', edge: g.away_edge_pct!, team: g.away_team, opp: g.home_team, ml: g.best_away_moneyline, model: g.model_away_pct, implied: g.best_away_implied_pct });
         }
 
-        // Check away side
-        if ((g.away_edge_pct ?? 0) >= 1.5) {
-          const key = `${g.game_id}::away`;
-          if (!seenRef.current.has(key)) {
-            seenRef.current.add(key);
-            newAlerts.push({
-              id: key,
-              team: g.away_team,
-              opponent: g.home_team,
-              side: 'away',
-              moneyline: g.best_away_moneyline ?? 0,
-              edge: g.away_edge_pct!,
-              modelPct: g.model_away_pct ?? 0,
-              impliedPct: g.best_away_implied_pct ?? 0,
-              isStrong: g.away_edge_pct! >= 3,
-              timestamp: Date.now(),
-            });
-          }
+        for (const s of sides) {
+          const tier = edgeTier(s.edge)!;
+          const baseKey = `${g.game_id}::${s.side}`;
+          const prevTier = seenRef.current.get(baseKey);
+
+          // Skip if same tier already alerted
+          if (prevTier === tier) continue;
+
+          seenRef.current.set(baseKey, tier);
+          newAlerts.push({
+            id: `${baseKey}::${tier}::${Date.now()}`,
+            team: s.team,
+            opponent: s.opp,
+            side: s.side,
+            moneyline: s.ml ?? 0,
+            edge: s.edge,
+            modelPct: s.model ?? 0,
+            impliedPct: s.implied ?? 0,
+            isStrong: tier === 'A PLAY',
+            tier,
+            timestamp: Date.now(),
+          });
         }
       }
 
@@ -95,5 +100,9 @@ export function useEdgeAlerts() {
     seenRef.current.clear();
   }, []);
 
-  return { alerts, processGames, clearAlerts };
+  const officialPlaysToday = alerts.length;
+  const aPlays = alerts.filter((a) => a.tier === 'A PLAY').length;
+  const bPlays = alerts.filter((a) => a.tier === 'B PLAY').length;
+
+  return { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays };
 }
