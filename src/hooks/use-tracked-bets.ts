@@ -123,12 +123,30 @@ export function useTrackedBets() {
       payload.clv_quality = quality;
     }
 
+    // Calculate profit when result is set and dollar_amount exists
+    if (updates.result && bet?.dollar_amount) {
+      if (updates.result === 'win') {
+        const odds = bet.odds ?? 0;
+        const payout = odds > 0
+          ? bet.dollar_amount * (odds / 100)
+          : bet.dollar_amount * (100 / Math.abs(odds));
+        payload.profit = Math.round(payout * 100) / 100;
+      } else if (updates.result === 'loss') {
+        payload.profit = -bet.dollar_amount;
+      } else if (updates.result === 'push') {
+        payload.profit = 0;
+      }
+    }
+
     await supabase
       .from('user_bets')
       .update(payload as any)
       .eq('id', id as any)
       .eq('user_id', user.id);
     await fetchBets();
+
+    // Return profit so caller can adjust bankroll
+    return typeof payload.profit === 'number' ? payload.profit : undefined;
   };
 
   return { bets, loading, fetchBets, addBet, updateResult, gradeBet };
