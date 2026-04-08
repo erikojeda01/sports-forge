@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { calculateCLV } from '@/lib/rules-engine';
 
 export interface TrackedBet {
   id: number | null;
@@ -99,5 +100,29 @@ export function useTrackedBets() {
     await fetchBets();
   };
 
-  return { bets, loading, fetchBets, addBet, updateResult };
+  const gradeBet = async (id: number, updates: {
+    result?: string;
+    closing_line?: number;
+    followed_system?: boolean;
+    notes?: string;
+  }) => {
+    if (!user) return;
+    const bet = bets.find((b) => b.id === id);
+    const payload: Record<string, unknown> = { ...updates };
+
+    if (updates.closing_line != null && bet?.odds != null) {
+      const { clv, quality } = calculateCLV(bet.odds, updates.closing_line);
+      payload.clv = Math.round(clv * 10) / 10;
+      payload.clv_quality = quality;
+    }
+
+    await supabase
+      .from('user_bets')
+      .update(payload as any)
+      .eq('id', id as any)
+      .eq('user_id', user.id);
+    await fetchBets();
+  };
+
+  return { bets, loading, fetchBets, addBet, updateResult, gradeBet };
 }

@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { BookOpen, TrendingUp, Target, BarChart3, CheckCircle, XCircle, Minus, ArrowUpRight } from 'lucide-react';
+import { BookOpen, CheckCircle, XCircle, Minus, Pencil, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTrackedBets, type TrackedBet } from '@/hooks/use-tracked-bets';
 import { useAuth } from '@/hooks/use-auth';
-import { tierLabel, formatStake, isOfficialPlay } from '@/lib/rules-engine';
+import { tierLabel, formatStake, isOfficialPlay, clvQualityLabel } from '@/lib/rules-engine';
+import { PerformanceDashboard } from '@/components/tracker/PerformanceDashboard';
+import { GradeDrawer } from '@/components/tracker/GradeDrawer';
 
 function formatPct(val: number | null | undefined) {
   if (val == null) return '—';
@@ -32,9 +34,11 @@ type ResultFilter = 'all' | 'open' | 'win' | 'loss' | 'push';
 
 export default function BetTracker() {
   const { user } = useAuth();
-  const { bets, loading, updateResult } = useTrackedBets();
+  const { bets, loading, updateResult, gradeBet } = useTrackedBets();
   const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
+  const [gradingBet, setGradingBet] = useState<TrackedBet | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const filtered = bets.filter((b) => {
     if (resultFilter !== 'all' && b.result !== resultFilter) return false;
@@ -44,26 +48,6 @@ export default function BetTracker() {
     if (tierFilter === 'C PLAY' && b.tier?.toUpperCase() !== 'C PLAY') return false;
     return true;
   });
-
-  // Summary calculations
-  const settled = bets.filter((b) => b.result === 'win' || b.result === 'loss' || b.result === 'push');
-  const wins = settled.filter((b) => b.result === 'win').length;
-  const losses = settled.filter((b) => b.result === 'loss').length;
-  const winRate = settled.length > 0 ? (wins / settled.length) * 100 : 0;
-  const avgEdge = bets.length > 0 ? bets.reduce((s, b) => s + (b.edge_pct ?? 0), 0) / bets.length : 0;
-  const avgCLV = settled.length > 0 ? settled.reduce((s, b) => s + (b.clv ?? 0), 0) / settled.length : 0;
-  const officialCount = bets.filter((b) => isOfficialPlay(b.tier)).length;
-  const unitsWon = wins - losses;
-  const roi = settled.length > 0 ? (unitsWon / settled.length) * 100 : 0;
-
-  const summaryCards = [
-    { label: 'Total Bets', value: bets.length.toString(), icon: BookOpen },
-    { label: 'Official Plays', value: officialCount.toString(), icon: Target },
-    { label: 'Win Rate', value: `${winRate.toFixed(1)}%`, icon: Target, positive: winRate >= 50 },
-    { label: 'ROI', value: `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`, icon: TrendingUp, positive: roi >= 0 },
-    { label: 'Avg Edge', value: `${avgEdge >= 0 ? '+' : ''}${avgEdge.toFixed(1)}%`, icon: BarChart3, positive: avgEdge >= 0 },
-    { label: 'Avg CLV', value: `${avgCLV >= 0 ? '+' : ''}${avgCLV.toFixed(1)}%`, icon: ArrowUpRight, positive: avgCLV >= 0 },
-  ];
 
   const tierFilters: { key: TierFilter; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -103,24 +87,12 @@ export default function BetTracker() {
           Bet Tracker
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {bets.length} tracked · {officialCount} official plays · Edge intelligence · CLV tracking
+          {bets.length} tracked · Edge intelligence · CLV grading · Post-bet review
         </p>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        {summaryCards.map(({ label, value, icon: Icon, positive }) => (
-          <div key={label} className="bg-card border border-border rounded-lg px-4 py-3">
-            <div className="flex items-center gap-2 mb-1">
-              <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</span>
-            </div>
-            <span className={`text-lg font-bold tabular-nums ${positive === true ? 'text-positive' : positive === false ? 'text-negative' : 'text-foreground'}`}>
-              {value}
-            </span>
-          </div>
-        ))}
-      </div>
+      {/* Performance Dashboard */}
+      <PerformanceDashboard bets={bets} />
 
       {/* Filter bars */}
       <div className="flex flex-wrap items-center gap-4">
@@ -164,29 +136,28 @@ export default function BetTracker() {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-border bg-muted/30">
+                <th className="w-6" />
                 <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">Game</th>
                 <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">Team</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Odds</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Edge</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Tier</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Rec Stake</th>
+                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Stake</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">System</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Result</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">CLV</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">CLV Quality</th>
-                <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">Notes</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={12} className="text-center py-8 text-muted-foreground">Loading…</td>
+                  <td colSpan={11} className="text-center py-8 text-muted-foreground">Loading…</td>
                 </tr>
               )}
               {!loading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="text-center py-8 text-muted-foreground">
+                  <td colSpan={11} className="text-center py-8 text-muted-foreground">
                     {bets.length === 0
                       ? 'No bets tracked yet. Add bets from the Live Odds panel.'
                       : 'No bets match these filters.'}
@@ -195,69 +166,142 @@ export default function BetTracker() {
               )}
               {filtered.map((bet) => {
                 const t = tierLabel(bet.tier);
+                const isExpanded = expandedId === bet.id;
+                const clvQ = clvQualityLabel(bet.clv_quality);
                 return (
-                  <tr key={bet.id ?? bet.created_at} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
-                    <td className="px-3 py-2.5 font-medium max-w-[160px] truncate">{bet.game || '—'}</td>
-                    <td className="px-3 py-2.5 font-semibold">{bet.team || '—'}</td>
-                    <td className="text-center px-3 py-2.5 tabular-nums font-semibold">{formatOdds(bet.odds)}</td>
-                    <td className="text-center px-3 py-2.5 tabular-nums font-semibold text-positive">{formatPct(bet.edge_pct)}</td>
-                    <td className="text-center px-3 py-2.5">
-                      <span className={`font-bold uppercase tracking-wide text-[10px] ${t.className}`}>{bet.tier || '—'}</span>
-                    </td>
-                    <td className="text-center px-3 py-2.5 tabular-nums font-semibold">{formatStake(bet.rec_stake ?? 0)}</td>
-                    <td className="text-center px-3 py-2.5">
-                      {bet.followed_system === true && <CheckCircle className="h-3 w-3 text-positive mx-auto" />}
-                      {bet.followed_system === false && <XCircle className="h-3 w-3 text-negative mx-auto" />}
-                      {bet.followed_system == null && <span className="text-muted-foreground">—</span>}
-                    </td>
-                    <td className="text-center px-3 py-2.5">{resultBadge(bet.result)}</td>
-                    <td className="text-center px-3 py-2.5 tabular-nums">
-                      {bet.clv != null ? (
-                        <span className={bet.clv >= 0 ? 'text-positive' : 'text-negative'}>
-                          {bet.clv >= 0 ? '+' : ''}{bet.clv.toFixed(1)}%
-                        </span>
-                      ) : '—'}
-                    </td>
-                    <td className="text-center px-3 py-2.5">
-                      {bet.clv_quality ? (
-                        <span className={`text-[10px] font-semibold uppercase tracking-wide ${
-                          bet.clv_quality === 'sharp' ? 'text-positive' :
-                          bet.clv_quality === 'neutral' ? 'text-muted-foreground' : 'text-negative'
-                        }`}>{bet.clv_quality}</span>
-                      ) : '—'}
-                    </td>
-                    <td className="px-3 py-2.5 max-w-[120px] truncate text-muted-foreground">{bet.notes || '—'}</td>
-                    <td className="text-center px-3 py-2.5">
-                      {bet.result === 'open' && bet.id != null && (
+                  <>
+                    <tr key={bet.id ?? bet.created_at} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
+                      {/* Expand toggle */}
+                      <td className="px-1 py-2.5">
+                        <button
+                          onClick={() => setExpandedId(isExpanded ? null : bet.id)}
+                          className="p-0.5 rounded hover:bg-muted/50 text-muted-foreground"
+                        >
+                          {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                        </button>
+                      </td>
+                      <td className="px-3 py-2.5 font-medium max-w-[160px] truncate">{bet.game || '—'}</td>
+                      <td className="px-3 py-2.5 font-semibold">{bet.team || '—'}</td>
+                      <td className="text-center px-3 py-2.5 tabular-nums font-semibold">{formatOdds(bet.odds)}</td>
+                      <td className="text-center px-3 py-2.5 tabular-nums font-semibold text-positive">{formatPct(bet.edge_pct)}</td>
+                      <td className="text-center px-3 py-2.5">
+                        <span className={`font-bold uppercase tracking-wide text-[10px] ${t.className}`}>{bet.tier || '—'}</span>
+                      </td>
+                      <td className="text-center px-3 py-2.5 tabular-nums font-semibold">{formatStake(bet.rec_stake ?? 0)}</td>
+                      <td className="text-center px-3 py-2.5">
+                        {bet.followed_system === true && <CheckCircle className="h-3 w-3 text-positive mx-auto" />}
+                        {bet.followed_system === false && <XCircle className="h-3 w-3 text-negative mx-auto" />}
+                        {bet.followed_system == null && <span className="text-muted-foreground">—</span>}
+                      </td>
+                      <td className="text-center px-3 py-2.5">{resultBadge(bet.result)}</td>
+                      <td className="text-center px-3 py-2.5 tabular-nums">
+                        {bet.clv != null ? (
+                          <div>
+                            <span className={bet.clv >= 0 ? 'text-positive' : 'text-negative'}>
+                              {bet.clv >= 0 ? '+' : ''}{bet.clv.toFixed(1)}%
+                            </span>
+                            <span className={`block text-[9px] ${clvQ.className}`}>{clvQ.label}</span>
+                          </div>
+                        ) : '—'}
+                      </td>
+                      <td className="text-center px-3 py-2.5">
                         <div className="flex items-center justify-center gap-1">
+                          {bet.result === 'open' && bet.id != null && (
+                            <>
+                              <button
+                                onClick={() => updateResult(bet.id!, 'win')}
+                                className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-positive/10 text-positive hover:bg-positive/20 transition-colors"
+                              >
+                                W
+                              </button>
+                              <button
+                                onClick={() => updateResult(bet.id!, 'loss')}
+                                className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-negative/10 text-negative hover:bg-negative/20 transition-colors"
+                              >
+                                L
+                              </button>
+                              <button
+                                onClick={() => updateResult(bet.id!, 'push')}
+                                className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"
+                              >
+                                P
+                              </button>
+                            </>
+                          )}
                           <button
-                            onClick={() => updateResult(bet.id!, 'win')}
-                            className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-positive/10 text-positive hover:bg-positive/20 transition-colors"
+                            onClick={() => setGradingBet(bet)}
+                            className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                            title="Grade & Review"
                           >
-                            W
-                          </button>
-                          <button
-                            onClick={() => updateResult(bet.id!, 'loss')}
-                            className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-negative/10 text-negative hover:bg-negative/20 transition-colors"
-                          >
-                            L
-                          </button>
-                          <button
-                            onClick={() => updateResult(bet.id!, 'push')}
-                            className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"
-                          >
-                            P
+                            <Pencil className="h-2.5 w-2.5" />
                           </button>
                         </div>
-                      )}
-                    </td>
-                  </tr>
+                      </td>
+                    </tr>
+                    {/* Expanded review panel */}
+                    {isExpanded && (
+                      <tr key={`${bet.id}-review`} className="bg-muted/10">
+                        <td colSpan={11} className="px-6 py-3">
+                          <div className="grid grid-cols-2 md:grid-cols-6 gap-4 text-xs">
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Tier</span>
+                              <span className={`font-bold ${t.className}`}>{bet.tier || '—'}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Rec. Stake</span>
+                              <span className="font-semibold">{formatStake(bet.rec_stake ?? 0)}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Edge</span>
+                              <span className="font-semibold text-positive">{formatPct(bet.edge_pct)}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Closing Odds</span>
+                              <span className="font-semibold tabular-nums">{formatOdds(bet.closing_line)}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">CLV Result</span>
+                              {bet.clv != null ? (
+                                <div>
+                                  <span className={`font-semibold ${bet.clv >= 0 ? 'text-positive' : 'text-negative'}`}>
+                                    {bet.clv >= 0 ? '+' : ''}{bet.clv.toFixed(1)}%
+                                  </span>
+                                  <span className={`ml-1 text-[10px] ${clvQ.className}`}>{clvQ.label}</span>
+                                </div>
+                              ) : <span className="text-muted-foreground">—</span>}
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Result</span>
+                              {resultBadge(bet.result)}
+                            </div>
+                          </div>
+                          {bet.notes && (
+                            <div className="mt-3 pt-3 border-t border-border/30">
+                              <span className="text-muted-foreground text-[10px] uppercase tracking-wide">Notes</span>
+                              <p className="text-xs text-foreground mt-1">{bet.notes}</p>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                  </>
                 );
               })}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* Grade Drawer */}
+      <GradeDrawer
+        bet={gradingBet}
+        open={gradingBet !== null}
+        onOpenChange={(open) => { if (!open) setGradingBet(null); }}
+        onGrade={async (id, updates) => {
+          await gradeBet(id, updates);
+          setGradingBet(null);
+        }}
+      />
     </div>
   );
 }

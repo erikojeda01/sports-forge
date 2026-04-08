@@ -39,3 +39,27 @@ export function formatStake(units: number): string {
   if (units <= 0) return '—';
   return `${units.toFixed(units % 1 === 0 ? 0 : 2)}u`;
 }
+
+/**
+ * Calculate CLV (Closing Line Value).
+ * Converts American odds to implied probability, then computes difference.
+ */
+export function americanToImplied(odds: number): number {
+  if (odds > 0) return 100 / (odds + 100) * 100;
+  return Math.abs(odds) / (Math.abs(odds) + 100) * 100;
+}
+
+export function calculateCLV(oddsTaken: number, closingOdds: number): { clv: number; quality: 'positive' | 'negative' | 'neutral' } {
+  const impliedTaken = americanToImplied(oddsTaken);
+  const impliedClosing = americanToImplied(closingOdds);
+  const clv = impliedClosing - impliedTaken;
+  const quality = clv > 0.5 ? 'positive' : clv < -0.5 ? 'negative' : 'neutral';
+  return { clv, quality };
+}
+
+export function clvQualityLabel(quality: string | null | undefined): { label: string; className: string } {
+  if (quality === 'positive') return { label: 'Positive CLV', className: 'text-positive' };
+  if (quality === 'negative') return { label: 'Negative CLV', className: 'text-negative' };
+  if (quality === 'neutral') return { label: 'Neutral', className: 'text-muted-foreground' };
+  return { label: '—', className: 'text-muted-foreground' };
+}
