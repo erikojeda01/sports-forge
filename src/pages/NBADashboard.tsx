@@ -4,6 +4,7 @@ import { HelpTip } from '@/components/HelpTip';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview, SystemStatus } from '@/components/nba/AutomationOverview';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
@@ -189,7 +190,7 @@ export default function NBADashboard() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
-  const { alerts, processGames, clearAlerts } = useEdgeAlerts();
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
   const openWhy = (p: typeof nbaProps[0]) => {
     setWhyData({
@@ -458,11 +459,24 @@ export default function NBADashboard() {
           </div>
         </div>
 
+        {/* Automation Overview */}
+        <AutomationOverview
+          lastRefresh={lastRefresh}
+          gameCount={gameCount}
+          alertCount={alerts.length}
+          officialPlays={officialPlaysToday}
+          aPlays={aPlays}
+          bPlays={bPlays}
+        />
+
         {/* Edge Alerts */}
         <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
 
         {/* Live Odds */}
         <LiveOddsPanel onGamesLoaded={processGames} />
+
+        {/* System Status */}
+        <SystemStatus lastRefresh={lastRefresh} />
 
         {/* Context */}
         <div className="bg-card border border-border rounded-lg">
