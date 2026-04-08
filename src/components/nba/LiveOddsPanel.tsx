@@ -27,7 +27,7 @@ interface OddsGameRaw {
   best_away_spread_book?: string;
 }
 
-const READ_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nba-odds-db';
+const READ_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nba-odds-read-v1';
 
 function normalizeNumber(val: unknown): number | undefined {
   return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
