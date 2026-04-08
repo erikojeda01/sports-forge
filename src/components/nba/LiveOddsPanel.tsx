@@ -137,6 +137,7 @@ export function LiveOddsPanel({ onGamesLoaded }: LiveOddsPanelProps = {}) {
       normalized.forEach((g, i) => console.log(`[LiveOddsPanel] normalized game[${i}]`, JSON.parse(JSON.stringify(g))));
       setGames(normalized);
       setFetched(true);
+      onGamesLoaded?.(normalized);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
     } finally {
