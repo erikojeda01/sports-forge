@@ -213,16 +213,20 @@ export type Database = {
         Row: {
           closing_line: number | null
           clv: number | null
+          clv_quality: string | null
           created_at: string | null
           edge_pct: number | null
+          followed_system: boolean | null
           game: string | null
           id: number | null
           implied_pct: number | null
           line: number | null
           market: string | null
           model_pct: number | null
+          notes: string | null
           odds: number | null
           player_name: string | null
+          rec_stake: number | null
           result: string | null
           side: string | null
           sportsbook: string | null
@@ -234,16 +238,20 @@ export type Database = {
         Insert: {
           closing_line?: number | null
           clv?: number | null
+          clv_quality?: string | null
           created_at?: string | null
           edge_pct?: number | null
+          followed_system?: boolean | null
           game?: string | null
           id?: number | null
           implied_pct?: number | null
           line?: number | null
           market?: string | null
           model_pct?: number | null
+          notes?: string | null
           odds?: number | null
           player_name?: string | null
+          rec_stake?: number | null
           result?: string | null
           side?: string | null
           sportsbook?: string | null
@@ -255,16 +263,20 @@ export type Database = {
         Update: {
           closing_line?: number | null
           clv?: number | null
+          clv_quality?: string | null
           created_at?: string | null
           edge_pct?: number | null
+          followed_system?: boolean | null
           game?: string | null
           id?: number | null
           implied_pct?: number | null
           line?: number | null
           market?: string | null
           model_pct?: number | null
+          notes?: string | null
           odds?: number | null
           player_name?: string | null
+          rec_stake?: number | null
           result?: string | null
           side?: string | null
           sportsbook?: string | null
