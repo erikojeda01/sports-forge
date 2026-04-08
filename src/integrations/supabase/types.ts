@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      bankroll_settings: {
+        Row: {
+          created_at: string
+          current_bankroll: number
+          id: string
+          max_units_per_bet: number
+          max_units_per_day: number
+          risk_override: boolean
+          starting_bankroll: number
+          unit_size: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_bankroll?: number
+          id?: string
+          max_units_per_bet?: number
+          max_units_per_day?: number
+          risk_override?: boolean
+          starting_bankroll?: number
+          unit_size?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_bankroll?: number
+          id?: string
+          max_units_per_bet?: number
+          max_units_per_day?: number
+          risk_override?: boolean
+          starting_bankroll?: number
+          unit_size?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       games: {
         Row: {
           away_team: string | null
@@ -215,6 +254,7 @@ export type Database = {
           clv: number | null
           clv_quality: string | null
           created_at: string | null
+          dollar_amount: number | null
           edge_pct: number | null
           followed_system: boolean | null
           game: string | null
@@ -226,6 +266,7 @@ export type Database = {
           notes: string | null
           odds: number | null
           player_name: string | null
+          profit: number | null
           rec_stake: number | null
           result: string | null
           side: string | null
@@ -233,6 +274,7 @@ export type Database = {
           stake: number | null
           team: string | null
           tier: string | null
+          unit_amount: number | null
           user_id: string | null
         }
         Insert: {
@@ -240,6 +282,7 @@ export type Database = {
           clv?: number | null
           clv_quality?: string | null
           created_at?: string | null
+          dollar_amount?: number | null
           edge_pct?: number | null
           followed_system?: boolean | null
           game?: string | null
@@ -251,6 +294,7 @@ export type Database = {
           notes?: string | null
           odds?: number | null
           player_name?: string | null
+          profit?: number | null
           rec_stake?: number | null
           result?: string | null
           side?: string | null
@@ -258,6 +302,7 @@ export type Database = {
           stake?: number | null
           team?: string | null
           tier?: string | null
+          unit_amount?: number | null
           user_id?: string | null
         }
         Update: {
@@ -265,6 +310,7 @@ export type Database = {
           clv?: number | null
           clv_quality?: string | null
           created_at?: string | null
+          dollar_amount?: number | null
           edge_pct?: number | null
           followed_system?: boolean | null
           game?: string | null
@@ -276,6 +322,7 @@ export type Database = {
           notes?: string | null
           odds?: number | null
           player_name?: string | null
+          profit?: number | null
           rec_stake?: number | null
           result?: string | null
           side?: string | null
@@ -283,6 +330,7 @@ export type Database = {
           stake?: number | null
           team?: string | null
           tier?: string | null
+          unit_amount?: number | null
           user_id?: string | null
         }
         Relationships: []

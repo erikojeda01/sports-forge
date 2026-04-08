@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ShieldAlert } from 'lucide-react';
 import { formatStake } from '@/lib/rules-engine';
+import { useBankroll } from '@/hooks/use-bankroll';
 import type { NewBetInput } from '@/hooks/use-tracked-bets';
 
 interface AddBetDialogProps {
@@ -29,11 +30,32 @@ function tierColor(tier: string) {
 export function AddBetDialog({ open, onOpenChange, prefill, onConfirm }: AddBetDialogProps) {
   const [saving, setSaving] = useState(false);
   const [sportsbook, setSportsbook] = useState('');
+  const [riskWarning, setRiskWarning] = useState<string | null>(null);
+  const { settings, unitsToDollars, checkRisk } = useBankroll();
+
+  const units = prefill?.rec_stake ?? 0;
+  const dollarAmount = unitsToDollars(units);
+
+  useEffect(() => {
+    if (!open || !prefill) {
+      setRiskWarning(null);
+      return;
+    }
+    checkRisk(units).then((r) => {
+      if (!r.allowed) setRiskWarning(r.reason ?? 'Risk limit exceeded');
+      else setRiskWarning(null);
+    });
+  }, [open, units]);
 
   const handleConfirm = async () => {
     if (!prefill) return;
     setSaving(true);
-    await onConfirm({ ...prefill, sportsbook: sportsbook || undefined });
+    await onConfirm({
+      ...prefill,
+      sportsbook: sportsbook || undefined,
+      unit_amount: units,
+      dollar_amount: settings ? dollarAmount : undefined,
+    });
     setSaving(false);
     setSportsbook('');
     onOpenChange(false);
@@ -83,11 +105,24 @@ export function AddBetDialog({ open, onOpenChange, prefill, onConfirm }: AddBetD
               <span className="text-muted-foreground">Tier</span>
               <span className={`font-bold uppercase tracking-wide ${tierColor(prefill.tier)}`}>{prefill.tier}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between border-t border-border/30 pt-2 mt-1">
               <span className="text-muted-foreground">Rec. Stake</span>
-              <span className="font-bold tabular-nums text-foreground">{formatStake(prefill.rec_stake ?? 0)}</span>
+              <span className="font-bold tabular-nums text-foreground">{formatStake(units)}</span>
             </div>
+            {settings && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Dollar Amount</span>
+                <span className="font-bold tabular-nums text-foreground">${dollarAmount.toFixed(2)}</span>
+              </div>
+            )}
           </div>
+
+          {riskWarning && (
+            <div className="flex items-start gap-2 bg-negative/10 border border-negative/20 rounded-md px-3 py-2 text-xs text-negative">
+              <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+              <span>{riskWarning}</span>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Sportsbook (optional)</Label>
@@ -104,7 +139,12 @@ export function AddBetDialog({ open, onOpenChange, prefill, onConfirm }: AddBetD
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs">
             Cancel
           </Button>
-          <Button size="sm" onClick={handleConfirm} disabled={saving} className="text-xs">
+          <Button
+            size="sm"
+            onClick={handleConfirm}
+            disabled={saving || (!!riskWarning && !settings?.risk_override)}
+            className="text-xs"
+          >
             {saving ? 'Saving…' : 'Confirm & Track'}
           </Button>
         </DialogFooter>

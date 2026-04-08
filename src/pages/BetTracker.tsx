@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { BookOpen, CheckCircle, XCircle, Minus, Pencil, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTrackedBets, type TrackedBet } from '@/hooks/use-tracked-bets';
+import { useBankroll } from '@/hooks/use-bankroll';
 import { useAuth } from '@/hooks/use-auth';
 import { tierLabel, formatStake, isOfficialPlay, clvQualityLabel } from '@/lib/rules-engine';
 import { PerformanceDashboard } from '@/components/tracker/PerformanceDashboard';
+import { BankrollDashboard } from '@/components/tracker/BankrollDashboard';
 import { GradeDrawer } from '@/components/tracker/GradeDrawer';
 
 function formatPct(val: number | null | undefined) {
@@ -35,6 +37,7 @@ type ResultFilter = 'all' | 'open' | 'win' | 'loss' | 'push';
 export default function BetTracker() {
   const { user } = useAuth();
   const { bets, loading, updateResult, gradeBet } = useTrackedBets();
+  const { settings, initBankroll, updateSettings, adjustBankroll } = useBankroll();
   const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [gradingBet, setGradingBet] = useState<TrackedBet | null>(null);
@@ -87,9 +90,17 @@ export default function BetTracker() {
           Bet Tracker
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {bets.length} tracked · Edge intelligence · CLV grading · Post-bet review
+          {bets.length} tracked · Edge intelligence · CLV grading · Bankroll management
         </p>
       </div>
+
+      {/* Bankroll Dashboard */}
+      <BankrollDashboard
+        settings={settings}
+        bets={bets}
+        onInit={initBankroll}
+        onUpdate={updateSettings}
+      />
 
       {/* Performance Dashboard */}
       <PerformanceDashboard bets={bets} />
@@ -142,10 +153,10 @@ export default function BetTracker() {
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Odds</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Edge</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Tier</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Stake</th>
+                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Size</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">System</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Result</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">CLV</th>
+                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">P&L</th>
                 <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Actions</th>
               </tr>
             </thead>
@@ -171,7 +182,6 @@ export default function BetTracker() {
                 return (
                   <>
                     <tr key={bet.id ?? bet.created_at} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
-                      {/* Expand toggle */}
                       <td className="px-1 py-2.5">
                         <button
                           onClick={() => setExpandedId(isExpanded ? null : bet.id)}
@@ -187,7 +197,14 @@ export default function BetTracker() {
                       <td className="text-center px-3 py-2.5">
                         <span className={`font-bold uppercase tracking-wide text-[10px] ${t.className}`}>{bet.tier || '—'}</span>
                       </td>
-                      <td className="text-center px-3 py-2.5 tabular-nums font-semibold">{formatStake(bet.rec_stake ?? 0)}</td>
+                      <td className="text-center px-3 py-2.5 tabular-nums">
+                        <div>
+                          <span className="font-semibold">{formatStake(bet.unit_amount ?? bet.rec_stake ?? 0)}</span>
+                          {bet.dollar_amount != null && (
+                            <span className="block text-[9px] text-muted-foreground">${bet.dollar_amount.toFixed(2)}</span>
+                          )}
+                        </div>
+                      </td>
                       <td className="text-center px-3 py-2.5">
                         {bet.followed_system === true && <CheckCircle className="h-3 w-3 text-positive mx-auto" />}
                         {bet.followed_system === false && <XCircle className="h-3 w-3 text-negative mx-auto" />}
@@ -195,13 +212,10 @@ export default function BetTracker() {
                       </td>
                       <td className="text-center px-3 py-2.5">{resultBadge(bet.result)}</td>
                       <td className="text-center px-3 py-2.5 tabular-nums">
-                        {bet.clv != null ? (
-                          <div>
-                            <span className={bet.clv >= 0 ? 'text-positive' : 'text-negative'}>
-                              {bet.clv >= 0 ? '+' : ''}{bet.clv.toFixed(1)}%
-                            </span>
-                            <span className={`block text-[9px] ${clvQ.className}`}>{clvQ.label}</span>
-                          </div>
+                        {bet.profit != null ? (
+                          <span className={`font-semibold ${bet.profit >= 0 ? 'text-positive' : 'text-negative'}`}>
+                            {bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}
+                          </span>
                         ) : '—'}
                       </td>
                       <td className="text-center px-3 py-2.5">
@@ -238,18 +252,21 @@ export default function BetTracker() {
                         </div>
                       </td>
                     </tr>
-                    {/* Expanded review panel */}
                     {isExpanded && (
                       <tr key={`${bet.id}-review`} className="bg-muted/10">
                         <td colSpan={11} className="px-6 py-3">
-                          <div className="grid grid-cols-2 md:grid-cols-6 gap-4 text-xs">
+                          <div className="grid grid-cols-2 md:grid-cols-7 gap-4 text-xs">
                             <div>
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Tier</span>
                               <span className={`font-bold ${t.className}`}>{bet.tier || '—'}</span>
                             </div>
                             <div>
-                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Rec. Stake</span>
-                              <span className="font-semibold">{formatStake(bet.rec_stake ?? 0)}</span>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Units</span>
+                              <span className="font-semibold">{formatStake(bet.unit_amount ?? bet.rec_stake ?? 0)}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Dollar Amt</span>
+                              <span className="font-semibold">{bet.dollar_amount != null ? `$${bet.dollar_amount.toFixed(2)}` : '—'}</span>
                             </div>
                             <div>
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Edge</span>
@@ -271,8 +288,12 @@ export default function BetTracker() {
                               ) : <span className="text-muted-foreground">—</span>}
                             </div>
                             <div>
-                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Result</span>
-                              {resultBadge(bet.result)}
+                              <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">P&L</span>
+                              {bet.profit != null ? (
+                                <span className={`font-semibold ${bet.profit >= 0 ? 'text-positive' : 'text-negative'}`}>
+                                  {bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}
+                                </span>
+                              ) : <span className="text-muted-foreground">—</span>}
                             </div>
                           </div>
                           {bet.notes && (
@@ -298,7 +319,10 @@ export default function BetTracker() {
         open={gradingBet !== null}
         onOpenChange={(open) => { if (!open) setGradingBet(null); }}
         onGrade={async (id, updates) => {
-          await gradeBet(id, updates);
+          const profit = await gradeBet(id, updates);
+          if (typeof profit === 'number') {
+            await adjustBankroll(profit);
+          }
           setGradingBet(null);
         }}
       />

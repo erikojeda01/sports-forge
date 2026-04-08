@@ -26,6 +26,9 @@ export interface TrackedBet {
   followed_system: boolean | null;
   clv_quality: string | null;
   notes: string | null;
+  unit_amount: number | null;
+  dollar_amount: number | null;
+  profit: number | null;
 }
 
 export interface NewBetInput {
@@ -39,6 +42,8 @@ export interface NewBetInput {
   side: string;
   rec_stake?: number;
   sportsbook?: string;
+  unit_amount?: number;
+  dollar_amount?: number;
 }
 
 export function useTrackedBets() {
@@ -79,6 +84,8 @@ export function useTrackedBets() {
       side: input.side,
       sportsbook: input.sportsbook || null,
       rec_stake: input.rec_stake ?? null,
+      unit_amount: input.unit_amount ?? null,
+      dollar_amount: input.dollar_amount ?? null,
       followed_system: true,
       result: 'open',
     } as any);
@@ -116,12 +123,30 @@ export function useTrackedBets() {
       payload.clv_quality = quality;
     }
 
+    // Calculate profit when result is set and dollar_amount exists
+    if (updates.result && bet?.dollar_amount) {
+      if (updates.result === 'win') {
+        const odds = bet.odds ?? 0;
+        const payout = odds > 0
+          ? bet.dollar_amount * (odds / 100)
+          : bet.dollar_amount * (100 / Math.abs(odds));
+        payload.profit = Math.round(payout * 100) / 100;
+      } else if (updates.result === 'loss') {
+        payload.profit = -bet.dollar_amount;
+      } else if (updates.result === 'push') {
+        payload.profit = 0;
+      }
+    }
+
     await supabase
       .from('user_bets')
       .update(payload as any)
       .eq('id', id as any)
       .eq('user_id', user.id);
     await fetchBets();
+
+    // Return profit so caller can adjust bankroll
+    return typeof payload.profit === 'number' ? payload.profit : undefined;
   };
 
   return { bets, loading, fetchBets, addBet, updateResult, gradeBet };
