@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Bell, RefreshCw, Flame, Shield } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { useTrackedBets } from '@/hooks/use-tracked-bets';
+import { Bell, RefreshCw, Flame, Shield, Eye, X, DollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 interface DbAlert {
   id: string;
@@ -19,6 +22,10 @@ interface DbAlert {
   game_id: string;
   alert_key: string;
   sport_key: string | null;
+  status: string | null;
+  viewed_at: string | null;
+  bet_id: string | null;
+  notes: string | null;
 }
 
 function formatOdds(v: number | null) {
@@ -32,8 +39,21 @@ function tierLabel(tier: string) {
   return tier;
 }
 
+function statusLabel(status: string | null) {
+  switch (status) {
+    case 'viewed': return 'Viewed';
+    case 'passed': return 'Passed';
+    case 'bet_placed': return 'Bet Placed';
+    default: return null;
+  }
+}
+
 export function DbAlertsPanel() {
   const [refreshKey, setRefreshKey] = useState(0);
+  const [acting, setActing] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const { addBet } = useTrackedBets();
 
   const { data: alerts = [], isLoading, isFetching } = useQuery({
     queryKey: ['db-alerts', refreshKey],
@@ -47,7 +67,6 @@ export function DbAlertsPanel() {
       if (error) throw error;
       const rows = (data ?? []) as DbAlert[];
 
-      // Resolve real team names from odds_snapshots
       const gameIds = [...new Set(rows.map((r) => r.game_id))];
       if (gameIds.length > 0) {
         const { data: snaps } = await supabase
@@ -72,6 +91,65 @@ export function DbAlertsPanel() {
       return rows;
     },
   });
+
+  const updateAlertStatus = async (id: string, status: string, extra?: Record<string, unknown>) => {
+    setActing(id);
+    const payload: Record<string, unknown> = { status, ...extra };
+    const { error } = await supabase
+      .from('alerts')
+      .update(payload as any)
+      .eq('id', id);
+    if (error) {
+      toast.error('Failed to update alert');
+      console.error(error);
+    }
+    setActing(null);
+    queryClient.invalidateQueries({ queryKey: ['db-alerts'] });
+  };
+
+  const handleMarkViewed = (alert: DbAlert) => {
+    updateAlertStatus(alert.id, 'viewed', { viewed_at: new Date().toISOString() });
+  };
+
+  const handlePass = (alert: DbAlert) => {
+    updateAlertStatus(alert.id, 'passed');
+  };
+
+  const handlePlaceBet = async (alert: DbAlert) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    setActing(alert.id);
+
+    const success = await addBet({
+      game: `${alert.team} (${alert.side})`,
+      team: alert.team,
+      odds: alert.moneyline ?? 0,
+      implied_pct: Number(alert.implied_pct) || 0,
+      model_pct: Number(alert.model_pct) || 0,
+      edge_pct: Number(alert.edge_pct),
+      tier: alert.tier,
+      side: alert.side,
+    });
+
+    if (success) {
+      // Fetch latest bet to get its ID
+      const { data: latest } = await supabase
+        .from('user_bets')
+        .select('id')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      const betId = latest?.[0]?.id?.toString() ?? null;
+
+      await updateAlertStatus(alert.id, 'bet_placed', { bet_id: betId });
+      toast.success('Bet added to tracker');
+    } else {
+      toast.error('Failed to place bet');
+    }
+    setActing(null);
+  };
 
   return (
     <div className="bg-card border border-border rounded-lg">
@@ -109,13 +187,19 @@ export function DbAlertsPanel() {
         <div className="p-2 space-y-1.5 max-h-[480px] overflow-y-auto">
           {alerts.map((a) => {
             const isA = a.tier === 'A';
+            const status = statusLabel(a.status);
+            const isActed = a.status && a.status !== 'new';
+            const isBusy = acting === a.id;
+
             return (
               <div
                 key={a.id}
                 className={`rounded-md px-3 py-2.5 border transition-colors ${
-                  isA
-                    ? 'bg-positive/5 border-positive/20'
-                    : 'bg-warning/5 border-warning/20'
+                  isActed
+                    ? 'bg-muted/30 border-border/50 opacity-70'
+                    : isA
+                      ? 'bg-positive/5 border-positive/20'
+                      : 'bg-warning/5 border-warning/20'
                 }`}
               >
                 {/* Row 1: Team + Edge */}
@@ -131,13 +215,20 @@ export function DbAlertsPanel() {
                       ({a.side})
                     </span>
                   </div>
-                  <span
-                    className={`text-sm font-bold tabular-nums ${
-                      isA ? 'text-positive' : 'text-warning'
-                    }`}
-                  >
-                    +{Number(a.edge_pct).toFixed(1)}%
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {status && (
+                      <span className="text-[9px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                        {status}
+                      </span>
+                    )}
+                    <span
+                      className={`text-sm font-bold tabular-nums ${
+                        isA ? 'text-positive' : 'text-warning'
+                      }`}
+                    >
+                      +{Number(a.edge_pct).toFixed(1)}%
+                    </span>
+                  </div>
                 </div>
 
                 {/* Row 2: Stats grid */}
@@ -191,6 +282,42 @@ export function DbAlertsPanel() {
                       : '—'}
                   </span>
                 </div>
+
+                {/* Row 4: Actions */}
+                {!isActed && (
+                  <div className="mt-2 flex items-center gap-1.5 border-t border-border/30 pt-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={isBusy}
+                      onClick={() => handleMarkViewed(a)}
+                      className="h-6 text-[10px] gap-1 text-muted-foreground hover:text-foreground"
+                    >
+                      <Eye className="h-3 w-3" />
+                      Viewed
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={isBusy}
+                      onClick={() => handlePass(a)}
+                      className="h-6 text-[10px] gap-1 text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="h-3 w-3" />
+                      Pass
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={isBusy}
+                      onClick={() => handlePlaceBet(a)}
+                      className="h-6 text-[10px] gap-1 text-primary hover:text-primary"
+                    >
+                      <DollarSign className="h-3 w-3" />
+                      Place Bet
+                    </Button>
+                  </div>
+                )}
               </div>
             );
           })}
