@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      alerts: {
+        Row: {
+          alert_key: string
+          confidence: string | null
+          created_at: string | null
+          edge_pct: number
+          game_id: string
+          id: string
+          implied_pct: number | null
+          model_pct: number | null
+          moneyline: number | null
+          recommendation: string | null
+          side: string
+          sport_key: string | null
+          team: string
+          tier: string
+        }
+        Insert: {
+          alert_key: string
+          confidence?: string | null
+          created_at?: string | null
+          edge_pct: number
+          game_id: string
+          id?: string
+          implied_pct?: number | null
+          model_pct?: number | null
+          moneyline?: number | null
+          recommendation?: string | null
+          side: string
+          sport_key?: string | null
+          team: string
+          tier: string
+        }
+        Update: {
+          alert_key?: string
+          confidence?: string | null
+          created_at?: string | null
+          edge_pct?: number
+          game_id?: string
+          id?: string
+          implied_pct?: number | null
+          model_pct?: number | null
+          moneyline?: number | null
+          recommendation?: string | null
+          side?: string
+          sport_key?: string | null
+          team?: string
+          tier?: string
+        }
+        Relationships: []
+      }
       bankroll_settings: {
         Row: {
           created_at: string
