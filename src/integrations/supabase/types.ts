@@ -17,6 +17,7 @@ export type Database = {
       alerts: {
         Row: {
           alert_key: string
+          bet_id: string | null
           confidence: string | null
           created_at: string | null
           edge_pct: number
@@ -25,14 +26,18 @@ export type Database = {
           implied_pct: number | null
           model_pct: number | null
           moneyline: number | null
+          notes: string | null
           recommendation: string | null
           side: string
           sport_key: string | null
+          status: string | null
           team: string
           tier: string
+          viewed_at: string | null
         }
         Insert: {
           alert_key: string
+          bet_id?: string | null
           confidence?: string | null
           created_at?: string | null
           edge_pct: number
@@ -41,14 +46,18 @@ export type Database = {
           implied_pct?: number | null
           model_pct?: number | null
           moneyline?: number | null
+          notes?: string | null
           recommendation?: string | null
           side: string
           sport_key?: string | null
+          status?: string | null
           team: string
           tier: string
+          viewed_at?: string | null
         }
         Update: {
           alert_key?: string
+          bet_id?: string | null
           confidence?: string | null
           created_at?: string | null
           edge_pct?: number
@@ -57,11 +66,14 @@ export type Database = {
           implied_pct?: number | null
           model_pct?: number | null
           moneyline?: number | null
+          notes?: string | null
           recommendation?: string | null
           side?: string
           sport_key?: string | null
+          status?: string | null
           team?: string
           tier?: string
+          viewed_at?: string | null
         }
         Relationships: []
       }
