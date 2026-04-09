@@ -5,6 +5,7 @@ import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet'
 import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { AutomationOverview, SystemStatus } from '@/components/nba/AutomationOverview';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
@@ -468,6 +469,9 @@ export default function NBADashboard() {
           aPlays={aPlays}
           bPlays={bPlays}
         />
+
+        {/* DB Alerts Center */}
+        <DbAlertsPanel />
 
         {/* Edge Alerts */}
         <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
