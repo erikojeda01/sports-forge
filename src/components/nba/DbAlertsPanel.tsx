@@ -45,7 +45,31 @@ export function DbAlertsPanel() {
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as DbAlert[];
+      const rows = (data ?? []) as DbAlert[];
+
+      // Resolve real team names from odds_snapshots
+      const gameIds = [...new Set(rows.map((r) => r.game_id))];
+      if (gameIds.length > 0) {
+        const { data: snaps } = await supabase
+          .from('odds_snapshots')
+          .select('game_id, home_team, away_team')
+          .in('game_id', gameIds);
+        const gameMap = new Map<string, { home: string; away: string }>();
+        (snaps ?? []).forEach((s: any) => {
+          if (!gameMap.has(s.game_id) && s.home_team && s.away_team) {
+            gameMap.set(s.game_id, { home: s.home_team, away: s.away_team });
+          }
+        });
+        return rows.map((r) => {
+          const teams = gameMap.get(r.game_id);
+          if (teams) {
+            const resolvedTeam = r.side === 'home' ? teams.home : teams.away;
+            return { ...r, team: resolvedTeam };
+          }
+          return r;
+        });
+      }
+      return rows;
     },
   });
 
