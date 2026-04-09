@@ -1,0 +1,177 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Bell, RefreshCw, Flame, Shield } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+interface DbAlert {
+  id: string;
+  team: string;
+  side: string;
+  edge_pct: number;
+  tier: string;
+  moneyline: number | null;
+  implied_pct: number | null;
+  model_pct: number | null;
+  recommendation: string | null;
+  confidence: string | null;
+  created_at: string | null;
+  game_id: string;
+  alert_key: string;
+  sport_key: string | null;
+}
+
+function formatOdds(v: number | null) {
+  if (v == null) return '—';
+  return v > 0 ? `+${v}` : `${v}`;
+}
+
+function tierLabel(tier: string) {
+  if (tier === 'A') return 'Strong Play';
+  if (tier === 'B') return 'Playable';
+  return tier;
+}
+
+export function DbAlertsPanel() {
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const { data: alerts = [], isLoading, isFetching } = useQuery({
+    queryKey: ['db-alerts', refreshKey],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('alerts')
+        .select('*')
+        .in('tier', ['A', 'B'])
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as DbAlert[];
+    },
+  });
+
+  return (
+    <div className="bg-card border border-border rounded-lg">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Bell className="h-3.5 w-3.5 text-primary" />
+          <h3 className="text-xs font-semibold">Alerts Center</h3>
+          {alerts.length > 0 && (
+            <span className="text-[10px] font-bold bg-primary/15 text-primary px-1.5 py-0.5 rounded-full">
+              {alerts.length}
+            </span>
+          )}
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setRefreshKey((k) => k + 1)}
+          disabled={isFetching}
+          className="h-6 text-[10px] gap-1 text-muted-foreground hover:text-foreground"
+        >
+          <RefreshCw className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
+
+      {/* Body */}
+      {isLoading ? (
+        <p className="text-xs text-muted-foreground text-center py-6">Loading alerts…</p>
+      ) : alerts.length === 0 ? (
+        <p className="text-xs text-muted-foreground text-center py-6">
+          No qualifying alerts found.
+        </p>
+      ) : (
+        <div className="p-2 space-y-1.5 max-h-[480px] overflow-y-auto">
+          {alerts.map((a) => {
+            const isA = a.tier === 'A';
+            return (
+              <div
+                key={a.id}
+                className={`rounded-md px-3 py-2.5 border transition-colors ${
+                  isA
+                    ? 'bg-positive/5 border-positive/20'
+                    : 'bg-warning/5 border-warning/20'
+                }`}
+              >
+                {/* Row 1: Team + Edge */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    {isA ? (
+                      <Flame className="h-3.5 w-3.5 text-positive" />
+                    ) : (
+                      <Shield className="h-3.5 w-3.5 text-warning" />
+                    )}
+                    <span className="text-xs font-semibold">{a.team}</span>
+                    <span className="text-[10px] text-muted-foreground capitalize">
+                      ({a.side})
+                    </span>
+                  </div>
+                  <span
+                    className={`text-sm font-bold tabular-nums ${
+                      isA ? 'text-positive' : 'text-warning'
+                    }`}
+                  >
+                    +{Number(a.edge_pct).toFixed(1)}%
+                  </span>
+                </div>
+
+                {/* Row 2: Stats grid */}
+                <div className="mt-1.5 grid grid-cols-4 gap-2 text-[10px]">
+                  <div>
+                    <span className="text-muted-foreground block">ML</span>
+                    <span className="font-semibold tabular-nums">
+                      {formatOdds(a.moneyline)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block">Model</span>
+                    <span className="font-semibold tabular-nums">
+                      {a.model_pct != null ? `${Number(a.model_pct).toFixed(1)}%` : '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block">Implied</span>
+                    <span className="font-semibold tabular-nums">
+                      {a.implied_pct != null ? `${Number(a.implied_pct).toFixed(1)}%` : '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block">Confidence</span>
+                    <span className="font-semibold">{a.confidence ?? '—'}</span>
+                  </div>
+                </div>
+
+                {/* Row 3: Recommendation + meta */}
+                <div className="mt-1.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[9px] font-bold uppercase tracking-wider ${
+                        isA ? 'text-positive' : 'text-warning'
+                      }`}
+                    >
+                      {tierLabel(a.tier)}
+                    </span>
+                    {a.recommendation && (
+                      <span className="text-[9px] text-muted-foreground">
+                        · {a.recommendation}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[9px] text-muted-foreground tabular-nums">
+                    {a.created_at
+                      ? new Date(a.created_at).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '—'}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
