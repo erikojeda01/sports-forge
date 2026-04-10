@@ -95,10 +95,13 @@ export function DbAlertsPanel() {
   const updateAlertStatus = async (id: string, status: string, extra?: Record<string, unknown>) => {
     setActing(id);
     const payload: Record<string, unknown> = { status, ...extra };
-    const { error } = await supabase
+    console.log('[updateAlertStatus] id:', id, 'payload:', payload);
+    const { error, data } = await supabase
       .from('alerts')
       .update(payload as any)
-      .eq('id', id);
+      .eq('id', id)
+      .select();
+    console.log('[updateAlertStatus] response:', { error, data });
     if (error) {
       toast.error('Failed to update alert');
       console.error(error);
