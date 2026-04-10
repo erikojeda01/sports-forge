@@ -70,9 +70,9 @@ export function useTrackedBets() {
     fetchBets();
   }, [fetchBets]);
 
-  const addBet = async (input: NewBetInput): Promise<boolean> => {
+  const addBet = async (input: NewBetInput): Promise<number | false> => {
     if (!user) return false;
-    const { error } = await supabase.from('user_bets').insert({
+    const { data, error } = await supabase.from('user_bets').insert({
       user_id: user.id,
       game: input.game,
       team: input.team,
@@ -88,13 +88,13 @@ export function useTrackedBets() {
       dollar_amount: input.dollar_amount ?? null,
       followed_system: true,
       result: 'open',
-    } as any);
-    if (error) {
+    } as any).select('id').single();
+    if (error || !data) {
       console.error('[useTrackedBets] insert error', error);
       return false;
     }
     await fetchBets();
-    return true;
+    return (data as any).id as number;
   };
 
   const updateResult = async (id: number, result: string) => {
