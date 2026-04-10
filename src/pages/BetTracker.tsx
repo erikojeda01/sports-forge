@@ -223,19 +223,28 @@ export default function BetTracker() {
                           {bet.result === 'open' && bet.id != null && (
                             <>
                               <button
-                                onClick={() => updateResult(bet.id!, 'win')}
+                                onClick={async () => {
+                                  const profit = await gradeBet(bet.id!, { result: 'win' });
+                                  if (typeof profit === 'number') await adjustBankroll(profit);
+                                }}
                                 className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-positive/10 text-positive hover:bg-positive/20 transition-colors"
                               >
                                 W
                               </button>
                               <button
-                                onClick={() => updateResult(bet.id!, 'loss')}
+                                onClick={async () => {
+                                  const profit = await gradeBet(bet.id!, { result: 'loss' });
+                                  if (typeof profit === 'number') await adjustBankroll(profit);
+                                }}
                                 className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-negative/10 text-negative hover:bg-negative/20 transition-colors"
                               >
                                 L
                               </button>
                               <button
-                                onClick={() => updateResult(bet.id!, 'push')}
+                                onClick={async () => {
+                                  const profit = await gradeBet(bet.id!, { result: 'push' });
+                                  if (typeof profit === 'number') await adjustBankroll(profit);
+                                }}
                                 className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"
                               >
                                 P
