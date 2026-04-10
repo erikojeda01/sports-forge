@@ -95,10 +95,13 @@ export function DbAlertsPanel() {
   const updateAlertStatus = async (id: string, status: string, extra?: Record<string, unknown>) => {
     setActing(id);
     const payload: Record<string, unknown> = { status, ...extra };
-    const { error } = await supabase
+    console.log('[updateAlertStatus] id:', id, 'payload:', payload);
+    const { error, data } = await supabase
       .from('alerts')
       .update(payload as any)
-      .eq('id', id);
+      .eq('id', id)
+      .select();
+    console.log('[updateAlertStatus] response:', { error, data });
     if (error) {
       toast.error('Failed to update alert');
       console.error(error);
@@ -135,10 +138,15 @@ export function DbAlertsPanel() {
       side: alert.side,
     });
 
+    console.log('[PlaceBet] sourceAlertId:', sourceAlertId);
+    console.log('[PlaceBet] betId returned:', betId);
+
     if (betId !== false) {
+      console.log('[PlaceBet] updating alert', sourceAlertId, 'with bet_id:', String(betId));
       await updateAlertStatus(sourceAlertId, 'bet_placed', { bet_id: String(betId) });
       toast.success('Bet added to tracker');
     } else {
+      console.error('[PlaceBet] addBet returned false — bet insert failed');
       toast.error('Failed to place bet');
     }
     setActing(null);
