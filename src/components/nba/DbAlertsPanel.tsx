@@ -122,7 +122,7 @@ export function DbAlertsPanel() {
     }
     setActing(alert.id);
 
-    const success = await addBet({
+    const betId = await addBet({
       game: `${alert.team} (${alert.side})`,
       team: alert.team,
       odds: alert.moneyline ?? 0,
@@ -133,17 +133,8 @@ export function DbAlertsPanel() {
       side: alert.side,
     });
 
-    if (success) {
-      // Fetch latest bet to get its ID
-      const { data: latest } = await supabase
-        .from('user_bets')
-        .select('id')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(1);
-      const betId = latest?.[0]?.id?.toString() ?? null;
-
-      await updateAlertStatus(alert.id, 'bet_placed', { bet_id: betId });
+    if (betId !== false) {
+      await updateAlertStatus(alert.id, 'bet_placed', { bet_id: String(betId) });
       toast.success('Bet added to tracker');
     } else {
       toast.error('Failed to place bet');
