@@ -120,7 +120,9 @@ export function DbAlertsPanel() {
       toast.error('Sign in to place bets');
       return;
     }
-    setActing(alert.id);
+
+    const sourceAlertId = alert.id;
+    setActing(sourceAlertId);
 
     const betId = await addBet({
       game: `${alert.team} (${alert.side})`,
@@ -134,7 +136,7 @@ export function DbAlertsPanel() {
     });
 
     if (betId !== false) {
-      await updateAlertStatus(alert.id, 'bet_placed', { bet_id: String(betId) });
+      await updateAlertStatus(sourceAlertId, 'bet_placed', { bet_id: String(betId) });
       toast.success('Bet added to tracker');
     } else {
       toast.error('Failed to place bet');
