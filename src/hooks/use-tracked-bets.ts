@@ -93,8 +93,15 @@ export function useTrackedBets() {
       console.error('[useTrackedBets] insert error', error);
       return false;
     }
+    const insertedId = (data as any).id;
+    console.log('[useTrackedBets] insert response data:', data);
+    console.log('[useTrackedBets] insertedId:', insertedId);
+    if (insertedId == null) {
+      console.error('[useTrackedBets] insert succeeded but id is null — check user_bets.id default');
+      return false;
+    }
     await fetchBets();
-    return (data as any).id as number;
+    return insertedId as number;
   };
 
   const updateResult = async (id: number, result: string) => {

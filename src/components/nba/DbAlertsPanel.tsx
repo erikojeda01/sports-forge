@@ -135,10 +135,15 @@ export function DbAlertsPanel() {
       side: alert.side,
     });
 
+    console.log('[PlaceBet] sourceAlertId:', sourceAlertId);
+    console.log('[PlaceBet] betId returned:', betId);
+
     if (betId !== false) {
+      console.log('[PlaceBet] updating alert', sourceAlertId, 'with bet_id:', String(betId));
       await updateAlertStatus(sourceAlertId, 'bet_placed', { bet_id: String(betId) });
       toast.success('Bet added to tracker');
     } else {
+      console.error('[PlaceBet] addBet returned false — bet insert failed');
       toast.error('Failed to place bet');
     }
     setActing(null);
