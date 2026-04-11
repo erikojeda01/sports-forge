@@ -136,6 +136,8 @@ export function DbAlertsPanel() {
       edge_pct: Number(alert.edge_pct),
       tier: alert.tier,
       side: alert.side,
+      market: 'moneyline',
+      notes: alert.notes || `Alert: ${alert.recommendation ?? alert.tier} — edge ${Number(alert.edge_pct).toFixed(1)}%`,
     });
 
     console.log('[PlaceBet] sourceAlertId:', sourceAlertId);
