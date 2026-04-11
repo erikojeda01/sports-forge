@@ -130,6 +130,12 @@ export function DbAlertsPanel() {
     const sourceAlertId = alert.id;
     setActing(sourceAlertId);
 
+    // Compute unit sizing from tier + bankroll
+    const tInfo = tierLabel(alert.tier);
+    const unitAmount = tInfo.stake; // e.g. 1.0 for A, 0.5 for B
+    const unitSize = bankrollSettings?.unit_size ?? 10;
+    const dollarAmount = Math.round(unitAmount * unitSize * 100) / 100;
+
     const betId = await addBet({
       game: `${alert.team} (${alert.side})`,
       team: alert.team,
@@ -140,6 +146,9 @@ export function DbAlertsPanel() {
       tier: alert.tier,
       side: alert.side,
       market: 'moneyline',
+      unit_amount: unitAmount,
+      dollar_amount: dollarAmount,
+      rec_stake: unitAmount,
       notes: alert.notes || `Alert: ${alert.recommendation ?? alert.tier} — edge ${Number(alert.edge_pct).toFixed(1)}%`,
     });
 
