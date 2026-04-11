@@ -44,6 +44,10 @@ export interface NewBetInput {
   sportsbook?: string;
   unit_amount?: number;
   dollar_amount?: number;
+  market?: string;
+  player_name?: string;
+  line?: number;
+  notes?: string;
 }
 
 export function useTrackedBets() {
@@ -86,6 +90,10 @@ export function useTrackedBets() {
       rec_stake: input.rec_stake ?? null,
       unit_amount: input.unit_amount ?? null,
       dollar_amount: input.dollar_amount ?? null,
+      market: input.market || null,
+      player_name: input.player_name || null,
+      line: input.line ?? null,
+      notes: input.notes || null,
       followed_system: true,
       result: 'open',
     } as any).select('id').single();
