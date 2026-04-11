@@ -35,7 +35,7 @@ function formatOdds(v: number | null) {
   return v > 0 ? `+${v}` : `${v}`;
 }
 
-function tierLabel(tier: string) {
+function alertTierLabel(tier: string) {
   if (tier === 'A') return 'Strong Play';
   if (tier === 'B') return 'Playable';
   return tier;
