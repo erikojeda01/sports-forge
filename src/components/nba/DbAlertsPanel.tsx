@@ -56,6 +56,7 @@ export function DbAlertsPanel() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { addBet } = useTrackedBets();
+  const { settings: bankrollSettings } = useBankroll();
 
   const { data: alerts = [], isLoading, isFetching } = useQuery({
     queryKey: ['db-alerts', refreshKey],
@@ -270,7 +271,7 @@ export function DbAlertsPanel() {
                         isA ? 'text-positive' : 'text-warning'
                       }`}
                     >
-                      {tierLabel(a.tier)}
+                      {alertTierLabel(a.tier)}
                     </span>
                     {a.recommendation && (
                       <span className="text-[9px] text-muted-foreground">
