@@ -24,9 +24,9 @@ export function classifyEdge(edge: number | null | undefined): TierResult {
 
 export function tierLabel(tier: string | null | undefined): TierResult {
   const t = (tier ?? '').toUpperCase();
-  if (t === 'A PLAY') return { tier: 'A PLAY', stake: 1.0, isOfficial: true, className: 'text-positive' };
-  if (t === 'B PLAY') return { tier: 'B PLAY', stake: 0.5, isOfficial: true, className: 'text-positive' };
-  if (t === 'C PLAY') return { tier: 'C PLAY', stake: 0.25, isOfficial: false, className: 'text-amber-400' };
+  if (t === 'A PLAY' || t === 'A') return { tier: 'A PLAY', stake: 1.0, isOfficial: true, className: 'text-positive' };
+  if (t === 'B PLAY' || t === 'B') return { tier: 'B PLAY', stake: 0.5, isOfficial: true, className: 'text-positive' };
+  if (t === 'C PLAY' || t === 'C') return { tier: 'C PLAY', stake: 0.25, isOfficial: false, className: 'text-amber-400' };
   return { tier: 'PASS', stake: 0, isOfficial: false, className: 'text-negative' };
 }
 

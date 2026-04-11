@@ -138,18 +138,26 @@ export function useTrackedBets() {
       payload.clv_quality = quality;
     }
 
-    // Calculate profit when result is set and dollar_amount exists
-    if (updates.result && bet?.dollar_amount) {
+    // Calculate profit when result is set
+    // Use dollar_amount if available, otherwise fall back to unit_amount * 10 (default unit size)
+    const stake = bet?.dollar_amount ?? (bet?.unit_amount ? bet.unit_amount * 10 : null);
+    if (updates.result && stake && stake > 0) {
       if (updates.result === 'win') {
-        const odds = bet.odds ?? 0;
+        const odds = bet?.odds ?? 0;
         const payout = odds > 0
-          ? bet.dollar_amount * (odds / 100)
-          : bet.dollar_amount * (100 / Math.abs(odds));
+          ? stake * (odds / 100)
+          : odds < 0
+            ? stake * (100 / Math.abs(odds))
+            : 0;
         payload.profit = Math.round(payout * 100) / 100;
       } else if (updates.result === 'loss') {
-        payload.profit = -bet.dollar_amount;
+        payload.profit = -stake;
       } else if (updates.result === 'push') {
         payload.profit = 0;
+      }
+      // Also persist dollar_amount if it was missing
+      if (!bet?.dollar_amount && stake > 0) {
+        payload.dollar_amount = stake;
       }
     }
 

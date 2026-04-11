@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { useTrackedBets } from '@/hooks/use-tracked-bets';
+import { useBankroll } from '@/hooks/use-bankroll';
+import { tierLabel } from '@/lib/rules-engine';
 import { Bell, RefreshCw, Flame, Shield, Eye, X, DollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
