@@ -32,7 +32,7 @@ export function tierLabel(tier: string | null | undefined): TierResult {
 
 export function isOfficialPlay(tier: string | null | undefined): boolean {
   const t = (tier ?? '').toUpperCase();
-  return t === 'A PLAY' || t === 'B PLAY';
+  return t === 'A PLAY' || t === 'B PLAY' || t === 'A' || t === 'B';
 }
 
 export function formatStake(units: number): string {
