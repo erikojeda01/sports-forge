@@ -74,6 +74,7 @@ export function DbAlertsPanel({ sportKey }: DbAlertsPanelProps = {}) {
       if (sportKey) {
         query = query.eq('sport_key', sportKey);
       }
+      const { data, error } = await query;
       if (error) throw error;
       const rows = (data ?? []) as DbAlert[];
 
