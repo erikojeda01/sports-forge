@@ -33,7 +33,7 @@ interface OddsGameRaw {
 
 type EdgeFilter = 'all' | 1 | 2 | 3;
 
-const READ_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nba-odds-read-v1';
+const NBA_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nba-odds-read-v1';
 
 const EDGE_FILTERS: { label: string; value: EdgeFilter }[] = [
   { label: 'All', value: 'all' },
@@ -108,9 +108,11 @@ function formatPct(val: number | undefined) {
 
 interface LiveOddsPanelProps {
   onGamesLoaded?: (games: OddsGameRaw[]) => void;
+  webhookUrl?: string;
+  sportLabel?: string;
 }
 
-export function LiveOddsPanel({ onGamesLoaded }: LiveOddsPanelProps = {}) {
+export function LiveOddsPanel({ onGamesLoaded, webhookUrl = NBA_WEBHOOK_URL, sportLabel = 'NBA' }: LiveOddsPanelProps = {}) {
   const [games, setGames] = useState<OddsGameRaw[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +130,7 @@ export function LiveOddsPanel({ onGamesLoaded }: LiveOddsPanelProps = {}) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(READ_WEBHOOK_URL);
+      const res = await fetch(webhookUrl);
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       const data = await res.json();
       console.log('[LiveOddsPanel] raw JSON response', data);
@@ -218,7 +220,7 @@ export function LiveOddsPanel({ onGamesLoaded }: LiveOddsPanelProps = {}) {
           )}
 
           {!fetched && !loading && !error && (
-            <p className="text-xs text-muted-foreground text-center py-4">Click "Get Odds" to load live NBA odds.</p>
+            <p className="text-xs text-muted-foreground text-center py-4">Click "Get Odds" to load live {sportLabel} odds.</p>
           )}
 
           {fetched && !loading && !error && games.length === 0 && (
