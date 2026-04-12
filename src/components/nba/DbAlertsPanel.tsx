@@ -50,7 +50,11 @@ function statusLabel(status: string | null) {
   }
 }
 
-export function DbAlertsPanel() {
+interface DbAlertsPanelProps {
+  sportKey?: string;
+}
+
+export function DbAlertsPanel({ sportKey }: DbAlertsPanelProps = {}) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [acting, setActing] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -59,14 +63,18 @@ export function DbAlertsPanel() {
   const { settings: bankrollSettings } = useBankroll();
 
   const { data: alerts = [], isLoading, isFetching } = useQuery({
-    queryKey: ['db-alerts', refreshKey],
+    queryKey: ['db-alerts', refreshKey, sportKey],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('alerts')
         .select('*')
         .in('tier', ['A', 'B'])
         .order('created_at', { ascending: false })
         .limit(50);
+      if (sportKey) {
+        query = query.eq('sport_key', sportKey);
+      }
+      const { data, error } = await query;
       if (error) throw error;
       const rows = (data ?? []) as DbAlert[];
 

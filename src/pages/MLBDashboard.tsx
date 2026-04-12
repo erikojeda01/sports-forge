@@ -1,4 +1,8 @@
 import { useState, Fragment } from 'react';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
 import {
   Cloud, Wind, Thermometer, ChevronDown, ChevronRight, Search, ArrowUp, ArrowDown,
   Minus, TrendingUp, TrendingDown, BarChart3, Zap, Eye, Plus, ExternalLink, Star,
@@ -63,6 +67,9 @@ export default function MLBDashboard() {
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
   const [activeTab, setActiveTab] = useState<'boards' | 'lineups' | 'bullpen'>('boards');
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
+
+  const MLB_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/mlb-odds-read-v1';
 
   const openWhyFromProp = (p: typeof mlbProps[0]) => {
     setWhyData({
@@ -133,7 +140,26 @@ export default function MLBDashboard() {
         </div>
       </div>
 
-      {/* ─── BEST EDGES TODAY (hero section) ─── */}
+      {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <AutomationOverview
+            lastRefresh={lastRefresh}
+            gameCount={gameCount}
+            alertCount={alerts.length}
+            officialPlays={officialPlaysToday}
+            aPlays={aPlays}
+            bPlays={bPlays}
+          />
+          <DbAlertsPanel sportKey="baseball_mlb" />
+        </div>
+        <LiveOddsPanel
+          onGamesLoaded={processGames}
+          webhookUrl={MLB_WEBHOOK_URL}
+          sportLabel="MLB"
+        />
+      </div>
+
       <section className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
           <Zap className="h-4 w-4 text-caution" />
