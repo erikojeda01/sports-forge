@@ -146,7 +146,7 @@ export default function MLBDashboard() {
           <AutomationOverview
             lastRefresh={lastRefresh}
             gameCount={gameCount}
-            officialPlaysToday={officialPlaysToday}
+            officialPlays={officialPlaysToday}
             aPlays={aPlays}
             bPlays={bPlays}
           />
