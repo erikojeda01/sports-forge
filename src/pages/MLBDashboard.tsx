@@ -140,7 +140,25 @@ export default function MLBDashboard() {
         </div>
       </div>
 
-      {/* ─── BEST EDGES TODAY (hero section) ─── */}
+      {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <AutomationOverview
+            lastRefresh={lastRefresh}
+            gameCount={gameCount}
+            officialPlaysToday={officialPlaysToday}
+            aPlays={aPlays}
+            bPlays={bPlays}
+          />
+          <DbAlertsPanel sportKey="baseball_mlb" />
+        </div>
+        <LiveOddsPanel
+          onGamesLoaded={processGames}
+          webhookUrl={MLB_WEBHOOK_URL}
+          sportLabel="MLB"
+        />
+      </div>
+
       <section className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
           <Zap className="h-4 w-4 text-caution" />
