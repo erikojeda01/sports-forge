@@ -5,6 +5,7 @@ import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle } from 'lucide-react';
 
@@ -109,12 +110,26 @@ function PitcherDetail({ p }: { p: typeof pitcherBoard[0] }) {
 export default function CollegeBaseballDashboard() {
   const [expandedPitcher, setExpandedPitcher] = useState<string | null>(null);
   const [expandedBatter, setExpandedBatter] = useState<string | null>(null);
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
   const CBALL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/college-baseball-odds-read-v1';
 
+  const openWhyCBB = (p: { player: string; prop: string; side: string; line: number; model: number; edge: number; confidence: number; risk: string; book: string; simHit?: number }) => {
+    setWhyData({
+      player: p.player, team: '', prop: p.prop, side: p.side as 'over' | 'under', line: p.line,
+      book: p.book, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk as 'low' | 'medium' | 'high',
+      recommendation: p.edge > 5 ? 'strong' : p.edge > 2 ? 'lean' : 'pass',
+      simHitRate: p.simHit,
+      reasonsFor: [`Model projects ${p.model} vs line ${p.line}`],
+      reasonsAgainst: ['College markets = higher variance'],
+    });
+  };
+
   return (
     <div className="space-y-6">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
