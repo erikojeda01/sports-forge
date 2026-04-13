@@ -259,6 +259,8 @@ export default function NHLDashboard() {
                 <th className="text-left p-3 font-medium">Risk</th>
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Book</th>
+                <th className="text-center p-3 font-medium">Why</th>
+                <th className="text-left p-3 font-medium">Book</th>
               </tr>
             </thead>
             <tbody>
