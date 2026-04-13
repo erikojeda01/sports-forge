@@ -412,7 +412,7 @@ export default function NBADashboard() {
         </div>
       </div>
 
-      {/* Bottom Triple: Line Shopping · Simulations · Context */}
+      {/* Bottom Triple: Line Shopping · Simulations · Matchup Context */}
       <div className="grid lg:grid-cols-3 gap-4">
         {/* Line Discrepancies */}
         <div className="bg-card border border-border rounded-lg">
@@ -481,29 +481,7 @@ export default function NBADashboard() {
           </div>
         </div>
 
-        {/* Automation Overview */}
-        <AutomationOverview
-          lastRefresh={lastRefresh}
-          gameCount={gameCount}
-          alertCount={alerts.length}
-          officialPlays={officialPlaysToday}
-          aPlays={aPlays}
-          bPlays={bPlays}
-        />
-
-        {/* DB Alerts Center */}
-        <DbAlertsPanel />
-
-        {/* Edge Alerts */}
-        <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
-
-        {/* Live Odds */}
-        <LiveOddsPanel onGamesLoaded={processGames} />
-
-        {/* System Status */}
-        <SystemStatus lastRefresh={lastRefresh} />
-
-        {/* Context */}
+        {/* Matchup Context */}
         <div className="bg-card border border-border rounded-lg">
           <div className="px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Matchup Context</h3>
