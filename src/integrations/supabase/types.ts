@@ -17,18 +17,22 @@ export type Database = {
       alerts: {
         Row: {
           alert_key: string
+          away_team: string | null
           bet_id: string | null
           confidence: string | null
           created_at: string | null
           edge_pct: number
           game_id: string
+          home_team: string | null
           id: string
           implied_pct: number | null
+          market: string | null
           model_pct: number | null
           moneyline: number | null
           notes: string | null
           recommendation: string | null
           side: string
+          sport: string | null
           sport_key: string | null
           status: string | null
           team: string
@@ -37,18 +41,22 @@ export type Database = {
         }
         Insert: {
           alert_key: string
+          away_team?: string | null
           bet_id?: string | null
           confidence?: string | null
           created_at?: string | null
           edge_pct: number
           game_id: string
+          home_team?: string | null
           id?: string
           implied_pct?: number | null
+          market?: string | null
           model_pct?: number | null
           moneyline?: number | null
           notes?: string | null
           recommendation?: string | null
           side: string
+          sport?: string | null
           sport_key?: string | null
           status?: string | null
           team: string
@@ -57,18 +65,22 @@ export type Database = {
         }
         Update: {
           alert_key?: string
+          away_team?: string | null
           bet_id?: string | null
           confidence?: string | null
           created_at?: string | null
           edge_pct?: number
           game_id?: string
+          home_team?: string | null
           id?: string
           implied_pct?: number | null
+          market?: string | null
           model_pct?: number | null
           moneyline?: number | null
           notes?: string | null
           recommendation?: string | null
           side?: string
+          sport?: string | null
           sport_key?: string | null
           status?: string | null
           team?: string
@@ -189,13 +201,16 @@ export type Database = {
         Row: {
           away_team: string | null
           bookmaker: string | null
+          captured_at: string | null
           commence_time: string | null
           created_at: string | null
           game_id: string | null
           home_team: string | null
           id: string
+          market: string | null
           moneyline_away: number | null
           moneyline_home: number | null
+          sport: string | null
           sports_key: string
           spread_away: number | null
           spread_home: number | null
@@ -203,13 +218,16 @@ export type Database = {
         Insert: {
           away_team?: string | null
           bookmaker?: string | null
+          captured_at?: string | null
           commence_time?: string | null
           created_at?: string | null
           game_id?: string | null
           home_team?: string | null
           id?: string
+          market?: string | null
           moneyline_away?: number | null
           moneyline_home?: number | null
+          sport?: string | null
           sports_key: string
           spread_away?: number | null
           spread_home?: number | null
@@ -217,13 +235,16 @@ export type Database = {
         Update: {
           away_team?: string | null
           bookmaker?: string | null
+          captured_at?: string | null
           commence_time?: string | null
           created_at?: string | null
           game_id?: string | null
           home_team?: string | null
           id?: string
+          market?: string | null
           moneyline_away?: number | null
           moneyline_home?: number | null
+          sport?: string | null
           sports_key?: string
           spread_away?: number | null
           spread_home?: number | null

@@ -1,5 +1,11 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { SeasonBadge } from '@/components/SeasonBadge';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle } from 'lucide-react';
 
 const games = [
@@ -103,18 +109,34 @@ function PitcherDetail({ p }: { p: typeof pitcherBoard[0] }) {
 export default function CollegeBaseballDashboard() {
   const [expandedPitcher, setExpandedPitcher] = useState<string | null>(null);
   const [expandedBatter, setExpandedBatter] = useState<string | null>(null);
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
+
+  const CBALL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/college-baseball-odds-read-v1';
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">College Baseball Research Terminal</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight">College Baseball Research Terminal</h1>
+            <SeasonBadge sport="college_baseball" />
+          </div>
           <p className="text-xs text-muted-foreground mt-0.5">NCAA Baseball · Friday/Saturday Series Slate</p>
         </div>
         <div className="flex items-center gap-2">
           <VolatilityBadge level="high" />
           <span className="text-[10px] text-muted-foreground">Pitching depth + bullpen variance = key college factor</span>
         </div>
+      </div>
+
+      {/* ─── LIVE SYSTEM ─── */}
+      <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <DbAlertsPanel sportKey="baseball_ncaa" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
+        </div>
+        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={CBALL_WEBHOOK_URL} sportLabel="College Baseball" />
       </div>
 
       {/* Game Slate */}
