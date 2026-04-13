@@ -109,13 +109,27 @@ export default function NCAAFDashboard() {
   const [expandedProp, setExpandedProp] = useState<string | null>(null);
   const [expandedGame, setExpandedGame] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
   const propTypes = ['All', 'Pass Yards', 'Rush Yards', 'Rec Yards', 'TDs'];
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
   const NCAAF_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/ncaaf-odds-read-v1';
 
+  const openWhyNCAAF = (p: { player: string; team?: string; prop: string; side: string; line: number; model: number; edge: number; confidence: number; risk: string; book: string; simHit?: number; reasonsFor?: string[]; reasonsAgainst?: string[] }) => {
+    setWhyData({
+      player: p.player, team: p.team ?? '', prop: p.prop, side: p.side as 'over' | 'under', line: p.line,
+      book: p.book, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk as 'low' | 'medium' | 'high',
+      recommendation: p.edge > 5 ? 'strong' : p.edge > 2 ? 'lean' : 'pass',
+      simHitRate: p.simHit,
+      reasonsFor: p.reasonsFor ?? [`Model projects ${p.model} vs line ${p.line}`],
+      reasonsAgainst: p.reasonsAgainst ?? ['College markets = higher variance'],
+    });
+  };
+
   return (
     <div className="space-y-6">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
