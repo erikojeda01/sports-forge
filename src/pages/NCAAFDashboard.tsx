@@ -1,5 +1,11 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { SeasonBadge } from '@/components/SeasonBadge';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle, Shield, BarChart3 } from 'lucide-react';
 
 const ncaafGames = [
@@ -103,19 +109,35 @@ export default function NCAAFDashboard() {
   const [expandedGame, setExpandedGame] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
   const propTypes = ['All', 'Pass Yards', 'Rush Yards', 'Rec Yards', 'TDs'];
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
+
+  const NCAAF_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/ncaaf-odds-read-v1';
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">NCAAF Research Terminal</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight">NCAAF Research Terminal</h1>
+            <SeasonBadge sport="ncaaf" />
+          </div>
           <p className="text-xs text-muted-foreground mt-0.5">College Football · Week 8 · Saturday Slate</p>
         </div>
         <div className="flex items-center gap-2">
           <VolatilityBadge level="high" />
           <span className="text-[10px] text-muted-foreground">College markets = wider edges + higher variance</span>
         </div>
+      </div>
+
+      {/* ─── LIVE SYSTEM ─── */}
+      <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <DbAlertsPanel sportKey="americanfootball_ncaaf" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
+        </div>
+        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={NCAAF_WEBHOOK_URL} sportLabel="NCAAF" />
       </div>
 
       {/* Game Slate */}

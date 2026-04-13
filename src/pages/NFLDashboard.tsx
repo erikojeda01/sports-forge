@@ -2,6 +2,12 @@ import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
 import { HelpTip } from '@/components/HelpTip';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
+import { SeasonBadge } from '@/components/SeasonBadge';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle, Shield, BarChart3, CheckCircle, XCircle } from 'lucide-react';
 
 const nflGames = [

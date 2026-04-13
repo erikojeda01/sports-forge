@@ -1,5 +1,11 @@
 import { useState, Fragment } from 'react';
 import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { SeasonBadge } from '@/components/SeasonBadge';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Clock, BarChart3 } from 'lucide-react';
 
 const matches = [
@@ -103,6 +109,9 @@ export default function SoccerDashboard() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [leagueFilter, setLeagueFilter] = useState('All');
   const filteredMatches = leagueFilter === 'All' ? matches : matches.filter(m => m.league === leagueFilter);
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
+
+  const SOCCER_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/soccer-odds-read-v1';
 
   return (
     <div className="space-y-5 max-w-[1400px]">
@@ -110,7 +119,7 @@ export default function SoccerDashboard() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight">Soccer Research Terminal</h1>
-            <span className="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-muted text-muted-foreground">Varies by League</span>
+            <SeasonBadge sport="soccer" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{matches.length} matches · EPL / La Liga · {playerProps.length} player props</p>
         </div>
@@ -119,6 +128,16 @@ export default function SoccerDashboard() {
             <button key={f} onClick={() => setLeagueFilter(f)} className={`px-2.5 py-1 text-[10px] rounded-md font-medium transition-colors ${leagueFilter === f ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>{f}</button>
           ))}
         </div>
+      </div>
+
+      {/* ─── LIVE SYSTEM ─── */}
+      <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <DbAlertsPanel sportKey="soccer" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
+        </div>
+        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={SOCCER_WEBHOOK_URL} sportLabel="Soccer" />
       </div>
 
       {/* Best Edges */}
