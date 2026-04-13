@@ -205,6 +205,9 @@ export default function NFLDashboard() {
   const [expandedQB, setExpandedQB] = useState<string | null>(null);
   const [tab, setTab] = useState<'skill' | 'qb'>('skill');
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
+
+  const NFL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nfl-odds-read-v1';
 
   const openWhyNFL = (p: { player: string; team: string; prop: string; side: 'over' | 'under'; line: number; book: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number; reasonsFor: string[]; reasonsAgainst: string[]; flags: string[] }) => {
     setWhyData({
@@ -224,10 +227,20 @@ export default function NFLDashboard() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight">NFL Research Terminal</h1>
-            <span className="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-muted text-muted-foreground">Starts Aug</span>
+            <SeasonBadge sport="nfl" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{nflGames.length} games · Week 14 sample data · {qbProps.length + skillProps.length} tracked props</p>
         </div>
+      </div>
+
+      {/* ─── LIVE SYSTEM ─── */}
+      <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <DbAlertsPanel sportKey="americanfootball_nfl" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
+        </div>
+        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={NFL_WEBHOOK_URL} sportLabel="NFL" />
       </div>
 
       {/* Best Edges */}
