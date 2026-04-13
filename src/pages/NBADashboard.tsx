@@ -6,6 +6,7 @@ import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { AutomationOverview, SystemStatus } from '@/components/nba/AutomationOverview';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { SeasonBadge } from '@/components/SeasonBadge';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
 
@@ -215,7 +216,7 @@ export default function NBADashboard() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight">NBA Research Terminal</h1>
-            <span className="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-positive/15 text-positive">Active Season</span>
+            <SeasonBadge sport="nba" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{nbaGames.length} games · {nbaProps.length} tracked props · Playoffs through June</p>
         </div>
