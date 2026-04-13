@@ -5,6 +5,7 @@ import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Cloud, AlertTriangle, Shield, BarChart3 } from 'lucide-react';
 
