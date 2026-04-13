@@ -282,8 +282,9 @@ export default function NHLDashboard() {
                     <td className="p-3"><StatusBadge type={p.risk} /></td>
                     <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                     <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
+                    <td className="p-3"><WhyButton onClick={() => openWhyNHL(p)} quickReason={`Model: ${p.model.toFixed(1)} vs ${p.line}`} /></td>
                   </tr>
-                  {expandedRow === p.id && <tr><td colSpan={17}><SkaterDetail p={p} /></td></tr>}
+                  {expandedRow === p.id && <tr><td colSpan={18}><SkaterDetail p={p} /></td></tr>}
                 </Fragment>
               ))}
             </tbody>
