@@ -4,7 +4,7 @@ import { HelpTip } from '@/components/HelpTip';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
-import { AutomationOverview, SystemStatus } from '@/components/nba/AutomationOverview';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
 import { SeasonBadge } from '@/components/SeasonBadge';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
