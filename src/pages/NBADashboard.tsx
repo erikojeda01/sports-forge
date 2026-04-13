@@ -209,22 +209,42 @@ export default function NBADashboard() {
   const filteredProps = propFilter === 'All' ? nbaProps : nbaProps.filter(p => p.prop === propFilter);
 
   return (
-    <div className="space-y-5 max-w-[1400px]">
+    <div className="space-y-4 max-w-[1600px]">
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
+
       {/* Header */}
       <div className="flex items-end justify-between">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <h1 className="text-xl font-bold tracking-tight">NBA Research Terminal</h1>
             <SeasonBadge sport="nba" />
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{nbaGames.length} games · {nbaProps.length} tracked props · Playoffs through June</p>
+          <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+            {nbaGames.length} games · {nbaProps.length} tracked props · Playoffs through June
+          </p>
         </div>
         <div className="flex gap-2">
           <button className="px-3 py-1.5 text-xs rounded bg-secondary text-secondary-foreground hover:bg-muted transition-colors">
             <Eye className="h-3 w-3 inline mr-1" />Watchlist
           </button>
         </div>
+      </div>
+
+      {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
+      <AutomationOverview
+        lastRefresh={lastRefresh}
+        gameCount={gameCount}
+        alertCount={alerts.length}
+        officialPlays={officialPlaysToday}
+        aPlays={aPlays}
+        bPlays={bPlays}
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-4">
+          <DbAlertsPanel sportKey="basketball_nba" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
+        </div>
+        <LiveOddsPanel onGamesLoaded={processGames} />
       </div>
 
       {/* Best Edges */}
