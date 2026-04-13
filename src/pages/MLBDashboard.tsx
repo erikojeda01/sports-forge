@@ -1,8 +1,10 @@
 import { useState, Fragment } from 'react';
 import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
-import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { AutomationOverview, SystemStatus } from '@/components/nba/AutomationOverview';
+import { SeasonBadge } from '@/components/SeasonBadge';
 import {
   Cloud, Wind, Thermometer, ChevronDown, ChevronRight, Search, ArrowUp, ArrowDown,
   Minus, TrendingUp, TrendingDown, BarChart3, Zap, Eye, Plus, ExternalLink, Star,
@@ -118,9 +120,7 @@ export default function MLBDashboard() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-bold tracking-tight">MLB Research Terminal</h1>
-            <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest bg-positive/10 text-positive border border-positive/20 rounded">
-              Live
-            </span>
+            <SeasonBadge sport="mlb" />
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
             {mlbGames.length} games · {mlbBatterProps.length + mlbPitcherMatchups.length * 3} props tracked · {sortedEdges.length} edges identified · {watchlistData.length} watched
@@ -141,17 +141,18 @@ export default function MLBDashboard() {
       </div>
 
       {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
+      <AutomationOverview
+        lastRefresh={lastRefresh}
+        gameCount={gameCount}
+        alertCount={alerts.length}
+        officialPlays={officialPlaysToday}
+        aPlays={aPlays}
+        bPlays={bPlays}
+      />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-4">
-          <AutomationOverview
-            lastRefresh={lastRefresh}
-            gameCount={gameCount}
-            alertCount={alerts.length}
-            officialPlays={officialPlaysToday}
-            aPlays={aPlays}
-            bPlays={bPlays}
-          />
           <DbAlertsPanel sportKey="baseball_mlb" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
         <LiveOddsPanel
           onGamesLoaded={processGames}
