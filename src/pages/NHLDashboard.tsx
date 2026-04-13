@@ -5,6 +5,7 @@ import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
 import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, Zap, Shield, BarChart3, AlertTriangle } from 'lucide-react';
 
@@ -114,13 +115,26 @@ function SkaterDetail({ p }: { p: typeof skaterProps[0] }) {
 export default function NHLDashboard() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [propFilter, setPropFilter] = useState('All');
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
   const filteredSkaters = propFilter === 'All' ? skaterProps : skaterProps.filter(p => p.prop === propFilter);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
   const NHL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nhl-odds-read-v1';
 
+  const openWhyNHL = (p: { player: string; team: string; prop: string; side: 'over' | 'under'; line: number; bestBook: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number }) => {
+    setWhyData({
+      player: p.player, team: p.team, prop: p.prop, side: p.side, line: p.line,
+      book: p.bestBook, modelProjection: p.model, edge: p.edge,
+      confidence: p.confidence, risk: p.risk, recommendation: p.recommendation,
+      simHitRate: p.overHit,
+      reasonsFor: [`${p.player} model projects ${p.model} vs line ${p.line}`],
+      reasonsAgainst: ['Sample data — verify with live odds'],
+    });
+  };
+
   return (
     <div className="space-y-5 max-w-[1400px]">
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
       <div className="flex items-end justify-between">
         <div>
           <div className="flex items-center gap-2">
