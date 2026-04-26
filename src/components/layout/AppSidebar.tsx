@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, BarChart3, Settings, ClipboardList, FlaskConical,
-  Film, Shield, Briefcase, Dribbble, Disc3, Swords, Goal,
+  Film, Briefcase, Dribbble, Disc3, Swords, Goal,
   Flag, GraduationCap, ChevronDown, ChevronRight, Circle, ShieldHalf,
   LogOut, LogIn, User,
 } from 'lucide-react';
@@ -41,7 +41,6 @@ const toolNav = [
   { title: 'Portfolio', url: '/portfolio', icon: Briefcase },
   { title: 'Simulation Lab', url: '/simulation', icon: FlaskConical },
   { title: 'Film Room', url: '/film', icon: Film },
-  { title: 'Discipline', url: '/discipline', icon: Shield },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Settings', url: '/settings', icon: Settings },
 ];

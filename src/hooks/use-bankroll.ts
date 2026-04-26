@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { toast } from 'sonner';
 
 export interface BankrollSettings {
   id: string;
@@ -36,11 +37,16 @@ export function useBankroll() {
   const fetchSettings = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('bankroll_settings')
       .select('*')
       .eq('user_id', user.id)
       .maybeSingle();
+
+    if (error) {
+      console.error('[useBankroll] fetch error', error);
+      toast.error('Failed to load bankroll settings');
+    }
 
     if (data) {
       setSettings(data as unknown as BankrollSettings);
@@ -71,6 +77,7 @@ export function useBankroll() {
     );
     if (error) {
       console.error('[useBankroll] init error', error);
+      toast.error('Failed to initialize bankroll');
       return false;
     }
     await fetchSettings();
@@ -83,7 +90,10 @@ export function useBankroll() {
       .from('bankroll_settings')
       .update(updates as any)
       .eq('user_id', user.id);
-    if (error) return false;
+    if (error) {
+      toast.error('Failed to update bankroll settings');
+      return false;
+    }
     await fetchSettings();
     return true;
   };
@@ -96,7 +106,10 @@ export function useBankroll() {
       .from('bankroll_settings')
       .update({ current_bankroll: newBankroll, unit_size: newUnit } as any)
       .eq('user_id', user.id);
-    if (error) return false;
+    if (error) {
+      toast.error('Failed to update bankroll');
+      return false;
+    }
     await fetchSettings();
     return true;
   };

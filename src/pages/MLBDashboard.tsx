@@ -18,6 +18,9 @@ import { LineupPanel } from '@/components/mlb/LineupPanel';
 import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
 import { todaysGames, mlbPitcherMatchups, mlbBatterProps, topProps, lineDiscrepancies } from '@/lib/mock-data';
+import { useTrackedBets } from '@/hooks/use-tracked-bets';
+import { useAuth } from '@/hooks/use-auth';
+import { toast } from 'sonner';
 
 const mlbGames = todaysGames.filter(g => g.sport === 'mlb');
 const mlbProps = topProps.filter(p => p.sport === 'mlb');
@@ -70,8 +73,65 @@ export default function MLBDashboard() {
   const [activeTab, setActiveTab] = useState<'boards' | 'lineups' | 'bullpen'>('boards');
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
+  const { addBet } = useTrackedBets();
+  const { user } = useAuth();
+  const [watchlist, setWatchlist] = useState<string[]>(watchlistData.map(w => w.id));
 
   const MLB_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/mlb-odds-read-v1';
+
+  const handleAddBetFromDrawer = async (detail: any) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    const result = await addBet({
+      game: detail.game || `${detail.team}`,
+      team: detail.team,
+      odds: detail.odds ?? -110,
+      implied_pct: detail.impliedProb ?? 50,
+      model_pct: detail.fairProb ?? 55,
+      edge_pct: detail.edge,
+      tier: detail.confidence >= 75 ? 'A' : detail.confidence >= 60 ? 'B' : 'C',
+      side: detail.side,
+      sportsbook: detail.books?.[0]?.name || 'FanDuel',
+      market: detail.propType,
+      player_name: detail.player,
+      line: detail.line,
+    });
+    if (result) {
+      toast.success(`Bet added: ${detail.player} ${detail.propType} ${detail.side} ${detail.line}`);
+    } else {
+      toast.error('Failed to add bet');
+    }
+  };
+
+  const handleWatchFromDrawer = (detail: any) => {
+    toast.success(`${detail.player} added to watchlist`);
+  };
+
+  const handleAddBetFromWatchlist = (w: typeof watchlistData[0]) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    addBet({
+      game: w.player,
+      team: '',
+      odds: -110,
+      implied_pct: 50,
+      model_pct: 55,
+      edge_pct: 5,
+      tier: 'B',
+      side: 'over',
+      market: w.propType,
+      player_name: w.player,
+      line: w.currentLine,
+      sportsbook: w.currentBook,
+    }).then(result => {
+      if (result) toast.success(`Bet added: ${w.player} ${w.propType}`);
+      else toast.error('Failed to add bet');
+    });
+  };
 
   const openWhyFromProp = (p: typeof mlbProps[0]) => {
     setWhyData({
@@ -111,6 +171,8 @@ export default function MLBDashboard() {
           propType={activeDrawer.propType}
           data={activeDrawer.data}
           onClose={() => setActiveDrawer(null)}
+          onAddBet={handleAddBetFromDrawer}
+          onWatch={handleWatchFromDrawer}
         />
       )}
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
@@ -717,7 +779,10 @@ export default function MLBDashboard() {
                   >
                     <BarChart3 className="h-3 w-3" /> Analyze
                   </button>
-                  <button className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors">
+                  <button
+                    onClick={() => handleAddBetFromWatchlist(w)}
+                    className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors"
+                  >
                     <Plus className="h-3 w-3" /> Add Bet
                   </button>
                 </div>
@@ -725,7 +790,10 @@ export default function MLBDashboard() {
             ))}
           </div>
           <div className="p-3 border-t border-border">
-            <button className="w-full py-2 text-[11px] font-medium text-muted-foreground rounded border border-dashed border-border hover:border-primary/40 hover:text-primary transition-colors">
+            <button
+              onClick={() => toast.info('Select a player prop from the boards above to add to your watchlist')}
+              className="w-full py-2 text-[11px] font-medium text-muted-foreground rounded border border-dashed border-border hover:border-primary/40 hover:text-primary transition-colors"
+            >
               + Add to Watchlist
             </button>
           </div>

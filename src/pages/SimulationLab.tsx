@@ -71,6 +71,15 @@ export default function SimulationLab() {
 
   return (
     <div className="space-y-5 max-w-[1800px]">
+      {/* Beta Preview Banner */}
+      <div className="bg-caution/5 border border-caution/20 rounded-lg px-4 py-3 flex items-center gap-3">
+        <AlertTriangle className="h-4 w-4 text-caution shrink-0" />
+        <div>
+          <p className="text-sm font-semibold text-caution">Beta Preview</p>
+          <p className="text-[11px] text-muted-foreground">Simulation engine is in development. Results shown are sample data — real Monte Carlo simulations coming soon.</p>
+        </div>
+      </div>
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Simulation Lab</h1>
@@ -85,7 +94,7 @@ export default function SimulationLab() {
             onClick={() => {
               toast.loading('Running simulation…', { id: 'sim', description: `${runs.toLocaleString()} iterations · ${scenario.name} scenario` });
               setTimeout(() => {
-                toast.success('Simulation complete', { id: 'sim', description: `Hit rate: ${scenario.hitRate}% · EV: +$${scenario.ev.toFixed(2)} per $100` });
+                toast.success('Simulation complete', { id: 'sim', description: `Preview mode — real simulations coming soon. Hit rate: ${scenario.hitRate}% · EV: +$${scenario.ev.toFixed(2)} per $100` });
               }, 1500);
             }}
             className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">

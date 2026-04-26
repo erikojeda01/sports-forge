@@ -1,40 +1,140 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User, Session } from '@supabase/supabase-js';
+
+/* ─── Types ─── */
+
+type SubscriptionPlan = 'free' | 'weekly' | 'monthly' | 'annual';
+type SubscriptionStatus = 'active' | 'past_due' | 'canceled' | 'none';
+
+interface SubscriptionInfo {
+  plan: SubscriptionPlan;
+  status: SubscriptionStatus;
+  isActive: boolean;        // true if status is 'active' or 'trialing'
+  isPaid: boolean;          // true if plan !== 'free' && isActive
+  currentPeriodEnd: string | null;
+}
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  subscription: SubscriptionInfo | null;
+  signOut: () => Promise<void>;
+  refreshSubscription: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, session: null, loading: true });
+const defaultSub: SubscriptionInfo = {
+  plan: 'free',
+  status: 'none',
+  isActive: false,
+  isPaid: false,
+  currentPeriodEnd: null,
+};
+
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  session: null,
+  loading: true,
+  subscription: null,
+  signOut: async () => {},
+  refreshSubscription: async () => {},
+});
+
+/* ─── Provider ─── */
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
 
-  useEffect(() => {
-    // Set up auth state listener BEFORE checking session
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+  // Fetch subscription status from Supabase
+  const fetchSubscription = useCallback(async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('subscriptions' as any)
+        .select('plan, status, current_period_end')
+        .eq('user_id', userId)
+        .single();
 
-    // Then check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+      if (error || !data) {
+        setSubscription(defaultSub);
+        return;
+      }
 
-    return () => subscription.unsubscribe();
+      const d = data as any;
+      const isActive = d.status === 'active';
+      setSubscription({
+        plan: d.plan ?? 'free',
+        status: d.status ?? 'none',
+        isActive,
+        isPaid: d.plan !== 'free' && isActive,
+        currentPeriodEnd: d.current_period_end ?? null,
+      });
+    } catch {
+      setSubscription(defaultSub);
+    }
   }, []);
 
+  const refreshSubscription = useCallback(async () => {
+    if (user?.id) await fetchSubscription(user.id);
+  }, [user?.id, fetchSubscription]);
+
+  // Sign out helper
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setSession(null);
+    setSubscription(null);
+  }, []);
+
+  useEffect(() => {
+    // Listen for auth state changes
+    const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+
+        if (event === 'SIGNED_IN' && session?.user) {
+          // Fetch subscription on sign in
+          await fetchSubscription(session.user.id);
+        }
+
+        if (event === 'SIGNED_OUT') {
+          setSubscription(null);
+        }
+
+        if (event === 'TOKEN_REFRESHED') {
+          // Token was refreshed — session is still valid
+          console.debug('[Auth] Token refreshed');
+        }
+      }
+    );
+
+    // Check for existing session on mount
+    supabase.auth.getSession().then(async ({ data: { session }, error }) => {
+      if (error) {
+        console.error('[Auth] Session error:', error.message);
+        setLoading(false);
+        return;
+      }
+
+      setSession(session);
+      setUser(session?.user ?? null);
+      setLoading(false);
+
+      if (session?.user) {
+        await fetchSubscription(session.user.id);
+      }
+    });
+
+    return () => authSub.unsubscribe();
+  }, [fetchSubscription]);
+
   return (
-    <AuthContext.Provider value={{ user, session, loading }}>
+    <AuthContext.Provider value={{ user, session, loading, subscription, signOut, refreshSubscription }}>
       {children}
     </AuthContext.Provider>
   );

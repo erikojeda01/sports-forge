@@ -7,8 +7,12 @@ import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
 import { AutomationOverview } from '@/components/nba/AutomationOverview';
 import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
 import { SeasonBadge } from '@/components/SeasonBadge';
+import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
 import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
-import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle } from 'lucide-react';
+import { useTrackedBets } from '@/hooks/use-tracked-bets';
+import { useAuth } from '@/hooks/use-auth';
+import { toast } from 'sonner';
+import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle, Search, ExternalLink, Plus } from 'lucide-react';
 
 /* ─── MOCK DATA ─── */
 
@@ -205,11 +209,94 @@ export default function NBADashboard() {
     });
   };
 
+  const [showWatchlist, setShowWatchlist] = useState(false);
+  const [watchedPlayers, setWatchedPlayers] = useState<string[]>([]);
+  const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { addBet } = useTrackedBets();
+  const { user } = useAuth();
+
+  const toggleWatch = (playerId: string) => {
+    setWatchedPlayers(prev =>
+      prev.includes(playerId) ? prev.filter(id => id !== playerId) : [...prev, playerId]
+    );
+  };
+
+  const handleAddBetFromDrawer = async (detail: any) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    const result = await addBet({
+      game: detail.game || `${detail.team}`,
+      team: detail.team,
+      odds: detail.odds ?? -110,
+      implied_pct: detail.impliedProb ?? 50,
+      model_pct: detail.fairProb ?? 55,
+      edge_pct: detail.edge,
+      tier: detail.confidence >= 75 ? 'A' : detail.confidence >= 60 ? 'B' : 'C',
+      side: detail.side,
+      sportsbook: detail.books?.[0]?.name || 'FanDuel',
+      market: detail.propType,
+      player_name: detail.player,
+      line: detail.line,
+    });
+    if (result) {
+      toast.success(`Bet added: ${detail.player} ${detail.propType} ${detail.side} ${detail.line}`);
+    } else {
+      toast.error('Failed to add bet');
+    }
+  };
+
+  const handleWatchFromDrawer = (detail: any) => {
+    toggleWatch(nbaProps.find(p => p.player === detail.player)?.id || '');
+    toast.success(`${detail.player} added to watchlist`);
+  };
+
+  const handleAddBetFromProp = async (p: typeof nbaProps[0]) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    const result = await addBet({
+      game: `${p.team} vs ${p.opp}`,
+      team: p.team,
+      odds: -110,
+      implied_pct: 50,
+      model_pct: p.model,
+      edge_pct: p.edge,
+      tier: p.confidence >= 75 ? 'A' : p.confidence >= 60 ? 'B' : 'C',
+      side: p.side,
+      sportsbook: p.bestBook,
+      market: p.prop,
+      player_name: p.player,
+      line: p.line,
+    });
+    if (result) {
+      toast.success(`Bet added: ${p.player} ${p.prop} ${p.side} ${p.line}`);
+    } else {
+      toast.error('Failed to add bet');
+    }
+  };
+
   const propTypes = ['All', 'Points', 'Rebounds', 'Assists', 'PRA', 'Threes', 'Points+Assists'];
-  const filteredProps = propFilter === 'All' ? nbaProps : nbaProps.filter(p => p.prop === propFilter);
+  const filteredProps = nbaProps
+    .filter(p => propFilter === 'All' || p.prop === propFilter)
+    .filter(p => !searchQuery || p.player.toLowerCase().includes(searchQuery.toLowerCase()) || p.team.toLowerCase().includes(searchQuery.toLowerCase()));
 
   return (
     <div className="space-y-4 max-w-[1600px]">
+      {/* Drawer */}
+      {activeDrawer && (
+        <PropDetailDrawer
+          player={activeDrawer.player}
+          propType={activeDrawer.propType}
+          data={activeDrawer.data}
+          onClose={() => setActiveDrawer(null)}
+          onAddBet={handleAddBetFromDrawer}
+          onWatch={handleWatchFromDrawer}
+        />
+      )}
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* Header */}
@@ -220,15 +307,84 @@ export default function NBADashboard() {
             <SeasonBadge sport="nba" />
           </div>
           <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
-            {nbaGames.length} games · {nbaProps.length} tracked props · Playoffs through June
+            {nbaGames.length} games · {nbaProps.length} tracked props · {bestEdges.length} edges · {watchedPlayers.length} watched
           </p>
         </div>
-        <div className="flex gap-2">
-          <button className="px-3 py-1.5 text-xs rounded bg-secondary text-secondary-foreground hover:bg-muted transition-colors">
-            <Eye className="h-3 w-3 inline mr-1" />Watchlist
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search players, teams..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-56"
+            />
+          </div>
+          <button
+            onClick={() => setShowWatchlist(!showWatchlist)}
+            className={`px-3 py-1.5 text-xs rounded transition-colors ${showWatchlist ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}
+          >
+            <Eye className="h-3 w-3 inline mr-1" />Watchlist{watchedPlayers.length > 0 && ` (${watchedPlayers.length})`}
           </button>
         </div>
       </div>
+
+      {/* Watchlist Panel */}
+      {showWatchlist && (
+        <div className="bg-card border border-primary/20 rounded-lg p-4">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+            <Eye className="h-4 w-4 text-primary" />
+            Watched Players
+            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{watchedPlayers.length}</span>
+          </h3>
+          {watchedPlayers.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No players watched yet. Click the <ExternalLink className="h-3 w-3 inline" /> icon on any row to open the analysis drawer, then watch from there.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+              {nbaProps.filter(p => watchedPlayers.includes(p.id)).map(p => (
+                <div key={p.id} className="bg-muted/30 rounded p-3 border border-border/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <span className="text-sm font-semibold">{p.player}</span>
+                      <span className="text-[10px] text-muted-foreground ml-1.5">{p.prop}</span>
+                    </div>
+                    <button onClick={() => toggleWatch(p.id)} className="text-[10px] text-negative hover:text-negative/80">Remove</button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-[11px] mb-2">
+                    <div className="bg-card rounded p-1.5 text-center">
+                      <p className="text-[9px] text-muted-foreground uppercase">Line</p>
+                      <p className="font-bold tabular-nums">{p.line}</p>
+                    </div>
+                    <div className="bg-card rounded p-1.5 text-center">
+                      <p className="text-[9px] text-muted-foreground uppercase">Model</p>
+                      <p className="font-bold tabular-nums text-foreground">{p.model.toFixed(1)}</p>
+                    </div>
+                    <div className="bg-card rounded p-1.5 text-center">
+                      <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
+                      <p className={`font-bold tabular-nums ${p.edge > 0 ? 'text-positive' : 'text-negative'}`}>{p.edge > 0 ? '+' : ''}{p.edge.toFixed(1)}%</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
+                      className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                    >
+                      <BarChart3 className="h-3 w-3" /> Analyze
+                    </button>
+                    <button
+                      onClick={() => handleAddBetFromProp(p)}
+                      className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors"
+                    >
+                      <Plus className="h-3 w-3" /> Add Bet
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
       <AutomationOverview
@@ -272,6 +428,7 @@ export default function NBADashboard() {
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Best Book</th>
                 <th className="text-center p-3 font-medium">Why</th>
+                <th className="text-center p-3 font-medium"></th>
               </tr>
             </thead>
             <tbody>
@@ -290,6 +447,15 @@ export default function NBADashboard() {
                   <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                   <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
                   <td className="p-3"><WhyButton onClick={() => openWhy(p)} quickReason={p.reasonsFor[0]} /></td>
+                  <td className="p-3 text-center">
+                    <button
+                      onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
+                      className="p-1 rounded hover:bg-primary/10 transition-colors"
+                      title="Full Analysis"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 text-primary" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -370,6 +536,7 @@ export default function NBADashboard() {
                 <th className="text-left p-3 font-medium">Signal</th>
                 <th className="text-left p-3 font-medium">Best Book</th>
                 <th className="text-center p-3 font-medium">Why</th>
+                <th className="text-center p-3 font-medium"></th>
               </tr>
             </thead>
             <tbody>
@@ -398,11 +565,22 @@ export default function NBADashboard() {
                     <td className="p-3"><StatusBadge type={p.risk} /></td>
                     <td className="p-3"><StatusBadge type={p.recommendation} /></td>
                     <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
-                    <td className="p-3"><WhyButton onClick={() => openWhy(p)} quickReason={p.reasonsFor[0]} /></td>
+                    <td className="p-3">
+                      <WhyButton onClick={(e) => { e?.stopPropagation?.(); openWhy(p); }} quickReason={p.reasonsFor[0]} />
+                    </td>
+                    <td className="p-3 text-center">
+                      <button
+                        onClick={e => { e.stopPropagation(); setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } }); }}
+                        className="p-1 rounded hover:bg-primary/10 transition-colors"
+                        title="Full Analysis"
+                      >
+                        <ExternalLink className="h-3 w-3 text-primary" />
+                      </button>
+                    </td>
                   </tr>
                   {expandedRow === p.id && (
                     <tr>
-                      <td colSpan={17}><NBAPlayerDetail p={p} /></td>
+                      <td colSpan={19}><NBAPlayerDetail p={p} /></td>
                     </tr>
                   )}
                 </Fragment>

@@ -181,7 +181,19 @@ export default function Dashboard() {
   const [sessionActive, setSessionActive] = useState(false);
   const [sessionSetup, setSessionSetup] = useState(false);
   const [sessionConfig, setSessionConfig] = useState({ bankroll: 500, maxBets: 5, maxLoss: 150, targetProfit: 200 });
-  const [sessionStats, setSessionStats] = useState({ betsPlaced: 0, pnl: 0, wins: 0, losses: 0 });
+  const [sessionStartTime, setSessionStartTime] = useState<string | null>(null);
+
+  // ── Live session stats computed from bets placed after session start ──
+  const sessionStats = useMemo(() => {
+    if (!sessionActive || !sessionStartTime || !userBetsRaw?.length) {
+      return { betsPlaced: 0, pnl: 0, wins: 0, losses: 0 };
+    }
+    const sessionBets = userBetsRaw.filter((b: any) => (b.created_at ?? '') >= sessionStartTime);
+    const sWins = sessionBets.filter((b: any) => b.result === 'win').length;
+    const sLosses = sessionBets.filter((b: any) => b.result === 'loss').length;
+    const sPnl = sessionBets.reduce((s: number, b: any) => s + (b.profit ?? 0), 0);
+    return { betsPlaced: sessionBets.length, pnl: Math.round(sPnl * 100) / 100, wins: sWins, losses: sLosses };
+  }, [sessionActive, sessionStartTime, userBetsRaw]);
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
 
   const behaviorAlerts = losses >= 2 ? [{ id: 'streak', message: `You're on a ${losses}-loss streak — consider reducing bet size`, severity: 'warning' as const }] : [];
@@ -306,7 +318,7 @@ export default function Dashboard() {
               ))}
             </div>
             <button
-              onClick={() => { setSessionActive(true); setSessionSetup(false); setSessionStats({ betsPlaced: 0, pnl: 0, wins: 0, losses: 0 }); }}
+              onClick={() => { setSessionActive(true); setSessionSetup(false); setSessionStartTime(new Date().toISOString()); }}
               className="w-full mt-5 py-2 text-sm font-semibold rounded-lg bg-positive text-positive-foreground hover:bg-positive/90 transition-colors"
             >
               Begin Session
@@ -331,7 +343,7 @@ export default function Dashboard() {
             </div>
           </div>
           <button
-            onClick={() => setSessionActive(false)}
+            onClick={() => { setSessionActive(false); setSessionStartTime(null); }}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold bg-negative/10 text-negative border border-negative/20 rounded-md hover:bg-negative/20 transition-colors"
           >
             <StopCircle className="h-3 w-3" /> End Session
@@ -367,14 +379,38 @@ export default function Dashboard() {
         <StatCard label="P&L" value={`$${totalPnl.toFixed(0)}`} trend={totalPnl > 0 ? 'up' : totalPnl < 0 ? 'down' : 'flat'} />
         <StatCard label="Avg CLV" value={`+${avgCLV}%`} trend="up" />
         <StatCard label="Record" value={`${wins}W–${losses}L–${pushes}P`} />
-        <Link to="/discipline" className="bg-card border border-border rounded-lg p-3.5 hover:border-primary/30 transition-colors">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Discipline</p>
-          <div className="flex items-end gap-2">
-            <span className="text-lg font-bold tabular-nums text-caution">74</span>
-            <Shield className="h-3.5 w-3.5 text-caution" />
-          </div>
-          <p className="text-[10px] text-muted-foreground mt-0.5">View details →</p>
-        </Link>
+        {(() => {
+          // ── Live Discipline Score computed from real bet data ──
+          const allBets = userBetsRaw ?? [];
+          const settled = allBets.filter((b: any) => b.result === 'win' || b.result === 'loss' || b.result === 'push');
+          const today = new Date().toISOString().slice(0, 10);
+          const betsToday = allBets.filter((b: any) => (b.created_at ?? '').startsWith(today)).length;
+          const systemFollowed = allBets.filter((b: any) => b.followed_system === true).length;
+          const systemRate = allBets.length > 0 ? Math.round((systemFollowed / allBets.length) * 100) : 100;
+          // Frequency check: penalize if > 5 bets today
+          const freqPenalty = betsToday > 5 ? 15 : betsToday > 3 ? 5 : 0;
+          // Streak detection: consecutive losses at end
+          let lossStreak = 0;
+          for (let i = settled.length - 1; i >= 0; i--) {
+            if ((settled[i] as any).result === 'loss') lossStreak++;
+            else break;
+          }
+          const streakPenalty = lossStreak >= 4 ? 20 : lossStreak >= 3 ? 10 : lossStreak >= 2 ? 5 : 0;
+          // Compute score: starts at 100, penalized by system deviation, frequency, and tilt
+          const rawScore = Math.max(0, Math.min(100, systemRate - freqPenalty - streakPenalty));
+          const scoreColor = rawScore >= 80 ? 'text-positive' : rawScore >= 60 ? 'text-caution' : 'text-negative';
+          const scoreLabel = rawScore >= 80 ? 'Strong' : rawScore >= 60 ? 'Moderate' : 'At Risk';
+          return (
+            <div className="bg-card border border-border rounded-lg p-3.5">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Discipline</p>
+              <div className="flex items-end gap-2">
+                <span className={`text-lg font-bold tabular-nums ${scoreColor}`}>{rawScore}</span>
+                <Shield className={`h-3.5 w-3.5 ${scoreColor}`} />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{scoreLabel} · {betsToday} bets today{lossStreak >= 2 ? ` · ${lossStreak}L streak` : ''}</p>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ─── TODAY'S PLAN — DAILY BRIEFING ─── */}

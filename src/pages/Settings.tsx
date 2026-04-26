@@ -295,7 +295,7 @@ export default function SettingsPage() {
           <FieldRow label="Odds API Provider" value="the-odds-api" />
           <FieldRow label="Odds API Key" value="api_key_7f3a9x2..." secret />
           <FieldRow label="Status" value="Connected" />
-          <button onClick={() => toast.info('Odds API', { description: 'API key update requires backend connection. Current status: Connected.' })} className="mt-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Odds API</button>
+          <button onClick={() => toast.info('Coming in next release', { description: 'API key management will be available once backend settings sync is wired up.' })} className="mt-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors opacity-60 cursor-not-allowed">Update Odds API</button>
         </div>
       </Section>
 
@@ -304,7 +304,7 @@ export default function SettingsPage() {
         <FieldRow label="API Key" value="sk-proj-abc...xyz" secret />
         <FieldRow label="Model" value="gpt-4o" />
         <FieldRow label="Status" value="Connected" />
-        <button onClick={() => toast.info('API Key', { description: 'API key update requires backend connection. Current model: gpt-4o.' })} className="mb-3 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors">Update Key</button>
+        <button onClick={() => toast.info('Coming in next release', { description: 'AI API key management will be available once backend settings sync is wired up.' })} className="mb-3 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors opacity-60 cursor-not-allowed">Update Key</button>
         <ControlRow label="Analysis Depth" description="Controls detail level of AI analysis">
           <SelectControl value={analysisDepth} onChange={setAnalysisDepth} options={[
             { value: 'quick', label: 'Quick' },
@@ -399,7 +399,19 @@ export default function SettingsPage() {
         <FieldRow label="User" value="admin@silentedge.io" />
         <FieldRow label="Last Login" value="2026-03-21 08:14 AM" />
         <FieldRow label="Session" value="Active" />
-        <button onClick={() => toast.info('Reset Password', { description: 'Password reset requires authentication backend. Feature available when connected.' })} className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>
+        <button onClick={async () => {
+          try {
+            const { supabase } = await import('@/integrations/supabase/client');
+            const { error } = await supabase.auth.resetPasswordForEmail(
+              'admin@silentedge.io',
+              { redirectTo: `${window.location.origin}/reset-password` }
+            );
+            if (error) throw error;
+            toast.success('Password reset email sent');
+          } catch (e: any) {
+            toast.error('Failed to send reset email', { description: e?.message });
+          }
+        }} className="mt-3 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">Reset Password</button>
       </Section>
     </div>
   );

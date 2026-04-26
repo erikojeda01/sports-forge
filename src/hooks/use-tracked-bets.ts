@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { calculateCLV } from '@/lib/rules-engine';
+import { toast } from 'sonner';
 
 export interface TrackedBet {
   id: number | null;
@@ -64,6 +65,10 @@ export function useTrackedBets() {
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 
+    if (error) {
+      console.error('[useTrackedBets] fetch error', error);
+      toast.error('Failed to load bets');
+    }
     if (!error && data) {
       setBets(data as unknown as TrackedBet[]);
     }
@@ -97,28 +102,33 @@ export function useTrackedBets() {
       followed_system: true,
       result: 'open',
     } as any).select('id').single();
-    if (error || !data) {
+    if (error) {
       console.error('[useTrackedBets] insert error', error);
+      // If select failed but insert may have succeeded, still refresh
+      if (error.code === 'PGRST116') {
+        // No rows returned from select — insert likely worked, just can't get ID
+        await fetchBets();
+        return -1; // Signal success without known ID
+      }
       return false;
     }
-    const insertedId = (data as any).id;
-    console.log('[useTrackedBets] insert response data:', data);
-    console.log('[useTrackedBets] insertedId:', insertedId);
-    if (insertedId == null) {
-      console.error('[useTrackedBets] insert succeeded but id is null — check user_bets.id default');
-      return false;
-    }
+    const insertedId = (data as any)?.id;
     await fetchBets();
-    return insertedId as number;
+    // Return ID if available, otherwise return -1 to signal success
+    return insertedId != null ? (insertedId as number) : -1;
   };
 
   const updateResult = async (id: number, result: string) => {
     if (!user) return;
-    await supabase
+    const { error } = await supabase
       .from('user_bets')
       .update({ result } as any)
       .eq('id', id as any)
       .eq('user_id', user.id);
+    if (error) {
+      console.error('[useTrackedBets] updateResult error', error);
+      toast.error('Failed to update bet result');
+    }
     await fetchBets();
   };
 
@@ -161,11 +171,15 @@ export function useTrackedBets() {
       }
     }
 
-    await supabase
+    const { error: gradeError } = await supabase
       .from('user_bets')
       .update(payload as any)
       .eq('id', id as any)
       .eq('user_id', user.id);
+    if (gradeError) {
+      console.error('[useTrackedBets] gradeBet error', gradeError);
+      toast.error('Failed to grade bet');
+    }
     await fetchBets();
 
     // Return profit so caller can adjust bankroll

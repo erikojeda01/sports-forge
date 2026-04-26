@@ -388,6 +388,15 @@ export default function FilmRoom() {
 
   return (
     <div className="space-y-5 max-w-[1800px]">
+      {/* Coming Soon Banner */}
+      <div className="bg-primary/5 border border-primary/20 rounded-lg px-4 py-3 flex items-center gap-3">
+        <Film className="h-4 w-4 text-primary shrink-0" />
+        <div>
+          <p className="text-sm font-semibold text-primary">Coming Soon</p>
+          <p className="text-[11px] text-muted-foreground">Film Room is under active development. Browse the interface preview below — video import, AI analysis, and clip extraction are launching soon.</p>
+        </div>
+      </div>
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

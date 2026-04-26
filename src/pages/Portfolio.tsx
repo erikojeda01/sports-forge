@@ -5,12 +5,15 @@ import {
 } from 'recharts';
 import {
   Briefcase, AlertTriangle, Shield, TrendingUp, ChevronRight,
-  Layers, Users, Target, Zap, CircleDot, Info, ArrowUpRight, ArrowDownRight,
+  Layers, Users, Target, Zap, CircleDot, Info, ArrowUpRight, ArrowDownRight, Loader,
 } from 'lucide-react';
 import { HelpTip } from '@/components/HelpTip';
 import { cn } from '@/lib/utils';
+import { useTrackedBets } from '@/hooks/use-tracked-bets';
+import { useBankroll } from '@/hooks/use-bankroll';
+import { useAuth } from '@/hooks/use-auth';
 
-/* ── mock portfolio data ── */
+/* ── transformed bet interface for display ── */
 
 interface OpenBet {
   id: string;
@@ -19,7 +22,7 @@ interface OpenBet {
   game: string;
   sport: string;
   propType: string;
-  side: 'over' | 'under';
+  side: 'over' | 'under' | string;
   line: number;
   currentLine: number;
   odds: number;
@@ -30,18 +33,6 @@ interface OpenBet {
   confidence: number;
   potentialPayout: number;
 }
-
-const openBets: OpenBet[] = [
-  { id: '1', player: 'Aaron Judge', team: 'NYY', game: 'NYY @ BOS', sport: 'MLB', propType: 'Total Bases', side: 'over', line: 1.5, currentLine: 1.5, odds: -130, stake: 65, units: 1.3, sportsbook: 'FanDuel', edge: 8.2, confidence: 78, potentialPayout: 115 },
-  { id: '2', player: 'Framber Valdez', team: 'HOU', game: 'HOU @ TEX', sport: 'MLB', propType: 'Strikeouts', side: 'over', line: 5.5, currentLine: 5.5, odds: -115, stake: 50, units: 1.0, sportsbook: 'BetMGM', edge: 7.1, confidence: 74, potentialPayout: 93 },
-  { id: '3', player: 'Jayson Tatum', team: 'BOS', game: 'BOS @ MIA', sport: 'NBA', propType: 'Points', side: 'over', line: 27.5, currentLine: 28.5, odds: -110, stake: 55, units: 1.1, sportsbook: 'DraftKings', edge: 5.4, confidence: 69, potentialPayout: 105 },
-  { id: '4', player: 'Jaylen Brown', team: 'BOS', game: 'BOS @ MIA', sport: 'NBA', propType: 'Points', side: 'over', line: 22.5, currentLine: 22.5, odds: -115, stake: 50, units: 1.0, sportsbook: 'FanDuel', edge: 4.8, confidence: 65, potentialPayout: 93 },
-  { id: '5', player: 'Aaron Judge', team: 'NYY', game: 'NYY @ BOS', sport: 'MLB', propType: 'Hits', side: 'over', line: 1.5, currentLine: 1.5, odds: +130, stake: 40, units: 0.8, sportsbook: 'Caesars', edge: 5.1, confidence: 64, potentialPayout: 92 },
-  { id: '6', player: 'Shota Imanaga', team: 'CHC', game: 'CHC @ MIL', sport: 'MLB', propType: 'Strikeouts', side: 'over', line: 6.5, currentLine: 6.5, odds: +105, stake: 50, units: 1.0, sportsbook: 'FanDuel', edge: 6.9, confidence: 72, potentialPayout: 102 },
-];
-
-const BANKROLL = 5000;
-const SESSION_MAX_EXPOSURE = 750;
 
 /* ── helpers ── */
 
@@ -137,13 +128,59 @@ const riskBg = { green: 'bg-positive/10', yellow: 'bg-caution/10', red: 'bg-nega
 /* ── component ── */
 
 export default function Portfolio() {
+  const { user, loading: authLoading } = useAuth();
+  const { bets: allBets, loading: betsLoading } = useTrackedBets();
+  const { settings } = useBankroll();
   const [groupMode, setGroupMode] = useState<GroupMode>('sport');
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
 
+  // Filter to open bets only
+  const trackedOpenBets = allBets.filter(b => b.result === 'open');
+
+  // Transform TrackedBet to OpenBet for display
+  const openBets: OpenBet[] = trackedOpenBets.map(b => {
+    const stake = b.dollar_amount ?? 0;
+    const units = b.unit_amount ?? (stake > 0 ? stake / 10 : 0); // default unit size = 10
+    const odds = b.odds ?? 0;
+    let potentialPayout = 0;
+    if (odds > 0 && stake > 0) {
+      potentialPayout = stake + (stake * (odds / 100));
+    } else if (odds < 0 && stake > 0) {
+      potentialPayout = stake + (stake * (100 / Math.abs(odds)));
+    }
+
+    // Extract sport from game string if possible (e.g., "NYY @ BOS" -> "MLB")
+    // For now, we'll use a simple heuristic based on team
+    const sport = 'N/A'; // Will be inferred or use market type
+
+    return {
+      id: String(b.id ?? ''),
+      player: b.player_name ?? 'Unknown',
+      team: b.team ?? 'N/A',
+      game: b.game ?? 'N/A',
+      sport,
+      propType: b.market ?? 'N/A',
+      side: (b.side ?? 'N/A') as any,
+      line: b.line ?? 0,
+      currentLine: b.line ?? 0, // We don't track line movement in live data
+      odds,
+      stake,
+      units,
+      sportsbook: b.sportsbook ?? 'Unknown',
+      edge: b.edge_pct ?? 0,
+      confidence: Math.round((b.edge_pct ?? 0) + 50), // Simple confidence estimate
+      potentialPayout: Math.round(potentialPayout * 100) / 100,
+    };
+  });
+
+  // Bankroll calculation
+  const currentBankroll = settings?.current_bankroll ?? 5000;
+  const sessionMaxExposure = currentBankroll * 0.15; // 15% of bankroll
+
   const totalStake = sumStake(openBets);
   const totalPayout = openBets.reduce((s, b) => s + b.potentialPayout, 0);
-  const bankrollPct = (totalStake / BANKROLL) * 100;
-  const sessionRemaining = SESSION_MAX_EXPOSURE - totalStake;
+  const bankrollPct = (totalStake / currentBankroll) * 100;
+  const sessionRemaining = sessionMaxExposure - totalStake;
   const correlations = detectCorrelations(openBets);
 
   const grouped = groupBy(openBets, GROUP_CONFIG[groupMode].key);
@@ -156,6 +193,50 @@ export default function Portfolio() {
   const barData = Object.entries(grouped)
     .map(([name, bets]) => ({ name, units: bets.reduce((s, b) => s + b.units, 0), dollars: sumStake(bets) }))
     .sort((a, b) => b.dollars - a.dollars);
+
+  // Loading and auth states
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader className="h-6 w-6 text-muted-foreground animate-spin" />
+        <p className="ml-2 text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="bg-card border border-border rounded-lg p-6 text-center">
+        <p className="text-muted-foreground">Please sign in to view your portfolio.</p>
+      </div>
+    );
+  }
+
+  if (betsLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader className="h-6 w-6 text-muted-foreground animate-spin" />
+        <p className="ml-2 text-muted-foreground">Loading bets...</p>
+      </div>
+    );
+  }
+
+  if (openBets.length === 0) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">Portfolio & Exposure</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">Real-time view of active risk allocation</p>
+          </div>
+          <HelpTip term="portfolioExposure" />
+        </div>
+        <div className="bg-card border border-border rounded-lg p-6 text-center">
+          <p className="text-muted-foreground">No open bets yet. Start tracking your positions.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -171,10 +252,10 @@ export default function Portfolio() {
       {/* ── Summary Cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {[
-          { label: 'Total Exposure', value: `$${totalStake}`, sub: `${bankrollPct.toFixed(1)}% of bankroll`, icon: Briefcase, color: bankrollPct > 15 ? 'text-caution' : 'text-primary' },
-          { label: 'Open Bets', value: String(openBets.length), sub: `${(totalStake / openBets.length).toFixed(0)} avg stake`, icon: Layers, color: 'text-foreground' },
-          { label: 'Potential Payout', value: `$${totalPayout}`, sub: `${((totalPayout / totalStake - 1) * 100).toFixed(0)}% return`, icon: TrendingUp, color: 'text-positive' },
-          { label: 'Session Remaining', value: sessionRemaining > 0 ? `$${sessionRemaining}` : '$0', sub: sessionRemaining > 0 ? `${((sessionRemaining / SESSION_MAX_EXPOSURE) * 100).toFixed(0)}% capacity` : 'Limit reached', icon: Shield, color: sessionRemaining <= 0 ? 'text-negative' : sessionRemaining < 200 ? 'text-caution' : 'text-positive' },
+          { label: 'Total Exposure', value: `$${totalStake.toFixed(0)}`, sub: `${bankrollPct.toFixed(1)}% of bankroll`, icon: Briefcase, color: bankrollPct > 15 ? 'text-caution' : 'text-primary' },
+          { label: 'Open Bets', value: String(openBets.length), sub: `${openBets.length > 0 ? (totalStake / openBets.length).toFixed(0) : '0'} avg stake`, icon: Layers, color: 'text-foreground' },
+          { label: 'Potential Payout', value: `$${totalPayout.toFixed(0)}`, sub: totalStake > 0 ? `${((totalPayout / totalStake - 1) * 100).toFixed(0)}% return` : '0%', icon: TrendingUp, color: 'text-positive' },
+          { label: 'Session Remaining', value: sessionRemaining > 0 ? `$${sessionRemaining.toFixed(0)}` : '$0', sub: sessionRemaining > 0 ? `${((sessionRemaining / sessionMaxExposure) * 100).toFixed(0)}% capacity` : 'Limit reached', icon: Shield, color: sessionRemaining <= 0 ? 'text-negative' : sessionRemaining < 200 ? 'text-caution' : 'text-positive' },
           { label: 'Correlations', value: String(correlations.length), sub: correlations.filter(c => c.severity === 'high').length > 0 ? 'High risk detected' : 'Manageable', icon: AlertTriangle, color: correlations.filter(c => c.severity === 'high').length > 0 ? 'text-negative' : 'text-muted-foreground' },
         ].map(card => (
           <div key={card.label} className="bg-card border border-border rounded-lg p-3">
@@ -383,9 +464,9 @@ export default function Portfolio() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             { label: 'Bankroll Risk', value: `${bankrollPct.toFixed(1)}%`, desc: bankrollPct > 15 ? 'Above recommended 15% limit' : 'Within safe range', risk: bankrollPct > 15 ? 'red' as const : bankrollPct > 10 ? 'yellow' as const : 'green' as const },
-            { label: 'Max Single Game', value: (() => { const byGame = groupBy(openBets, b => b.game); const max = Math.max(...Object.values(byGame).map(g => sumStake(g))); return `${((max / totalStake) * 100).toFixed(0)}%`; })(), desc: 'Concentration in highest game', risk: (() => { const byGame = groupBy(openBets, b => b.game); const max = Math.max(...Object.values(byGame).map(g => sumStake(g))); return (max / totalStake) > 0.4 ? 'red' as const : (max / totalStake) > 0.25 ? 'yellow' as const : 'green' as const; })() },
-            { label: 'Max Single Player', value: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = Math.max(...Object.values(byPlayer).map(g => sumStake(g))); return `${((max / totalStake) * 100).toFixed(0)}%`; })(), desc: 'Concentration in highest player', risk: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = Math.max(...Object.values(byPlayer).map(g => sumStake(g))); return (max / totalStake) > 0.35 ? 'red' as const : (max / totalStake) > 0.2 ? 'yellow' as const : 'green' as const; })() },
-            { label: 'Avg Confidence', value: `${(openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length).toFixed(0)}`, desc: 'Weighted avg across positions', risk: (openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length) >= 70 ? 'green' as const : 'yellow' as const },
+            { label: 'Max Single Game', value: (() => { const byGame = groupBy(openBets, b => b.game); const max = totalStake > 0 ? Math.max(...Object.values(byGame).map(g => sumStake(g))) : 0; return totalStake > 0 ? `${((max / totalStake) * 100).toFixed(0)}%` : '0%'; })(), desc: 'Concentration in highest game', risk: (() => { const byGame = groupBy(openBets, b => b.game); const max = totalStake > 0 ? Math.max(...Object.values(byGame).map(g => sumStake(g))) : 0; return totalStake > 0 ? ((max / totalStake) > 0.4 ? 'red' as const : (max / totalStake) > 0.25 ? 'yellow' as const : 'green' as const) : 'green' as const; })() },
+            { label: 'Max Single Player', value: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = totalStake > 0 ? Math.max(...Object.values(byPlayer).map(g => sumStake(g))) : 0; return totalStake > 0 ? `${((max / totalStake) * 100).toFixed(0)}%` : '0%'; })(), desc: 'Concentration in highest player', risk: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = totalStake > 0 ? Math.max(...Object.values(byPlayer).map(g => sumStake(g))) : 0; return totalStake > 0 ? ((max / totalStake) > 0.35 ? 'red' as const : (max / totalStake) > 0.2 ? 'yellow' as const : 'green' as const) : 'green' as const; })() },
+            { label: 'Avg Confidence', value: `${openBets.length > 0 ? (openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length).toFixed(0) : '0'}`, desc: 'Weighted avg across positions', risk: openBets.length > 0 && (openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length) >= 70 ? 'green' as const : 'yellow' as const },
           ].map(item => (
             <div key={item.label} className={cn('rounded-md p-3 border', riskBg[item.risk], item.risk === 'red' ? 'border-negative/20' : item.risk === 'yellow' ? 'border-caution/20' : 'border-positive/20')}>
               <p className="text-[10px] text-muted-foreground">{item.label}</p>
