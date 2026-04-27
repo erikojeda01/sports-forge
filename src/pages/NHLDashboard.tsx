@@ -119,7 +119,7 @@ export default function NHLDashboard() {
   const filteredSkaters = propFilter === 'All' ? skaterProps : skaterProps.filter(p => p.prop === propFilter);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const NHL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nhl-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const openWhyNHL = (p: { player: string; team: string; prop: string; side: 'over' | 'under'; line: number; bestBook: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number }) => {
     setWhyData({
@@ -152,7 +152,7 @@ export default function NHLDashboard() {
           <DbAlertsPanel sportKey="icehockey_nhl" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={NHL_WEBHOOK_URL} sportLabel="NHL" />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="icehockey_nhl" />
       </div>
 
       {/* Best Edges */}

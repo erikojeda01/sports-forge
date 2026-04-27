@@ -6,8 +6,9 @@ import { toast } from 'sonner';
 import { AddBetDialog } from './AddBetDialog';
 import { useTrackedBets, type NewBetInput } from '@/hooks/use-tracked-bets';
 import { classifyEdge, formatStake } from '@/lib/rules-engine';
+import { supabase } from '@/integrations/supabase/client';
 
-interface OddsGameRaw {
+export interface OddsGameRaw {
   game_id: string;
   sport_key?: string;
   commence_time: string;
@@ -33,7 +34,7 @@ interface OddsGameRaw {
 
 type EdgeFilter = 'all' | 1 | 2 | 3;
 
-const NBA_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nba-odds-read-v1';
+const TRACKED_BOOKS = ['fanduel', 'draftkings', 'betmgm'];
 
 const EDGE_FILTERS: { label: string; value: EdgeFilter }[] = [
   { label: 'All', value: 'all' },
@@ -42,50 +43,139 @@ const EDGE_FILTERS: { label: string; value: EdgeFilter }[] = [
   { label: '≥3%', value: 3 },
 ];
 
-function parseNum(val: unknown): number | undefined {
-  if (typeof val === 'number' && Number.isFinite(val)) return val;
-  if (typeof val === 'string') {
-    const n = Number(val);
-    if (Number.isFinite(n)) return n;
-  }
-  return undefined;
+/* ─── Edge Calculation Utilities ─── */
+
+function americanToImpliedProb(odds: number): number {
+  if (odds > 0) return 100 / (odds + 100);
+  return Math.abs(odds) / (Math.abs(odds) + 100);
 }
 
-function normalizeText(val: unknown, fallback = ''): string {
-  return typeof val === 'string' ? val : fallback;
+function normalizeProbabilities(homeProb: number, awayProb: number): { home: number; away: number } {
+  const total = homeProb + awayProb;
+  if (total === 0) return { home: 0.5, away: 0.5 };
+  return { home: homeProb / total, away: awayProb / total };
 }
 
-function normalizeConfidence(val: unknown): string | number | undefined {
-  return typeof val === 'string' || typeof val === 'number' ? val : undefined;
-}
-
-function normalizeGame(raw: unknown, index: number): OddsGameRaw {
-  const g = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  return {
-    game_id:
-      normalizeText(g.game_id) ||
-      `${normalizeText(g.away_team, 'away')}-${normalizeText(g.home_team, 'home')}-${normalizeText(g.commence_time, String(index))}`,
-    sport_key: normalizeText(g.sport_key || g.sports_key) || undefined,
-    commence_time: normalizeText(g.commence_time),
-    home_team: normalizeText(g.home_team, 'Home team'),
-    away_team: normalizeText(g.away_team, 'Away team'),
-    best_home_moneyline: parseNum(g.best_home_moneyline),
-    best_home_moneyline_book: normalizeText(g.best_home_moneyline_book) || undefined,
-    best_away_moneyline: parseNum(g.best_away_moneyline),
-    best_away_moneyline_book: normalizeText(g.best_away_moneyline_book) || undefined,
-    best_home_implied_pct: parseNum(g.best_home_implied_pct),
-    best_away_implied_pct: parseNum(g.best_away_implied_pct),
-    model_home_pct: parseNum(g.model_home_pct),
-    model_away_pct: parseNum(g.model_away_pct),
-    home_edge_pct: parseNum(g.home_edge_pct),
-    away_edge_pct: parseNum(g.away_edge_pct),
-    recommendation: normalizeText(g.recommendation) || undefined,
-    confidence: normalizeConfidence(g.confidence),
-    best_home_spread: parseNum(g.best_home_spread),
-    best_home_spread_book: normalizeText(g.best_home_spread_book) || undefined,
-    best_away_spread: parseNum(g.best_away_spread),
-    best_away_spread_book: normalizeText(g.best_away_spread_book) || undefined,
+function getHomeAdvantageBySport(sportKey: string): number {
+  const advantages: Record<string, number> = {
+    'basketball_nba': 0.015, 'baseball_mlb': 0.010, 'icehockey_nhl': 0.010,
+    'americanfootball_nfl': 0.012, 'americanfootball_ncaaf': 0.015,
+    'basketball_ncaab': 0.015, 'soccer_epl': 0.012, 'soccer_spain_la_liga': 0.012,
   };
+  return advantages[sportKey] ?? 0.010;
+}
+
+function betterMoneyline(a: number | null, b: number | null): number | null {
+  if (a === null && b === null) return null;
+  if (a === null) return b;
+  if (b === null) return a;
+  const implA = americanToImpliedProb(a);
+  const implB = americanToImpliedProb(b);
+  return implA <= implB ? a : b;
+}
+
+function betterSpread(a: number | null, b: number | null): number | null {
+  if (a === null && b === null) return null;
+  if (a === null) return b;
+  if (b === null) return a;
+  return a >= b ? a : b;
+}
+
+function classifyEdgePct(edgePct: number): { recommendation: string; confidence: string } {
+  if (edgePct >= 5) return { recommendation: 'Strong Edge — Play', confidence: 'High' };
+  if (edgePct >= 3) return { recommendation: 'Playable Edge', confidence: 'Medium-High' };
+  if (edgePct >= 1.5) return { recommendation: 'Small Edge — Consider', confidence: 'Medium' };
+  return { recommendation: 'No Edge', confidence: 'Low' };
+}
+
+/** Process raw odds_snapshots rows into OddsGameRaw format with edge calculations */
+function processSnapshotsToGames(rows: any[], sportKey: string): OddsGameRaw[] {
+  const gameMap = new Map<string, any[]>();
+  for (const row of rows) {
+    const list = gameMap.get(row.game_id) || [];
+    list.push(row);
+    gameMap.set(row.game_id, list);
+  }
+
+  const games: OddsGameRaw[] = [];
+
+  for (const [gameId, snapshots] of gameMap) {
+    const first = snapshots[0];
+    let bestHomeML: number | null = null;
+    let bestAwayML: number | null = null;
+    let bestHomeBook = '';
+    let bestAwayBook = '';
+    let bestHomeSpread: number | null = null;
+    let bestAwaySpread: number | null = null;
+    let bestHomeSpreadBook = '';
+    let bestAwaySpreadBook = '';
+
+    for (const snap of snapshots) {
+      const bookName = snap.bookmaker ?? '';
+      const isTracked = TRACKED_BOOKS.some(b => bookName.toLowerCase().includes(b));
+
+      // Best moneylines
+      const prevHome = bestHomeML;
+      bestHomeML = betterMoneyline(bestHomeML, snap.moneyline_home);
+      if (bestHomeML !== prevHome) bestHomeBook = bookName;
+
+      const prevAway = bestAwayML;
+      bestAwayML = betterMoneyline(bestAwayML, snap.moneyline_away);
+      if (bestAwayML !== prevAway) bestAwayBook = bookName;
+
+      // Best spreads
+      const prevHS = bestHomeSpread;
+      bestHomeSpread = betterSpread(bestHomeSpread, snap.spread_home);
+      if (bestHomeSpread !== prevHS) bestHomeSpreadBook = bookName;
+
+      const prevAS = bestAwaySpread;
+      bestAwaySpread = betterSpread(bestAwaySpread, snap.spread_away);
+      if (bestAwaySpread !== prevAS) bestAwaySpreadBook = bookName;
+    }
+
+    if (bestHomeML === null || bestAwayML === null) continue;
+
+    // Calculate edge
+    const rawHomeProb = americanToImpliedProb(bestHomeML);
+    const rawAwayProb = americanToImpliedProb(bestAwayML);
+    const norm = normalizeProbabilities(rawHomeProb, rawAwayProb);
+
+    const homeAdv = getHomeAdvantageBySport(sportKey);
+    const modelHome = Math.min(norm.home + homeAdv, 0.95);
+    const modelAway = Math.max(norm.away - homeAdv, 0.05);
+
+    const homeEdge = Math.max((modelHome - norm.home) * 100, (modelHome - rawHomeProb) * 100);
+    const awayEdge = Math.max((modelAway - norm.away) * 100, (modelAway - rawAwayProb) * 100);
+
+    const bestEdge = Math.max(homeEdge, awayEdge);
+    const edgeClass = classifyEdgePct(bestEdge);
+
+    games.push({
+      game_id: gameId,
+      sport_key: sportKey,
+      commence_time: first.commence_time,
+      home_team: first.home_team,
+      away_team: first.away_team,
+      best_home_moneyline: bestHomeML,
+      best_home_moneyline_book: bestHomeBook,
+      best_away_moneyline: bestAwayML,
+      best_away_moneyline_book: bestAwayBook,
+      best_home_implied_pct: Math.round(norm.home * 1000) / 10,
+      best_away_implied_pct: Math.round(norm.away * 1000) / 10,
+      model_home_pct: Math.round(modelHome * 1000) / 10,
+      model_away_pct: Math.round(modelAway * 1000) / 10,
+      home_edge_pct: Math.round(homeEdge * 100) / 100,
+      away_edge_pct: Math.round(awayEdge * 100) / 100,
+      recommendation: edgeClass.recommendation,
+      confidence: edgeClass.confidence,
+      best_home_spread: bestHomeSpread,
+      best_home_spread_book: bestHomeSpreadBook,
+      best_away_spread: bestAwaySpread,
+      best_away_spread_book: bestAwaySpreadBook,
+    });
+  }
+
+  return games;
 }
 
 function maxEdge(game: OddsGameRaw): number {
@@ -108,11 +198,13 @@ function formatPct(val: number | undefined) {
 
 interface LiveOddsPanelProps {
   onGamesLoaded?: (games: OddsGameRaw[]) => void;
+  /** @deprecated Use sportKey instead */
   webhookUrl?: string;
   sportLabel?: string;
+  sportKey?: string;
 }
 
-export function LiveOddsPanel({ onGamesLoaded, webhookUrl = NBA_WEBHOOK_URL, sportLabel = 'NBA' }: LiveOddsPanelProps = {}) {
+export function LiveOddsPanel({ onGamesLoaded, sportLabel = 'NBA', sportKey = 'basketball_nba' }: LiveOddsPanelProps) {
   const [games, setGames] = useState<OddsGameRaw[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,16 +222,25 @@ export function LiveOddsPanel({ onGamesLoaded, webhookUrl = NBA_WEBHOOK_URL, spo
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(webhookUrl);
-      if (!res.ok) throw new Error(`Request failed (${res.status})`);
-      const data = await res.json();
-      console.log('[LiveOddsPanel] raw JSON response', data);
-      const rawList = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : [];
-      const normalized = rawList.map((game, index) => normalizeGame(game, index));
-      normalized.forEach((g, i) => console.log(`[LiveOddsPanel] normalized game[${i}]`, JSON.parse(JSON.stringify(g))));
-      setGames(normalized);
+      // Read from Supabase odds_snapshots (populated by pull-odds edge function)
+      const { data, error: dbErr } = await (supabase
+        .from('odds_snapshots' as any)
+        .select('*')
+        .eq('sports_key', sportKey)
+        .order('commence_time', { ascending: true }) as any);
+
+      if (dbErr) throw new Error(dbErr.message);
+
+      const rows = (data ?? []) as any[];
+      console.log(`[LiveOddsPanel] fetched ${rows.length} snapshot rows for ${sportKey}`);
+
+      // Process snapshots into games with edge calculations
+      const processed = processSnapshotsToGames(rows, sportKey);
+      console.log(`[LiveOddsPanel] processed ${processed.length} games`);
+
+      setGames(processed);
       setFetched(true);
-      onGamesLoaded?.(normalized);
+      onGamesLoaded?.(processed);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to fetch odds');
     } finally {

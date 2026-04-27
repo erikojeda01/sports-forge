@@ -400,7 +400,7 @@ export default function NBADashboard() {
           <DbAlertsPanel sportKey="basketball_nba" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="basketball_nba" />
       </div>
 
       {/* Best Edges */}

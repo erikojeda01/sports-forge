@@ -207,7 +207,7 @@ export default function NFLDashboard() {
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const NFL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/nfl-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const openWhyNFL = (p: { player: string; team: string; prop: string; side: 'over' | 'under'; line: number; book: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number; reasonsFor: string[]; reasonsAgainst: string[]; flags: string[] }) => {
     setWhyData({
@@ -240,7 +240,7 @@ export default function NFLDashboard() {
           <DbAlertsPanel sportKey="americanfootball_nfl" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={NFL_WEBHOOK_URL} sportLabel="NFL" />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="americanfootball_nfl" />
       </div>
 
       {/* Best Edges */}

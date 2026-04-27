@@ -113,7 +113,7 @@ export default function NCAABDashboard() {
   const propTypes = ['All', 'Points', 'Rebounds', 'Assists', 'PRA'];
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const NCAAB_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/ncaab-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const openWhyNCAAB = (p: { player: string; team?: string; prop: string; side: string; line: number; model: number; edge: number; confidence: number; risk: string; book: string; simHit?: number; reasonsFor?: string[]; reasonsAgainst?: string[] }) => {
     setWhyData({
@@ -151,7 +151,7 @@ export default function NCAABDashboard() {
           <DbAlertsPanel sportKey="basketball_ncaab" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={NCAAB_WEBHOOK_URL} sportLabel="NCAAB" />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="basketball_ncaab" />
       </div>
 
       {/* Game Slate */}

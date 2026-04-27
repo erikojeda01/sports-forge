@@ -113,7 +113,7 @@ export default function NCAAFDashboard() {
   const propTypes = ['All', 'Pass Yards', 'Rush Yards', 'Rec Yards', 'TDs'];
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const NCAAF_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/ncaaf-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const openWhyNCAAF = (p: { player: string; team?: string; prop: string; side: string; line: number; model: number; edge: number; confidence: number; risk: string; book: string; simHit?: number; reasonsFor?: string[]; reasonsAgainst?: string[] }) => {
     setWhyData({
@@ -152,7 +152,7 @@ export default function NCAAFDashboard() {
           <DbAlertsPanel sportKey="americanfootball_ncaaf" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={NCAAF_WEBHOOK_URL} sportLabel="NCAAF" />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="americanfootball_ncaaf" />
       </div>
 
       {/* Game Slate */}

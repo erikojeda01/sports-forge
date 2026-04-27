@@ -113,7 +113,7 @@ export default function CollegeBaseballDashboard() {
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const CBALL_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/college-baseball-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const openWhyCBB = (p: { player: string; prop: string; side: string; line: number; model: number; edge: number; confidence: number; risk: string; book: string; simHit?: number }) => {
     setWhyData({
@@ -151,7 +151,7 @@ export default function CollegeBaseballDashboard() {
           <DbAlertsPanel sportKey="baseball_ncaa" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={CBALL_WEBHOOK_URL} sportLabel="College Baseball" />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="baseball_college" />
       </div>
 
       {/* Game Slate */}

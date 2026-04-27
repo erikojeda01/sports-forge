@@ -81,7 +81,7 @@ export function SystemStatus({ lastRefresh }: { lastRefresh: number | null }) {
   const workflows = [
     {
       name: 'Odds Ingest',
-      desc: 'n8n webhook → normalize → display',
+      desc: 'Supabase Edge Function → process → display',
       status: feedOk ? (isRecent ? 'operational' : 'degraded') : 'inactive',
     },
     {

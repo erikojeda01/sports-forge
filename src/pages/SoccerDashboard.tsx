@@ -113,7 +113,7 @@ export default function SoccerDashboard() {
   const filteredMatches = leagueFilter === 'All' ? matches : matches.filter(m => m.league === leagueFilter);
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const SOCCER_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/soccer-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const openWhySoccer = (p: { player: string; club: string; prop: string; side: 'over' | 'under'; line: number; bestBook: string; model: number; edge: number; confidence: number; risk: 'low' | 'medium' | 'high'; recommendation: 'strong' | 'lean' | 'pass'; overHit: number }) => {
     setWhyData({
@@ -151,7 +151,7 @@ export default function SoccerDashboard() {
           <DbAlertsPanel sportKey="soccer" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        <LiveOddsPanel onGamesLoaded={processGames} webhookUrl={SOCCER_WEBHOOK_URL} sportLabel="Soccer" />
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="soccer_epl" />
       </div>
 
       {/* Best Edges */}

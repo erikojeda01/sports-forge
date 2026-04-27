@@ -1,0 +1,546 @@
+/**
+ * pull-odds — Supabase Edge Function (3-Stage Pipeline)
+ *
+ * Replaces ALL n8n workflows in a single function:
+ *   Stage 1: Fetch odds from The Odds API → save to odds_snapshots
+ *   Stage 2: Process edges (best lines, implied prob, model edge) → save to scored_edges
+ *   Stage 3: Generate alerts for actionable edges → save to alerts
+ *
+ * Can be triggered by:
+ *   - pg_cron (scheduled, e.g. every hour)
+ *   - Manual POST request
+ *
+ * POST body (optional): { sports: ["basketball_nba"] }  — pull specific sports only
+ * If no body, pulls ALL sports.
+ *
+ * Environment variables:
+ *   ODDS_API_KEY             — from the-odds-api.com
+ *   SUPABASE_URL             (auto-provided)
+ *   SUPABASE_SERVICE_ROLE_KEY (auto-provided)
+ */
+
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+/* ─── Sports Configuration ─── */
+
+const ALL_SPORTS = [
+  { key: 'basketball_nba', name: 'NBA' },
+  { key: 'baseball_mlb', name: 'MLB' },
+  { key: 'icehockey_nhl', name: 'NHL' },
+  { key: 'soccer_epl', name: 'EPL' },
+  { key: 'soccer_spain_la_liga', name: 'La Liga' },
+  { key: 'basketball_ncaab', name: 'NCAAB' },
+  { key: 'americanfootball_ncaaf', name: 'NCAAF' },
+];
+
+const TRACKED_BOOKS = ['FanDuel', 'DraftKings', 'BetMGM'];
+
+const ODDS_API_BASE = 'https://api.the-odds-api.com/v4/sports';
+
+/* ─── Types ─── */
+
+interface OddsOutcome {
+  name: string;
+  price: number;
+  point?: number;
+}
+
+interface OddsMarket {
+  key: string;
+  outcomes: OddsOutcome[];
+}
+
+interface OddsBookmaker {
+  key: string;
+  title: string;
+  markets: OddsMarket[];
+}
+
+interface OddsGame {
+  id: string;
+  sport_key: string;
+  commence_time: string;
+  home_team: string;
+  away_team: string;
+  bookmakers: OddsBookmaker[];
+}
+
+interface ProcessedEdge {
+  game_id: string;
+  sport_key: string;
+  commence_time: string;
+  home_team: string;
+  away_team: string;
+  side: string;
+  team: string;
+  market: string;
+  moneyline: number;
+  implied_pct: number;
+  model_pct: number;
+  edge_pct: number;
+  recommendation: string;
+  confidence: string;
+  best_book: string;
+  spread_home: number | null;
+  spread_away: number | null;
+}
+
+/* ─── Edge Detection Utilities (from n8n Code nodes) ─── */
+
+/** Convert American odds to implied probability */
+function americanToImpliedProb(odds: number): number {
+  if (odds > 0) return 100 / (odds + 100);
+  return Math.abs(odds) / (Math.abs(odds) + 100);
+}
+
+/** Normalize two probabilities to sum to 1 */
+function normalizeProbabilities(homeProb: number, awayProb: number): { home: number; away: number } {
+  const total = homeProb + awayProb;
+  if (total === 0) return { home: 0.5, away: 0.5 };
+  return { home: homeProb / total, away: awayProb / total };
+}
+
+/** Get home advantage adjustment by sport */
+function getHomeAdvantageBySport(sportKey: string): number {
+  const advantages: Record<string, number> = {
+    'basketball_nba': 0.015,        // +1.5%
+    'baseball_mlb': 0.010,          // +1.0%
+    'icehockey_nhl': 0.010,         // +1.0%
+    'americanfootball_nfl': 0.012,  // +1.2%
+    'americanfootball_ncaaf': 0.015,// +1.5%
+    'basketball_ncaab': 0.015,      // +1.5%
+    'soccer_epl': 0.012,            // +1.2%
+    'soccer_spain_la_liga': 0.012,  // +1.2%
+  };
+  return advantages[sportKey] ?? 0.010;
+}
+
+/** Compare moneylines — returns the better (higher payout) one */
+function betterMoneyline(a: number | null, b: number | null): number | null {
+  if (a === null && b === null) return null;
+  if (a === null) return b;
+  if (b === null) return a;
+  // Higher positive = better payout; less negative = better payout
+  // Compare by implied probability: lower implied prob = better for bettor
+  const implA = americanToImpliedProb(a);
+  const implB = americanToImpliedProb(b);
+  return implA <= implB ? a : b;
+}
+
+/** Compare spreads — returns the more favorable spread for home */
+function betterSpread(a: number | null, b: number | null): number | null {
+  if (a === null && b === null) return null;
+  if (a === null) return b;
+  if (b === null) return a;
+  // Higher spread = more points given = better for the team getting points
+  return a >= b ? a : b;
+}
+
+/** Classify edge tier and recommendation */
+function classifyEdge(edgePct: number): { recommendation: string; confidence: string } {
+  if (edgePct >= 5) return { recommendation: 'Strong Edge — Play', confidence: 'High' };
+  if (edgePct >= 3) return { recommendation: 'Playable Edge', confidence: 'Medium-High' };
+  if (edgePct >= 1.5) return { recommendation: 'Small Edge — Consider', confidence: 'Medium' };
+  return { recommendation: 'No Edge', confidence: 'Low' };
+}
+
+/* ─── Stage 2: Process Odds Snapshots into Edges ─── */
+
+function processOddsToEdges(
+  snapshots: any[],
+  sportKey: string,
+  sportName: string,
+): ProcessedEdge[] {
+  // Group snapshots by game_id
+  const gameMap = new Map<string, any[]>();
+  for (const snap of snapshots) {
+    const rows = gameMap.get(snap.game_id) || [];
+    rows.push(snap);
+    gameMap.set(snap.game_id, rows);
+  }
+
+  const edges: ProcessedEdge[] = [];
+
+  for (const [gameId, rows] of gameMap) {
+    const first = rows[0];
+    let bestHomeML: number | null = null;
+    let bestAwayML: number | null = null;
+    let bestHomeSpread: number | null = null;
+    let bestAwaySpread: number | null = null;
+    let bestHomeBook = '';
+    let bestAwayBook = '';
+
+    // Find best lines across tracked books
+    for (const row of rows) {
+      // Only consider tracked books for best line
+      const bookName = row.bookmaker ?? '';
+      const isTracked = TRACKED_BOOKS.some(b =>
+        bookName.toLowerCase().includes(b.toLowerCase())
+      );
+      if (!isTracked && TRACKED_BOOKS.length > 0) continue;
+
+      const prevBestHome = bestHomeML;
+      bestHomeML = betterMoneyline(bestHomeML, row.moneyline_home);
+      if (bestHomeML !== prevBestHome) bestHomeBook = bookName;
+
+      const prevBestAway = bestAwayML;
+      bestAwayML = betterMoneyline(bestAwayML, row.moneyline_away);
+      if (bestAwayML !== prevBestAway) bestAwayBook = bookName;
+
+      bestHomeSpread = betterSpread(bestHomeSpread, row.spread_home);
+      bestAwaySpread = betterSpread(bestAwaySpread, row.spread_away);
+    }
+
+    // If no tracked book lines found, use all available
+    if (bestHomeML === null || bestAwayML === null) {
+      for (const row of rows) {
+        const prevBestHome = bestHomeML;
+        bestHomeML = betterMoneyline(bestHomeML, row.moneyline_home);
+        if (bestHomeML !== prevBestHome) bestHomeBook = row.bookmaker ?? '';
+
+        const prevBestAway = bestAwayML;
+        bestAwayML = betterMoneyline(bestAwayML, row.moneyline_away);
+        if (bestAwayML !== prevBestAway) bestAwayBook = row.bookmaker ?? '';
+
+        bestHomeSpread = betterSpread(bestHomeSpread, row.spread_home);
+        bestAwaySpread = betterSpread(bestAwaySpread, row.spread_away);
+      }
+    }
+
+    if (bestHomeML === null || bestAwayML === null) continue;
+
+    // Calculate implied probabilities
+    const rawHomeProb = americanToImpliedProb(bestHomeML);
+    const rawAwayProb = americanToImpliedProb(bestAwayML);
+    const norm = normalizeProbabilities(rawHomeProb, rawAwayProb);
+
+    // Apply home advantage model
+    const homeAdvantage = getHomeAdvantageBySport(sportKey);
+    const modelHome = Math.min(norm.home + homeAdvantage, 0.95);
+    const modelAway = Math.max(norm.away - homeAdvantage, 0.05);
+
+    // Calculate edge percentages
+    const homeEdgePct = (modelHome - norm.home) * 100;
+    const awayEdgePct = (modelAway - norm.away) * 100;
+
+    // Note: home edge is always positive due to home advantage model
+    // We also check the raw edge: if implied prob is much lower than model
+    const rawHomeEdge = (modelHome - rawHomeProb) * 100;
+    const rawAwayEdge = (modelAway - rawAwayProb) * 100;
+
+    // Use the larger of the two edge calculations
+    const effectiveHomeEdge = Math.max(homeEdgePct, rawHomeEdge);
+    const effectiveAwayEdge = Math.max(awayEdgePct, rawAwayEdge);
+
+    const homeClass = classifyEdge(effectiveHomeEdge);
+    const awayClass = classifyEdge(effectiveAwayEdge);
+
+    // Home edge
+    if (effectiveHomeEdge >= 1.5) {
+      edges.push({
+        game_id: gameId,
+        sport_key: sportKey,
+        commence_time: first.commence_time,
+        home_team: first.home_team,
+        away_team: first.away_team,
+        side: 'home',
+        team: first.home_team,
+        market: 'h2h',
+        moneyline: bestHomeML,
+        implied_pct: Math.round(norm.home * 1000) / 10,
+        model_pct: Math.round(modelHome * 1000) / 10,
+        edge_pct: Math.round(effectiveHomeEdge * 100) / 100,
+        recommendation: homeClass.recommendation,
+        confidence: homeClass.confidence,
+        best_book: bestHomeBook,
+        spread_home: bestHomeSpread,
+        spread_away: bestAwaySpread,
+      });
+    }
+
+    // Away edge
+    if (effectiveAwayEdge >= 1.5) {
+      edges.push({
+        game_id: gameId,
+        sport_key: sportKey,
+        commence_time: first.commence_time,
+        home_team: first.home_team,
+        away_team: first.away_team,
+        side: 'away',
+        team: first.away_team,
+        market: 'h2h',
+        moneyline: bestAwayML,
+        implied_pct: Math.round(norm.away * 1000) / 10,
+        model_pct: Math.round(modelAway * 1000) / 10,
+        edge_pct: Math.round(effectiveAwayEdge * 100) / 100,
+        recommendation: awayClass.recommendation,
+        confidence: awayClass.confidence,
+        best_book: bestAwayBook,
+        spread_home: bestHomeSpread,
+        spread_away: bestAwaySpread,
+      });
+    }
+  }
+
+  return edges;
+}
+
+/* ─── Stage 3: Generate Alerts from Edges ─── */
+
+function generateAlerts(
+  edges: ProcessedEdge[],
+  sportName: string,
+): any[] {
+  const alerts: any[] = [];
+
+  for (const edge of edges) {
+    // Only alert on edges >= 0.5% (Tier A threshold from n8n)
+    if (edge.edge_pct < 0.5) continue;
+
+    const tier = edge.edge_pct >= 5 ? 'A'
+      : edge.edge_pct >= 3 ? 'A'
+      : edge.edge_pct >= 1.5 ? 'B'
+      : 'C';
+
+    const alertKey = `${edge.game_id}::${edge.side}::${edge.market}`;
+
+    alerts.push({
+      game_id: edge.game_id,
+      sport_key: edge.sport_key,
+      sport: sportName,
+      side: edge.side,
+      team: edge.team,
+      home_team: edge.home_team,
+      away_team: edge.away_team,
+      market: edge.market,
+      edge_pct: edge.edge_pct,
+      tier,
+      moneyline: edge.moneyline,
+      implied_pct: edge.implied_pct,
+      model_pct: edge.model_pct,
+      recommendation: edge.recommendation,
+      confidence: edge.confidence,
+      alert_key: alertKey,
+      status: 'new',
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  return alerts;
+}
+
+/* ─── Main handler ─── */
+
+Deno.serve(async (req) => {
+  try {
+    const apiKey = Deno.env.get('ODDS_API_KEY');
+    if (!apiKey) {
+      console.error('ODDS_API_KEY is not set');
+      return new Response(
+        JSON.stringify({ error: 'ODDS_API_KEY not configured' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    );
+
+    // Allow filtering to specific sports via POST body
+    let sportsToFetch = ALL_SPORTS;
+    try {
+      if (req.method === 'POST') {
+        const body = await req.json().catch(() => ({}));
+        if (body.sports && Array.isArray(body.sports)) {
+          sportsToFetch = ALL_SPORTS.filter(s => body.sports.includes(s.key));
+        }
+      }
+    } catch {
+      // No body or invalid JSON — fetch all sports
+    }
+
+    console.log(`Pipeline starting for ${sportsToFetch.length} sports: ${sportsToFetch.map(s => s.name).join(', ')}`);
+
+    const results: Record<string, { rows: number; edges: number; alerts: number; error?: string }> = {};
+    let totalRows = 0;
+    let totalEdges = 0;
+    let totalAlerts = 0;
+
+    for (const sport of sportsToFetch) {
+      try {
+        // ═══════════════════════════════════════════
+        // STAGE 1: Fetch from The Odds API
+        // ═══════════════════════════════════════════
+        const url = `${ODDS_API_BASE}/${sport.key}/odds?apiKey=${apiKey}&regions=us&markets=h2h,spreads&oddsFormat=american`;
+        console.log(`[Stage 1] Fetching ${sport.name}...`);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          const errText = await response.text();
+          console.error(`${sport.name} API error (${response.status}): ${errText}`);
+          results[sport.key] = { rows: 0, edges: 0, alerts: 0, error: `API ${response.status}` };
+          continue;
+        }
+
+        // Log remaining API requests
+        const remaining = response.headers.get('x-requests-remaining');
+        const used = response.headers.get('x-requests-used');
+        console.log(`${sport.name}: API requests used=${used}, remaining=${remaining}`);
+
+        const games: OddsGame[] = await response.json();
+
+        if (!games || games.length === 0) {
+          console.log(`${sport.name}: No games found`);
+          results[sport.key] = { rows: 0, edges: 0, alerts: 0 };
+          continue;
+        }
+
+        // Transform data (same logic as n8n Code node)
+        const rows: any[] = [];
+
+        for (const game of games) {
+          for (const bookmaker of game.bookmakers) {
+            if (!bookmaker.markets) continue;
+
+            const h2hMarket = bookmaker.markets.find(m => m.key === 'h2h');
+            const spreadsMarket = bookmaker.markets.find(m => m.key === 'spreads');
+
+            let moneylineHome: number | null = null;
+            let moneylineAway: number | null = null;
+            let spreadHome: number | null = null;
+            let spreadAway: number | null = null;
+
+            if (h2hMarket?.outcomes) {
+              for (const outcome of h2hMarket.outcomes) {
+                if (outcome.name === game.home_team) moneylineHome = outcome.price;
+                if (outcome.name === game.away_team) moneylineAway = outcome.price;
+              }
+            }
+
+            if (spreadsMarket?.outcomes) {
+              for (const outcome of spreadsMarket.outcomes) {
+                if (outcome.name === game.home_team) spreadHome = outcome.point ?? null;
+                if (outcome.name === game.away_team) spreadAway = outcome.point ?? null;
+              }
+            }
+
+            if (moneylineHome !== null && moneylineAway !== null) {
+              rows.push({
+                game_id: game.id,
+                sports_key: game.sport_key.trim(),
+                sport: sport.name,
+                commence_time: game.commence_time,
+                home_team: game.home_team,
+                away_team: game.away_team,
+                bookmaker: bookmaker.title ?? bookmaker.key,
+                market: 'h2h,spreads',
+                moneyline_home: moneylineHome,
+                moneyline_away: moneylineAway,
+                spread_home: spreadHome,
+                spread_away: spreadAway,
+                captured_at: new Date().toISOString(),
+              });
+            }
+          }
+        }
+
+        // Save to odds_snapshots
+        if (rows.length > 0) {
+          // Delete old snapshots for this sport first (replace with fresh data)
+          await supabase
+            .from('odds_snapshots')
+            .delete()
+            .eq('sports_key', sport.key);
+
+          // Insert in batches of 500
+          const BATCH_SIZE = 500;
+          for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+            const batch = rows.slice(i, i + BATCH_SIZE);
+            const { error: insertErr } = await supabase
+              .from('odds_snapshots')
+              .insert(batch);
+
+            if (insertErr) {
+              console.error(`${sport.name} insert error:`, insertErr.message);
+              results[sport.key] = { rows: 0, edges: 0, alerts: 0, error: insertErr.message };
+              continue;
+            }
+          }
+
+          console.log(`[Stage 1] ${sport.name}: ${rows.length} snapshot rows saved`);
+          totalRows += rows.length;
+        } else {
+          console.log(`${sport.name}: No odds data to save`);
+          results[sport.key] = { rows: 0, edges: 0, alerts: 0 };
+          continue;
+        }
+
+        // ═══════════════════════════════════════════
+        // STAGE 2: Process Edges
+        // ═══════════════════════════════════════════
+        console.log(`[Stage 2] Processing edges for ${sport.name}...`);
+        const edges = processOddsToEdges(rows, sport.key, sport.name);
+        console.log(`[Stage 2] ${sport.name}: ${edges.length} edges detected`);
+        totalEdges += edges.length;
+
+        // ═══════════════════════════════════════════
+        // STAGE 3: Generate Alerts
+        // ═══════════════════════════════════════════
+        console.log(`[Stage 3] Generating alerts for ${sport.name}...`);
+        const alerts = generateAlerts(edges, sport.name);
+
+        if (alerts.length > 0) {
+          // Delete old alerts for this sport (replace with fresh)
+          await supabase
+            .from('alerts')
+            .delete()
+            .eq('sport_key', sport.key)
+            .eq('status', 'new');
+
+          // Upsert alerts (use alert_key for dedup)
+          const { error: alertErr } = await supabase
+            .from('alerts')
+            .upsert(alerts, { onConflict: 'alert_key' });
+
+          if (alertErr) {
+            console.error(`${sport.name} alert insert error:`, alertErr.message);
+          } else {
+            console.log(`[Stage 3] ${sport.name}: ${alerts.length} alerts saved`);
+          }
+          totalAlerts += alerts.length;
+        } else {
+          console.log(`[Stage 3] ${sport.name}: No qualifying alerts`);
+        }
+
+        results[sport.key] = { rows: rows.length, edges: edges.length, alerts: alerts.length };
+
+      } catch (sportErr: any) {
+        console.error(`${sport.name} error:`, sportErr.message);
+        results[sport.key] = { rows: 0, edges: 0, alerts: 0, error: sportErr.message };
+      }
+    }
+
+    console.log(`✓ Pipeline complete. ${totalRows} rows, ${totalEdges} edges, ${totalAlerts} alerts across ${sportsToFetch.length} sports.`);
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        totalRows,
+        totalEdges,
+        totalAlerts,
+        sports: results,
+        pulledAt: new Date().toISOString(),
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+
+  } catch (err: any) {
+    console.error('Pull-odds pipeline error:', err);
+    return new Response(
+      JSON.stringify({ error: err.message }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+});

@@ -77,7 +77,7 @@ export default function MLBDashboard() {
   const { user } = useAuth();
   const [watchlist, setWatchlist] = useState<string[]>(watchlistData.map(w => w.id));
 
-  const MLB_WEBHOOK_URL = 'https://erikojeda1.app.n8n.cloud/webhook/mlb-odds-read-v1';
+  // Data now flows from Supabase odds_snapshots (populated by pull-odds edge function)
 
   const handleAddBetFromDrawer = async (detail: any) => {
     if (!user) {
@@ -218,7 +218,7 @@ export default function MLBDashboard() {
         </div>
         <LiveOddsPanel
           onGamesLoaded={processGames}
-          webhookUrl={MLB_WEBHOOK_URL}
+          sportKey="baseball_mlb"
           sportLabel="MLB"
         />
       </div>
