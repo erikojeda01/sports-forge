@@ -7,11 +7,18 @@ import type { User, Session } from '@supabase/supabase-js';
 type SubscriptionPlan = 'free' | 'weekly' | 'monthly' | 'annual';
 type SubscriptionStatus = 'active' | 'past_due' | 'canceled' | 'none';
 
+/** Owner emails get permanent full access — no subscription required */
+const OWNER_EMAILS = [
+  'thebettingsystem24@gmail.com',
+  'erikojeda0@gmail.com',
+];
+
 interface SubscriptionInfo {
   plan: SubscriptionPlan;
   status: SubscriptionStatus;
-  isActive: boolean;        // true if status is 'active' or 'trialing'
-  isPaid: boolean;          // true if plan !== 'free' && isActive
+  isActive: boolean;        // true if status is 'active' or 'trialing' or owner
+  isPaid: boolean;          // true if plan !== 'free' && isActive, or owner
+  isOwner: boolean;         // true if email is in OWNER_EMAILS
   currentPeriodEnd: string | null;
 }
 
@@ -29,6 +36,7 @@ const defaultSub: SubscriptionInfo = {
   status: 'none',
   isActive: false,
   isPaid: false,
+  isOwner: false,
   currentPeriodEnd: null,
 };
 
@@ -50,8 +58,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
 
   // Fetch subscription status from Supabase
-  const fetchSubscription = useCallback(async (userId: string) => {
+  const fetchSubscription = useCallback(async (userId: string, email?: string) => {
     try {
+      // Owner emails get permanent full access regardless of subscription
+      const isOwner = OWNER_EMAILS.includes((email ?? '').toLowerCase());
+      if (isOwner) {
+        setSubscription({
+          plan: 'annual',
+          status: 'active',
+          isActive: true,
+          isPaid: true,
+          isOwner: true,
+          currentPeriodEnd: null,
+        });
+        return;
+      }
+
       const { data, error } = await supabase
         .from('subscriptions' as any)
         .select('plan, status, current_period_end')
@@ -70,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         status: d.status ?? 'none',
         isActive,
         isPaid: d.plan !== 'free' && isActive,
+        isOwner: false,
         currentPeriodEnd: d.current_period_end ?? null,
       });
     } catch {
@@ -78,8 +101,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshSubscription = useCallback(async () => {
-    if (user?.id) await fetchSubscription(user.id);
-  }, [user?.id, fetchSubscription]);
+    if (user?.id) await fetchSubscription(user.id, user.email ?? undefined);
+  }, [user?.id, user?.email, fetchSubscription]);
 
   // Sign out helper
   const signOut = useCallback(async () => {
@@ -98,8 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
 
         if (event === 'SIGNED_IN' && session?.user) {
-          // Fetch subscription on sign in
-          await fetchSubscription(session.user.id);
+          // Fetch subscription on sign in (pass email for owner check)
+          await fetchSubscription(session.user.id, session.user.email);
         }
 
         if (event === 'SIGNED_OUT') {
@@ -126,7 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
 
       if (session?.user) {
-        await fetchSubscription(session.user.id);
+        await fetchSubscription(session.user.id, session.user.email);
       }
     });
 

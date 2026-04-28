@@ -59,8 +59,20 @@ export default function ResetPassword() {
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      toast.error('Password must be at least 6 characters');
+    if (password.length < 8) {
+      toast.error('Password must be at least 8 characters');
+      return;
+    }
+    if (!/[A-Z]/.test(password)) {
+      toast.error('Password must include an uppercase letter');
+      return;
+    }
+    if (!/[0-9]/.test(password)) {
+      toast.error('Password must include a number');
+      return;
+    }
+    if (!/[^A-Za-z0-9]/.test(password)) {
+      toast.error('Password must include a special character');
       return;
     }
     setLoading(true);
@@ -103,7 +115,7 @@ export default function ResetPassword() {
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    minLength={6}
+                    minLength={8}
                     className="mt-1 w-full bg-muted/30 border border-border rounded-md px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
