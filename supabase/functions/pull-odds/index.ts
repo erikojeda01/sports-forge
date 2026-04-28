@@ -136,12 +136,23 @@ function betterSpread(a: number | null, b: number | null): number | null {
   return a >= b ? a : b;
 }
 
-/** Classify edge tier and recommendation */
-function classifyEdge(edgePct: number): { recommendation: string; confidence: string } {
-  if (edgePct >= 5) return { recommendation: 'Strong Edge — Play', confidence: 'High' };
-  if (edgePct >= 3) return { recommendation: 'Playable Edge', confidence: 'Medium-High' };
-  if (edgePct >= 1.5) return { recommendation: 'Small Edge — Consider', confidence: 'Medium' };
-  return { recommendation: 'No Edge', confidence: 'Low' };
+/** SE24 edge classification with bucket system */
+function classifyEdge(edgePct: number, bookCount: number): { recommendation: string; confidence: string; bucket: string; stars: number } {
+  // SE24 scoring: combine edge magnitude + market depth into a rough score
+  const marketBonus = bookCount >= 5 ? 12 : bookCount >= 3 ? 8 : 3;
+  const baseEdge = Math.min(edgePct * 5, 40); // scale edge to 0-40
+  const roughScore = baseEdge + marketBonus + 10; // +10 baseline situational
+
+  if (roughScore >= 85 && edgePct >= 5) {
+    return { recommendation: 'SE24 Elite — Strong Play', confidence: 'High', bucket: 'SE24 Elite', stars: 5 };
+  }
+  if (roughScore >= 75 && edgePct >= 3) {
+    return { recommendation: 'Strong — Qualified Play', confidence: 'Medium-High', bucket: 'Strong', stars: 4 };
+  }
+  if (roughScore >= 60 && edgePct >= 1.5) {
+    return { recommendation: 'Medium — Monitor', confidence: 'Medium', bucket: 'Medium', stars: 3 };
+  }
+  return { recommendation: 'Avoid — No Edge', confidence: 'Low', bucket: 'Avoid', stars: 1 };
 }
 
 /* ─── Stage 2: Process Odds Snapshots into Edges ─── */
@@ -232,8 +243,9 @@ function processOddsToEdges(
     const effectiveHomeEdge = Math.max(homeEdgePct, rawHomeEdge);
     const effectiveAwayEdge = Math.max(awayEdgePct, rawAwayEdge);
 
-    const homeClass = classifyEdge(effectiveHomeEdge);
-    const awayClass = classifyEdge(effectiveAwayEdge);
+    const bookCount = rows.length;
+    const homeClass = classifyEdge(effectiveHomeEdge, bookCount);
+    const awayClass = classifyEdge(effectiveAwayEdge, bookCount);
 
     // Home edge
     if (effectiveHomeEdge >= 1.5) {
@@ -294,12 +306,12 @@ function generateAlerts(
   const alerts: any[] = [];
 
   for (const edge of edges) {
-    // Only alert on edges >= 0.5% (Tier A threshold from n8n)
-    if (edge.edge_pct < 0.5) continue;
+    // SE24: only alert on edges >= 1.5% (Medium bucket minimum)
+    if (edge.edge_pct < 1.5) continue;
 
+    // SE24 tier mapping: A = SE24 Elite (5%+), B = Strong (3%+), C = Medium (1.5%+)
     const tier = edge.edge_pct >= 5 ? 'A'
-      : edge.edge_pct >= 3 ? 'A'
-      : edge.edge_pct >= 1.5 ? 'B'
+      : edge.edge_pct >= 3 ? 'B'
       : 'C';
 
     const alertKey = `${edge.game_id}::${edge.side}::${edge.market}`;

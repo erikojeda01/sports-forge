@@ -10,13 +10,14 @@ export interface EdgeAlert {
   modelPct: number;
   impliedPct: number;
   isStrong: boolean;
-  tier: 'A PLAY' | 'B PLAY';
+  tier: 'SE24 ELITE' | 'STRONG' | 'MEDIUM';
   timestamp: number;
 }
 
-function edgeTier(edge: number): 'A PLAY' | 'B PLAY' | null {
-  if (edge >= 3) return 'A PLAY';
-  if (edge >= 1.5) return 'B PLAY';
+function edgeTier(edge: number): 'SE24 ELITE' | 'STRONG' | 'MEDIUM' | null {
+  if (edge >= 5) return 'SE24 ELITE';
+  if (edge >= 3) return 'STRONG';
+  if (edge >= 1.5) return 'MEDIUM';
   return null;
 }
 
@@ -79,7 +80,7 @@ export function useEdgeAlerts() {
             edge: s.edge,
             modelPct: s.model ?? 0,
             impliedPct: s.implied ?? 0,
-            isStrong: tier === 'A PLAY',
+            isStrong: tier === 'SE24 ELITE' || tier === 'STRONG',
             tier,
             timestamp: Date.now(),
           });
@@ -100,9 +101,9 @@ export function useEdgeAlerts() {
     seenRef.current.clear();
   }, []);
 
-  const officialPlaysToday = alerts.length;
-  const aPlays = alerts.filter((a) => a.tier === 'A PLAY').length;
-  const bPlays = alerts.filter((a) => a.tier === 'B PLAY').length;
+  const officialPlaysToday = alerts.filter((a) => a.tier === 'SE24 ELITE' || a.tier === 'STRONG').length;
+  const aPlays = alerts.filter((a) => a.tier === 'SE24 ELITE').length;
+  const bPlays = alerts.filter((a) => a.tier === 'STRONG').length;
 
   return { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays };
 }
