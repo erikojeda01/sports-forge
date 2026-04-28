@@ -8,15 +8,53 @@ export default function ResetPassword() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check for recovery token in URL hash
+    // Supabase's detectSessionInUrl processes the recovery token from the hash
+    // and establishes a session automatically. We need to:
+    // 1. Check if there's a recovery token in the hash (hasn't been processed yet)
+    // 2. Or check if a session was just established from a recovery flow
+    // 3. Or listen for the PASSWORD_RECOVERY auth event
+
     const hash = window.location.hash;
-    if (!hash.includes('type=recovery')) {
-      toast.error('Invalid reset link');
-      navigate('/auth');
+    const params = new URLSearchParams(hash.replace('#', ''));
+
+    // Case 1: Hash still contains the recovery token (detectSessionInUrl hasn't run yet)
+    if (hash.includes('type=recovery') || params.get('type') === 'recovery') {
+      setReady(true);
+      return;
     }
+
+    // Case 2: Listen for Supabase auth events — PASSWORD_RECOVERY fires when
+    // detectSessionInUrl processes the recovery token
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setReady(true);
+      }
+    });
+
+    // Case 3: Check if there's already an active session (recovery token was already processed)
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        // User has a valid session — allow password reset
+        setReady(true);
+      } else {
+        // No session and no recovery token — give it a moment for detectSessionInUrl
+        setTimeout(async () => {
+          const { data: { session: retrySession } } = await supabase.auth.getSession();
+          if (retrySession) {
+            setReady(true);
+          } else {
+            toast.error('Reset link expired or invalid. Please request a new one.');
+            navigate('/auth');
+          }
+        }, 2000);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, [navigate]);
 
   const handleReset = async (e: React.FormEvent) => {
@@ -41,7 +79,12 @@ export default function ResetPassword() {
     <div className="min-h-[80vh] flex items-center justify-center">
       <div className="w-full max-w-sm">
         <div className="bg-card border border-border rounded-xl p-6">
-          {done ? (
+          {!ready && !done ? (
+            <div className="text-center py-6">
+              <Loader2 className="h-6 w-6 animate-spin mx-auto mb-3 text-muted-foreground" />
+              <p className="text-[11px] text-muted-foreground">Verifying reset link…</p>
+            </div>
+          ) : done ? (
             <div className="text-center py-4">
               <CheckCircle className="h-8 w-8 text-positive mx-auto mb-3" />
               <h2 className="text-sm font-semibold">Password Updated</h2>
