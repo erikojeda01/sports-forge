@@ -33,14 +33,17 @@ export function useCheckout() {
       // Use the current session token directly
       const token = session.access_token;
 
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
       const response = await fetch(
-        'https://jgbinlqstvlzjcdqkmvm.supabase.co/functions/v1/create-checkout',
+        `${supabaseUrl}/functions/v1/create-checkout`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`,
-            'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpnYmlubHFzdHZsempjZHFrbXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxOTA1NTIsImV4cCI6MjA4OTc2NjU1Mn0.rdnTBBYMr78Zk0pRh8nI-MrBGSzny758DPxRV3j4pyU',
+            'apikey': supabaseKey,
           },
           body: JSON.stringify({ priceId: priceConfig.priceId }),
         },
@@ -79,14 +82,17 @@ export function useCheckout() {
     try {
       const token = session.access_token;
 
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
       const response = await fetch(
-        'https://jgbinlqstvlzjcdqkmvm.supabase.co/functions/v1/create-portal',
+        `${supabaseUrl}/functions/v1/create-portal`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`,
-            'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpnYmlubHFzdHZsempjZHFrbXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxOTA1NTIsImV4cCI6MjA4OTc2NjU1Mn0.rdnTBBYMr78Zk0pRh8nI-MrBGSzny758DPxRV3j4pyU',
+            'apikey': supabaseKey,
           },
           body: JSON.stringify({}),
         },

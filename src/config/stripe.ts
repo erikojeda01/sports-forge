@@ -6,21 +6,21 @@
  */
 export const STRIPE_PRICES = {
   weekly: {
-    priceId: import.meta.env.VITE_STRIPE_PRICE_WEEKLY || 'price_1TOksiD66G4OWvJ555Il94kI',
+    priceId: import.meta.env.VITE_STRIPE_PRICE_WEEKLY || '',
     planKey: 'weekly' as const,
     amount: 14.99,
     period: '/week',
     label: 'Weekly',
   },
   monthly: {
-    priceId: import.meta.env.VITE_STRIPE_PRICE_MONTHLY || 'price_1TOkxhD66G4OWvJ5KPBA3C0c',
+    priceId: import.meta.env.VITE_STRIPE_PRICE_MONTHLY || '',
     planKey: 'monthly' as const,
     amount: 49.99,
     period: '/month',
     label: 'Monthly',
   },
   annual: {
-    priceId: import.meta.env.VITE_STRIPE_PRICE_ANNUAL || 'price_1TOkyND66G4OWvJ5ekOrtOuN',
+    priceId: import.meta.env.VITE_STRIPE_PRICE_ANNUAL || '',
     planKey: 'annual' as const,
     amount: 349.99,
     period: '/year',

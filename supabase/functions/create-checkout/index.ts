@@ -25,18 +25,20 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-/* ─── Valid Price IDs (server-side validation) ─── */
+/* ─── Valid Price IDs (loaded from environment) ─── */
 
-const VALID_PRICE_IDS = new Set([
-  'price_1TOksiD66G4OWvJ555Il94kI', // Weekly  $14.99
-  'price_1TOkxhD66G4OWvJ5KPBA3C0c', // Monthly $49.99
-  'price_1TOkyND66G4OWvJ5ekOrtOuN', // Annual  $349.99
-]);
+const PRICE_WEEKLY  = Deno.env.get('STRIPE_PRICE_WEEKLY')  || '';
+const PRICE_MONTHLY = Deno.env.get('STRIPE_PRICE_MONTHLY') || '';
+const PRICE_ANNUAL  = Deno.env.get('STRIPE_PRICE_ANNUAL')  || '';
+
+const VALID_PRICE_IDS = new Set(
+  [PRICE_WEEKLY, PRICE_MONTHLY, PRICE_ANNUAL].filter(Boolean),
+);
 
 const PRICE_TO_PLAN: Record<string, string> = {
-  'price_1TOksiD66G4OWvJ555Il94kI': 'weekly',
-  'price_1TOkxhD66G4OWvJ5KPBA3C0c': 'monthly',
-  'price_1TOkyND66G4OWvJ5ekOrtOuN': 'annual',
+  ...(PRICE_WEEKLY  && { [PRICE_WEEKLY]:  'weekly' }),
+  ...(PRICE_MONTHLY && { [PRICE_MONTHLY]: 'monthly' }),
+  ...(PRICE_ANNUAL  && { [PRICE_ANNUAL]:  'annual' }),
 };
 
 /* ─── Helper: JSON response ─── */

@@ -85,7 +85,7 @@ Note: We pass `--no-verify-jwt` because:
    ```
    https://YOUR_SUPABASE_PROJECT_REF.supabase.co/functions/v1/stripe-webhook
    ```
-   (Replace `YOUR_SUPABASE_PROJECT_REF` with your actual project ref, e.g. `jgbinlqstvlzjcdqkmvm`)
+   (Replace `YOUR_SUPABASE_PROJECT_REF` with your actual project ref from the Supabase dashboard)
 4. Select these events:
    - `checkout.session.completed`
    - `invoice.payment_succeeded`

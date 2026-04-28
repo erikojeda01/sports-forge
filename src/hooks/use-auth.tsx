@@ -8,10 +8,10 @@ type SubscriptionPlan = 'free' | 'weekly' | 'monthly' | 'annual';
 type SubscriptionStatus = 'active' | 'past_due' | 'canceled' | 'none';
 
 /** Owner emails get permanent full access — no subscription required */
-const OWNER_EMAILS = [
-  'thebettingsystem24@gmail.com',
-  'erikojeda0@gmail.com',
-];
+const OWNER_EMAILS = (import.meta.env.VITE_OWNER_EMAILS || '')
+  .split(',')
+  .map((e: string) => e.trim().toLowerCase())
+  .filter(Boolean);
 
 interface SubscriptionInfo {
   plan: SubscriptionPlan;
