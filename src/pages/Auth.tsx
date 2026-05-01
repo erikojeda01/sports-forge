@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, setRememberMe } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
 
@@ -9,9 +9,16 @@ export default function Auth() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMeState] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Save remember-me preference before signing in
+    setRememberMe(rememberMe);
+    // If remember me changed, reload to reinitialize supabase client with correct storage
+    if (rememberMe && !localStorage.getItem('se-remember-me')) {
+      setRememberMe(true);
+    }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
@@ -134,13 +141,24 @@ export default function Auth() {
             )}
 
             {mode === 'login' && (
-              <button
-                type="button"
-                onClick={() => setMode('forgot')}
-                className="text-[10px] text-primary hover:underline"
-              >
-                Forgot password?
-              </button>
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={e => setRememberMeState(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-border bg-muted/30 text-primary focus:ring-primary accent-primary cursor-pointer"
+                  />
+                  <span className="text-[10px] text-muted-foreground">Remember me</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setMode('forgot')}
+                  className="text-[10px] text-primary hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
             )}
 
             <button

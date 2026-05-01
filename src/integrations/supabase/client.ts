@@ -6,6 +6,11 @@
  * Security (RLS) policies on the database, not by hiding these keys.
  *
  * NEVER put the SUPABASE_SERVICE_ROLE_KEY in frontend code.
+ *
+ * Session persistence:
+ *   - Default: sessionStorage (clears when tab/browser closes)
+ *   - "Remember me" checked: localStorage (persists across sessions)
+ *   The remember preference is stored in localStorage under 'se-remember-me'.
  */
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
@@ -17,11 +22,39 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error('Missing Supabase environment variables. Check your .env file.');
 }
 
+/** Check if user opted in to "Remember me" */
+function getRememberMe(): boolean {
+  try {
+    return localStorage.getItem('se-remember-me') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setRememberMe(value: boolean) {
+  try {
+    if (value) {
+      localStorage.setItem('se-remember-me', 'true');
+    } else {
+      localStorage.removeItem('se-remember-me');
+    }
+  } catch { /* private browsing */ }
+}
+
+/**
+ * Pick storage backend based on "Remember me" preference.
+ * - Remember me ON  → localStorage  (survives tab/browser close)
+ * - Remember me OFF → sessionStorage (clears on tab/browser close)
+ */
+const authStorage = typeof window !== 'undefined'
+  ? (getRememberMe() ? window.localStorage : window.sessionStorage)
+  : undefined;
+
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+    storage: authStorage,
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: true,   // Handles OAuth and magic link redirects
+    detectSessionInUrl: true,
   },
 });

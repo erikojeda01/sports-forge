@@ -112,6 +112,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSubscription(null);
   }, []);
 
+  // ─── Inactivity timeout (30 min) ───
+  useEffect(() => {
+    if (!user) return; // Only track when logged in
+
+    const INACTIVITY_MS = 30 * 60 * 1000; // 30 minutes
+    let timer: ReturnType<typeof setTimeout>;
+
+    const resetTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        console.debug('[Auth] Inactivity timeout — signing out');
+        await signOut();
+      }, INACTIVITY_MS);
+    };
+
+    // Events that count as "activity"
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'pointermove'];
+    events.forEach(e => window.addEventListener(e, resetTimer, { passive: true }));
+    resetTimer(); // Start the timer
+
+    return () => {
+      clearTimeout(timer);
+      events.forEach(e => window.removeEventListener(e, resetTimer));
+    };
+  }, [user, signOut]);
+
   useEffect(() => {
     // Listen for auth state changes
     const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange(
