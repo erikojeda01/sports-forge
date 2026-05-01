@@ -53,7 +53,7 @@ const MovementIcon = ({ dir }: { dir: string }) => {
 function PlayerDetail({ p }: { p: typeof playerProps[0] }) {
   return (
     <div className="bg-muted/20 border-t border-border/30 px-4 py-4">
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 sm:gap-2 lg:gap-3 sm:gap-4">
         <div className="space-y-2">
           <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Role & Minutes</h4>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -129,10 +129,10 @@ export default function SoccerDashboard() {
   return (
     <div className="space-y-5 max-w-[1400px]">
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight">Soccer Research Terminal</h1>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">Soccer Research Terminal</h1>
             <SeasonBadge sport="soccer" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{matches.length} matches · EPL / La Liga · {playerProps.length} player props</p>
@@ -146,8 +146,8 @@ export default function SoccerDashboard() {
 
       {/* ─── LIVE SYSTEM ─── */}
       <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
           <DbAlertsPanel sportKey="soccer" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
@@ -158,7 +158,7 @@ export default function SoccerDashboard() {
       <div className="bg-card border border-border rounded-lg">
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Zap className="h-3.5 w-3.5 text-positive" />
-          <h2 className="text-sm font-semibold">Best Soccer Edges</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Best Soccer Edges</h2>
           <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} plays</span>
         </div>
         <div className="overflow-x-auto">
@@ -221,7 +221,7 @@ export default function SoccerDashboard() {
               <div>Home form: <span className="font-medium text-foreground">{m.form.home}</span></div>
               <div>Away form: <span className="font-medium text-foreground">{m.form.away}</span></div>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1.5 italic">{m.note}</p>
+            <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1.5 italic">{m.note}</p>
           </div>
         ))}
       </div>
@@ -230,7 +230,7 @@ export default function SoccerDashboard() {
       <div className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
           <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-          <h2 className="text-sm font-semibold">Player Market Board</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Player Market Board</h2>
           <span className="text-[10px] tabular-nums text-muted-foreground">{playerProps.length} props</span>
         </div>
         <div className="overflow-x-auto">
@@ -288,7 +288,7 @@ export default function SoccerDashboard() {
       <div className="bg-card border border-border rounded-lg">
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-          <h2 className="text-sm font-semibold">Team Market Board</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Team Market Board</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -329,7 +329,7 @@ export default function SoccerDashboard() {
       </div>
 
       {/* Bottom Triple */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-card border border-border rounded-lg">
           <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Line Shopping</h3>
@@ -341,7 +341,7 @@ export default function SoccerDashboard() {
                   <span className="text-sm font-medium">{d.player} — {d.market}</span>
                   <span className="text-[10px] tabular-nums font-medium text-caution">Δ {d.diff}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-3 gap-1 sm:gap-2 text-xs">
                   <div className="text-center bg-positive/5 rounded p-1.5">
                     <span className="text-[9px] text-muted-foreground block">Best Over</span>
                     <span className="font-semibold tabular-nums text-positive">{d.bestOver.line}</span>
@@ -363,7 +363,7 @@ export default function SoccerDashboard() {
         </div>
 
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Simulation Snapshots</h3>
             <p className="text-[10px] text-muted-foreground">1,000 runs per prop</p>
           </div>
@@ -378,7 +378,7 @@ export default function SoccerDashboard() {
                   <div className="bg-positive/30 rounded-l flex items-center justify-center text-[10px] font-semibold tabular-nums text-positive" style={{ width: `${s.overPct}%` }}>O {s.overPct}%</div>
                   <div className="bg-negative/30 rounded-r flex items-center justify-center text-[10px] font-semibold tabular-nums text-negative" style={{ width: `${s.underPct}%` }}>U {s.underPct}%</div>
                 </div>
-                <div className="grid grid-cols-4 gap-2 text-[10px] text-muted-foreground">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[10px] text-muted-foreground">
                   <span>Mean: <span className="font-medium text-foreground">{s.mean}</span></span>
                   <span>Med: <span className="font-medium text-foreground">{s.median}</span></span>
                   <span>Floor: <span className="font-medium text-foreground">{s.floor}</span></span>
@@ -390,7 +390,7 @@ export default function SoccerDashboard() {
         </div>
 
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Match Context</h3>
           </div>
           <div className="p-3 space-y-3 text-xs">

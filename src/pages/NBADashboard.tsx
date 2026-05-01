@@ -68,7 +68,7 @@ const MovementIcon = ({ dir }: { dir: string }) => {
 function NBAPlayerDetail({ p }: { p: typeof nbaProps[0] }) {
   return (
     <div className="bg-muted/20 border-t border-border/30 px-4 py-4 space-y-4">
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 sm:gap-2 lg:gap-3 sm:gap-4">
         {/* Season & Game Context */}
         <div className="space-y-2">
           <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Season Context</h4>
@@ -170,7 +170,7 @@ function NBAPlayerDetail({ p }: { p: typeof nbaProps[0] }) {
       </div>
 
       {/* Reasons For / Against */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="bg-card rounded border border-border/50 p-3 space-y-1.5">
           <h4 className="text-[10px] uppercase tracking-widest text-positive font-semibold flex items-center gap-1"><CheckCircle className="h-3 w-3" />Reasons For</h4>
           {p.reasonsFor.map((r, i) => (
@@ -285,7 +285,7 @@ export default function NBADashboard() {
     .filter(p => !searchQuery || p.player.toLowerCase().includes(searchQuery.toLowerCase()) || p.team.toLowerCase().includes(searchQuery.toLowerCase()));
 
   return (
-    <div className="space-y-4 max-w-[1600px]">
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
       {/* Drawer */}
       {activeDrawer && (
         <PropDetailDrawer
@@ -300,29 +300,28 @@ export default function NBADashboard() {
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* Header */}
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold tracking-tight">NBA Research Terminal</h1>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">NBA Research Terminal</h1>
             <SeasonBadge sport="nba" />
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 tabular-nums">
             {nbaGames.length} games · {nbaProps.length} tracked props · {bestEdges.length} edges · {watchedPlayers.length} watched
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search players, teams..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-56"
+              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-full sm:w-56"
             />
           </div>
-          <button
-            onClick={() => setShowWatchlist(!showWatchlist)}
+          onClick={() => setShowWatchlist(!showWatchlist)}
             className={`px-3 py-1.5 text-xs rounded transition-colors ${showWatchlist ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}
           >
             <Eye className="h-3 w-3 inline mr-1" />Watchlist{watchedPlayers.length > 0 && ` (${watchedPlayers.length})`}
@@ -332,16 +331,16 @@ export default function NBADashboard() {
 
       {/* Watchlist Panel */}
       {showWatchlist && (
-        <div className="bg-card border border-primary/20 rounded-lg p-4">
+        <div className="bg-card border border-primary/20 rounded-lg p-3 sm:p-4">
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
             <Eye className="h-4 w-4 text-primary" />
             Watched Players
-            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{watchedPlayers.length}</span>
+            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{watchedPlayers.length}</span>
           </h3>
           {watchedPlayers.length === 0 ? (
             <p className="text-xs text-muted-foreground">No players watched yet. Click the <ExternalLink className="h-3 w-3 inline" /> icon on any row to open the analysis drawer, then watch from there.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2">
               {nbaProps.filter(p => watchedPlayers.includes(p.id)).map(p => (
                 <div key={p.id} className="bg-muted/30 rounded p-3 border border-border/50">
                   <div className="flex items-center justify-between mb-2">
@@ -349,7 +348,7 @@ export default function NBADashboard() {
                       <span className="text-sm font-semibold">{p.player}</span>
                       <span className="text-[10px] text-muted-foreground ml-1.5">{p.prop}</span>
                     </div>
-                    <button onClick={() => toggleWatch(p.id)} className="text-[10px] text-negative hover:text-negative/80">Remove</button>
+                    onClick={() => toggleWatch(p.id)} className="text-[10px] text-negative hover:text-negative/80">Remove</button>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 text-[11px] mb-2">
                     <div className="bg-card rounded p-1.5 text-center">
@@ -366,14 +365,12 @@ export default function NBADashboard() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button
-                      onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
+                    onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
                       className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                     >
                       <BarChart3 className="h-3 w-3" /> Analyze
                     </button>
-                    <button
-                      onClick={() => handleAddBetFromProp(p)}
+                    onClick={() => handleAddBetFromProp(p)}
                       className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors"
                     >
                       <Plus className="h-3 w-3" /> Add Bet
@@ -395,8 +392,8 @@ export default function NBADashboard() {
         aPlays={aPlays}
         bPlays={bPlays}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
           <DbAlertsPanel sportKey="basketball_nba" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
@@ -407,7 +404,7 @@ export default function NBADashboard() {
       <div className="bg-card border border-border rounded-lg">
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Zap className="h-3.5 w-3.5 text-positive" />
-          <h2 className="text-sm font-semibold">Best NBA Edges Today</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Best NBA Edges Today</h2>
           <HelpTip term="edge" />
           <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
         </div>
@@ -448,8 +445,7 @@ export default function NBADashboard() {
                   <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
                   <td className="p-3"><WhyButton onClick={() => openWhy(p)} quickReason={p.reasonsFor[0]} /></td>
                   <td className="p-3 text-center">
-                    <button
-                      onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
+                    onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
                       className="p-1 rounded hover:bg-primary/10 transition-colors"
                       title="Full Analysis"
                     >
@@ -484,7 +480,7 @@ export default function NBADashboard() {
               <div className="flex justify-between text-muted-foreground"><span>{g.away} DRtg</span><span className="font-medium text-foreground">{g.awayDRtg}</span></div>
               <div className="flex justify-between text-muted-foreground"><span>{g.home} DRtg</span><span className="font-medium text-foreground">{g.homeDRtg}</span></div>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2 italic">{g.note}</p>
+            <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-2 italic">{g.note}</p>
             {g.injuries.map((inj, i) => (
               <p key={i} className="text-[11px] text-caution mt-1 flex items-center gap-1">
                 <AlertTriangle className="h-3 w-3 shrink-0" />{inj}
@@ -496,10 +492,10 @@ export default function NBADashboard() {
 
       {/* Player Prop Board */}
       <div className="bg-card border border-border rounded-lg">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-            <h2 className="text-sm font-semibold">Player Prop Board</h2>
+            <h2 className="text-xs sm:text-sm font-semibold">Player Prop Board</h2>
             <span className="text-[10px] tabular-nums text-muted-foreground">{filteredProps.length} props</span>
           </div>
           <div className="flex gap-1.5 flex-wrap">
@@ -569,8 +565,7 @@ export default function NBADashboard() {
                       <WhyButton onClick={(e) => { e?.stopPropagation?.(); openWhy(p); }} quickReason={p.reasonsFor[0]} />
                     </td>
                     <td className="p-3 text-center">
-                      <button
-                        onClick={e => { e.stopPropagation(); setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } }); }}
+                      onClick={e => { e.stopPropagation(); setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } }); }}
                         className="p-1 rounded hover:bg-primary/10 transition-colors"
                         title="Full Analysis"
                       >
@@ -591,7 +586,7 @@ export default function NBADashboard() {
       </div>
 
       {/* Bottom Triple: Line Shopping · Simulations · Matchup Context */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
         {/* Line Discrepancies */}
         <div className="bg-card border border-border rounded-lg">
           <div className="px-3 sm:px-4 py-3 border-b border-border">
@@ -605,7 +600,7 @@ export default function NBADashboard() {
                   <span className="text-sm font-medium">{d.player} — {d.market}</span>
                   <span className="text-[10px] tabular-nums font-medium text-caution">Δ {d.diff}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-3 gap-1 sm:gap-2 text-xs">
                   <div className="text-center bg-positive/5 rounded p-1.5">
                     <span className="text-[9px] text-muted-foreground block">Best Over</span>
                     <span className="font-semibold tabular-nums text-positive">{d.bestOver.line}</span>
@@ -628,7 +623,7 @@ export default function NBADashboard() {
 
         {/* Simulations */}
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Simulation Snapshots</h3>
             <p className="text-[10px] text-muted-foreground">1,000 runs per prop</p>
           </div>
@@ -661,7 +656,7 @@ export default function NBADashboard() {
 
         {/* Matchup Context */}
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Matchup Context</h3>
           </div>
           <div className="p-3 space-y-3 text-xs">

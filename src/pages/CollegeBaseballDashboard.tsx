@@ -62,7 +62,7 @@ const VolatilityBadge = ({ level }: { level: string }) => (
 function PitcherDetail({ p }: { p: typeof pitcherBoard[0] }) {
   return (
     <div className="bg-muted/20 border-t border-border/30 px-4 py-4 space-y-4">
-      <div className="grid grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-2 lg:gap-3">
         <div className="space-y-2">
           <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Pitcher Profile</h4>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -130,10 +130,10 @@ export default function CollegeBaseballDashboard() {
   return (
     <div className="space-y-6">
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight">College Baseball Research Terminal</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">College Baseball Research Terminal</h1>
             <SeasonBadge sport="college_baseball" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">NCAA Baseball · Friday/Saturday Series Slate</p>
@@ -146,8 +146,8 @@ export default function CollegeBaseballDashboard() {
 
       {/* ─── LIVE SYSTEM ─── */}
       <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
           <DbAlertsPanel sportKey="baseball_ncaa" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
@@ -157,7 +157,7 @@ export default function CollegeBaseballDashboard() {
       {/* Game Slate */}
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Series Slate</h2>
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-2 lg:gap-3">
           {games.map(g => (
             <div key={g.id} className="bg-card border border-border/60 rounded-lg p-3 space-y-2">
               <div className="flex justify-between items-start">
@@ -165,8 +165,8 @@ export default function CollegeBaseballDashboard() {
                 <span className="text-[10px] text-muted-foreground">{g.time}</span>
               </div>
               <div className="flex gap-2 text-[10px]">
-                <span className="bg-muted px-1.5 py-0.5 rounded text-foreground font-medium tabular-nums">{g.ml}</span>
-                <span className="bg-muted px-1.5 py-0.5 rounded text-muted-foreground tabular-nums">O/U {g.total}</span>
+                <span className="bg-muted px-1 py-0.5 sm:px-1.5 rounded text-foreground font-medium tabular-nums">{g.ml}</span>
+                <span className="bg-muted px-1 py-0.5 sm:px-1.5 rounded text-muted-foreground tabular-nums">O/U {g.total}</span>
               </div>
               <div className="text-[10px] space-y-0.5">
                 <div className="text-muted-foreground">{g.awayPitcher} vs {g.homePitcher}</div>
@@ -259,7 +259,7 @@ export default function CollegeBaseballDashboard() {
                 </tr>
                 {expandedBatter === b.id && (
                   <tr><td colSpan={13}>
-                    <div className="bg-muted/20 border-t border-border/30 px-4 py-3 grid grid-cols-4 gap-3">
+                    <div className="bg-muted/20 border-t border-border/30 px-4 py-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div className="space-y-1 text-xs">
                         <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Last 5</h4>
                         <div className="flex items-end gap-1 h-12">
@@ -283,7 +283,7 @@ export default function CollegeBaseballDashboard() {
       </div>
 
       {/* Line Shopping + Simulations */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Line Shopping</h2>
           <div className="bg-card border border-border/60 rounded-lg overflow-hidden">

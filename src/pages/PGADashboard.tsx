@@ -64,10 +64,10 @@ export default function PGADashboard() {
   return (
     <div className="space-y-5 max-w-[1400px]">
       {/* Header */}
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight">PGA Research Terminal</h1>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">PGA Research Terminal</h1>
             <span className="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-positive/15 text-positive">Live</span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{tournament.name} · {tournament.round} · {leaderboard.length} tracked golfers</p>
@@ -75,8 +75,8 @@ export default function PGADashboard() {
       </div>
 
       {/* Tournament Overview */}
-      <div className="bg-card border border-border rounded-lg p-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 text-xs">
+      <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 text-xs">
           <div><span className="text-muted-foreground block text-[10px]">Course</span><span className="font-semibold">{tournament.course}</span></div>
           <div><span className="text-muted-foreground block text-[10px]">Par</span><span className="font-semibold tabular-nums">{tournament.par}</span></div>
           <div><span className="text-muted-foreground block text-[10px]">Purse</span><span className="font-semibold">{tournament.purse}</span></div>
@@ -92,7 +92,7 @@ export default function PGADashboard() {
       <div className="bg-card border border-border rounded-lg">
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Flag className="h-3.5 w-3.5 text-positive" />
-          <h2 className="text-sm font-semibold">Leaderboard</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Leaderboard</h2>
           <span className="text-[10px] text-muted-foreground ml-auto">Top {leaderboard.length} of {tournament.fieldSize}</span>
         </div>
         <div className="overflow-x-auto">
@@ -131,8 +131,7 @@ export default function PGADashboard() {
                   <td className={`p-3 text-right tabular-nums text-xs ${g.sgPutt > 1 ? 'text-positive' : g.sgPutt < -0.5 ? 'text-negative' : 'text-muted-foreground'}`}>{g.sgPutt > 0 ? '+' : ''}{g.sgPutt.toFixed(1)}</td>
                   <td className="p-3"><StatusBadge type={g.form} /></td>
                   <td className="p-3 text-center">
-                    <button
-                      onClick={() => setWatchlist(prev => prev.includes(g.player) ? prev.filter(p => p !== g.player) : [...prev, g.player])}
+                    onClick={() => setWatchlist(prev => prev.includes(g.player) ? prev.filter(p => p !== g.player) : [...prev, g.player])}
                       className={`transition-colors ${watchlist.includes(g.player) ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -147,11 +146,11 @@ export default function PGADashboard() {
       </div>
 
       {/* Matchup Props + Outright Edges */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
         <div className="bg-card border border-border rounded-lg">
           <div className="px-3 sm:px-4 py-3 border-b border-border flex items-center gap-2">
             <Zap className="h-3.5 w-3.5 text-positive" />
-            <h2 className="text-sm font-semibold">Head-to-Head Matchups</h2>
+            <h2 className="text-xs sm:text-sm font-semibold">Head-to-Head Matchups</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -188,7 +187,7 @@ export default function PGADashboard() {
         <div className="bg-card border border-border rounded-lg">
           <div className="px-4 py-3 border-b border-border flex items-center gap-2">
             <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-            <h2 className="text-sm font-semibold">Outright / Top Finish Edges</h2>
+            <h2 className="text-xs sm:text-sm font-semibold">Outright / Top Finish Edges</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -226,10 +225,10 @@ export default function PGADashboard() {
       </div>
 
       {/* Featured Golfers + Course + Watchlist */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
         <div className="lg:col-span-2 bg-card border border-border rounded-lg">
           <div className="px-3 sm:px-4 py-3 border-b border-border">
-            <h2 className="text-sm font-semibold">Featured Golfers & Form</h2>
+            <h2 className="text-xs sm:text-sm font-semibold">Featured Golfers & Form</h2>
           </div>
           <div className="p-3 space-y-3">
             {featured.map(f => (
@@ -244,7 +243,7 @@ export default function PGADashboard() {
                     <span key={i} className={`tabular-nums font-medium ${r === '1st' ? 'text-positive' : r.includes('MC') ? 'text-negative' : 'text-foreground'}`}>{r}</span>
                   ))}
                 </div>
-                <div className="flex gap-4 text-xs text-muted-foreground">
+                <div className="flex gap-3 sm:gap-4 text-xs text-muted-foreground">
                   <span>Cuts: <span className="text-foreground font-medium">{f.cutsMade}</span></span>
                 </div>
                 <p className="text-xs text-muted-foreground">{f.notes}</p>
@@ -253,8 +252,8 @@ export default function PGADashboard() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="bg-card border border-border rounded-lg p-4 space-y-3">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4 space-y-3">
             <h3 className="text-xs font-semibold">Course Context</h3>
             <div className="space-y-2 text-xs text-muted-foreground">
               <div className="flex justify-between"><span>Course</span><span className="font-medium text-foreground">TPC Sawgrass</span></div>
@@ -267,7 +266,7 @@ export default function PGADashboard() {
             <p className="text-[10px] text-muted-foreground">Favors accuracy over distance. Premium on approach play and scrambling.</p>
           </div>
 
-          <div className="bg-card border border-border rounded-lg p-4 space-y-3">
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4 space-y-3">
             <h3 className="text-xs font-semibold">Watchlist ({watchlist.length})</h3>
             <div className="space-y-2">
               {watchlist.map(name => {

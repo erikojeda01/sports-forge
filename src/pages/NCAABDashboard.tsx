@@ -66,7 +66,7 @@ const VolatilityBadge = ({ level }: { level: string }) => (
 function PropDetail({ p }: { p: typeof playerProps[0] }) {
   return (
     <div className="bg-muted/20 border-t border-border/30 px-4 py-4 space-y-4">
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 sm:gap-2 lg:gap-3 sm:gap-4">
         <div className="space-y-2">
           <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Context</h4>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -130,10 +130,10 @@ export default function NCAABDashboard() {
   return (
     <div className="space-y-6">
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight">NCAAB Research Terminal</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">NCAAB Research Terminal</h1>
             <SeasonBadge sport="ncaab" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">College Basketball · Saturday Slate</p>
@@ -146,8 +146,8 @@ export default function NCAABDashboard() {
 
       {/* ─── LIVE SYSTEM ─── */}
       <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
           <DbAlertsPanel sportKey="basketball_ncaab" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
@@ -157,7 +157,7 @@ export default function NCAABDashboard() {
       {/* Game Slate */}
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Today's Slate</h2>
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-2 lg:gap-3">
           {ncaabGames.map(g => (
             <div key={g.id} className="bg-card border border-border/60 rounded-lg p-3 space-y-2">
               <div className="flex justify-between items-start">
@@ -165,8 +165,8 @@ export default function NCAABDashboard() {
                 <span className="text-[10px] text-muted-foreground">{g.time}</span>
               </div>
               <div className="flex gap-2 text-[10px]">
-                <span className="bg-muted px-1.5 py-0.5 rounded text-foreground font-medium tabular-nums">{g.spread}</span>
-                <span className="bg-muted px-1.5 py-0.5 rounded text-muted-foreground tabular-nums">O/U {g.total}</span>
+                <span className="bg-muted px-1 py-0.5 sm:px-1.5 rounded text-foreground font-medium tabular-nums">{g.spread}</span>
+                <span className="bg-muted px-1 py-0.5 sm:px-1.5 rounded text-muted-foreground tabular-nums">O/U {g.total}</span>
               </div>
               <div className="grid grid-cols-3 gap-1 text-[10px]">
                 <div className="bg-muted/50 rounded px-1.5 py-1"><span className="text-muted-foreground">Tempo</span> <span className="text-foreground font-medium tabular-nums">{g.tempo}</span></div>
@@ -223,7 +223,7 @@ export default function NCAABDashboard() {
                 </tr>
                 {expandedGame === g.id && (
                   <tr><td colSpan={11}>
-                    <div className="bg-muted/20 border-t border-border/30 px-4 py-3 grid grid-cols-4 gap-3 text-[11px]">
+                    <div className="bg-muted/20 border-t border-border/30 px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[10px] sm:text-[11px]">
                       <div className="bg-card rounded p-2 border border-border/50"><span className="text-[10px] text-muted-foreground block">Tempo Note</span><span className="text-foreground">{g.tempoNote}</span></div>
                       <div className="bg-card rounded p-2 border border-border/50"><span className="text-[10px] text-muted-foreground block">ORtg Diff</span><span className="text-foreground font-medium tabular-nums">+{g.ortgDiff}</span></div>
                       <div className="bg-card rounded p-2 border border-border/50"><span className="text-[10px] text-muted-foreground block">Rotation Depth</span><span className="text-foreground">8-man rotation typical</span></div>
@@ -267,7 +267,7 @@ export default function NCAABDashboard() {
       </div>
 
       {/* Line Shopping + Simulations */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">Line Shopping</h2>
           <div className="bg-card border border-border/60 rounded-lg overflow-hidden">

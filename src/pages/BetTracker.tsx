@@ -80,16 +80,16 @@ export default function BetTracker() {
   }
 
   return (
-    <div className="space-y-5 max-w-[1400px]">
+    <div className="space-y-3 sm:space-y-5 max-w-[1400px]">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+        <h1 className="text-lg sm:text-2xl font-bold tracking-tight flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
             <BookOpen className="w-4.5 h-4.5 text-primary" />
           </div>
-          Bet Tracker
+          <span>Bet Tracker</span>
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
           {bets.length} tracked · Edge intelligence · CLV grading · Bankroll management
         </p>
       </div>
@@ -105,59 +105,63 @@ export default function BetTracker() {
       {/* Performance Dashboard */}
       <PerformanceDashboard bets={bets} />
 
-      {/* Filter bars */}
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-muted-foreground mr-1">Tier:</span>
-          {tierFilters.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setTierFilter(f.key)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                tierFilter === f.key
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+      {/* Filter bars - Stack on mobile */}
+      <div className="flex flex-col gap-2 sm:gap-4">
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:gap-1.5">
+          <span className="text-[10px] text-muted-foreground mr-2 shrink-0">Tier:</span>
+          <div className="flex gap-1 sm:gap-1.5">
+            {tierFilters.map((f) => (
+              <button
+                key={f.key}
+                onClick={() => setTierFilter(f.key)}
+                className={`px-2 sm:px-3 py-1 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                  tierFilter === f.key
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-muted-foreground mr-1">Result:</span>
-          {resultFilters.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setResultFilter(f.key)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                resultFilter === f.key
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:gap-1.5">
+          <span className="text-[10px] text-muted-foreground mr-2 shrink-0">Result:</span>
+          <div className="flex gap-1 sm:gap-1.5">
+            {resultFilters.map((f) => (
+              <button
+                key={f.key}
+                onClick={() => setResultFilter(f.key)}
+                className={`px-2 sm:px-3 py-1 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                  resultFilter === f.key
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Bet Table */}
+      {/* Bet Table - Mobile responsive with horizontal scroll */}
       <div className="bg-card border border-border rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-[11px] sm:text-xs whitespace-nowrap">
             <thead>
               <tr className="border-b border-border bg-muted/30">
                 <th className="w-6" />
-                <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">Game</th>
-                <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">Team</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Odds</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Edge</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Tier</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Size</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">System</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Result</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">P&L</th>
-                <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Actions</th>
+                <th className="text-left px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Game</th>
+                <th className="text-left px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Team</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Odds</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Edge</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Tier</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Size</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">System</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Result</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">P&L</th>
+                <th className="text-center px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] text-muted-foreground font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -182,7 +186,7 @@ export default function BetTracker() {
                 return (
                   <>
                     <tr key={bet.id ?? bet.created_at} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
-                      <td className="px-1 py-2.5">
+                      <td className="px-1 py-2 sm:py-2.5">
                         <button
                           onClick={() => setExpandedId(isExpanded ? null : bet.id)}
                           className="p-0.5 rounded hover:bg-muted/50 text-muted-foreground"
@@ -190,36 +194,36 @@ export default function BetTracker() {
                           {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                         </button>
                       </td>
-                      <td className="px-3 py-2.5 font-medium max-w-[160px] truncate">{bet.game || '—'}</td>
-                      <td className="px-3 py-2.5 font-semibold">{bet.team || '—'}</td>
-                      <td className="text-center px-3 py-2.5 tabular-nums font-semibold">{formatOdds(bet.odds)}</td>
-                      <td className="text-center px-3 py-2.5 tabular-nums font-semibold text-positive">{formatPct(bet.edge_pct)}</td>
-                      <td className="text-center px-3 py-2.5">
+                      <td className="px-2 sm:px-3 py-2 sm:py-2.5 font-medium max-w-[100px] sm:max-w-[160px] truncate text-[11px] sm:text-xs">{bet.game || '—'}</td>
+                      <td className="px-2 sm:px-3 py-2 sm:py-2.5 font-semibold text-[11px] sm:text-xs">{bet.team || '—'}</td>
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums font-semibold text-[11px] sm:text-xs">{formatOdds(bet.odds)}</td>
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums font-semibold text-positive text-[11px] sm:text-xs">{formatPct(bet.edge_pct)}</td>
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5">
                         <span className={`font-bold uppercase tracking-wide text-[10px] ${t.className}`}>{bet.tier || '—'}</span>
                       </td>
-                      <td className="text-center px-3 py-2.5 tabular-nums">
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums">
                         <div>
-                          <span className="font-semibold">{formatStake(bet.unit_amount ?? bet.rec_stake ?? 0)}</span>
+                          <span className="font-semibold text-[11px] sm:text-xs">{formatStake(bet.unit_amount ?? bet.rec_stake ?? 0)}</span>
                           {bet.dollar_amount != null && (
                             <span className="block text-[9px] text-muted-foreground">${bet.dollar_amount.toFixed(2)}</span>
                           )}
                         </div>
                       </td>
-                      <td className="text-center px-3 py-2.5">
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5">
                         {bet.followed_system === true && <CheckCircle className="h-3 w-3 text-positive mx-auto" />}
                         {bet.followed_system === false && <XCircle className="h-3 w-3 text-negative mx-auto" />}
                         {bet.followed_system == null && <span className="text-muted-foreground">—</span>}
                       </td>
-                      <td className="text-center px-3 py-2.5">{resultBadge(bet.result)}</td>
-                      <td className="text-center px-3 py-2.5 tabular-nums">
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5">{resultBadge(bet.result)}</td>
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums">
                         {bet.profit != null ? (
-                          <span className={`font-semibold ${bet.profit >= 0 ? 'text-positive' : 'text-negative'}`}>
+                          <span className={`font-semibold text-[11px] sm:text-xs ${bet.profit >= 0 ? 'text-positive' : 'text-negative'}`}>
                             {bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}
                           </span>
                         ) : '—'}
                       </td>
-                      <td className="text-center px-3 py-2.5">
-                        <div className="flex items-center justify-center gap-1">
+                      <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5">
+                        <div className="flex items-center justify-center gap-1 flex-wrap">
                           {bet.result === 'open' && bet.id != null && (
                             <>
                               <button
@@ -263,8 +267,8 @@ export default function BetTracker() {
                     </tr>
                     {isExpanded && (
                       <tr key={`${bet.id}-review`} className="bg-muted/10">
-                        <td colSpan={11} className="px-6 py-3">
-                          <div className="grid grid-cols-2 md:grid-cols-7 gap-4 text-xs">
+                        <td colSpan={11} className="px-3 sm:px-6 py-2 sm:py-3">
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-2 sm:gap-4 text-[11px] sm:text-xs">
                             <div>
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Tier</span>
                               <span className={`font-bold ${t.className}`}>{bet.tier || '—'}</span>

@@ -23,27 +23,27 @@ function Section({ icon: Icon, title, description, defaultOpen = true, children 
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-5 text-left hover:bg-muted/30 transition-colors">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 sm:p-5 text-left hover:bg-muted/30 transition-colors">
         <Icon className="h-5 w-5 text-primary shrink-0" />
         <div className="flex-1 min-w-0">
-          <h2 className="text-sm font-semibold">{title}</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+          <h2 className="text-xs sm:text-sm font-semibold">{title}</h2>
+          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{description}</p>
         </div>
         {open ? <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />}
       </button>
-      {open && <div className="px-5 pb-5 border-t border-border/50 pt-4 space-y-4">{children}</div>}
+      {open && <div className="px-3 sm:px-5 pb-3 sm:pb-5 border-t border-border/50 pt-3 sm:pt-4 space-y-3 sm:space-y-4">{children}</div>}
     </div>
   );
 }
 
 function ControlRow({ label, description, children }: { label: string; description?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5 border-b border-border/30 last:border-0">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 py-2 sm:py-2.5 border-b border-border/30 last:border-0">
       <div className="min-w-0">
-        <span className="text-sm font-medium">{label}</span>
-        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
+        <span className="text-xs sm:text-sm font-medium">{label}</span>
+        {description && <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{description}</p>}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className="shrink-0 w-full sm:w-auto">{children}</div>
     </div>
   );
 }
@@ -143,10 +143,10 @@ export default function SettingsPage() {
   const maxBetAmount = (bankroll * maxPerBet / 100).toFixed(0);
 
   return (
-    <div className="space-y-4 max-w-[960px]">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">System Configuration</h1>
-        <p className="text-sm text-muted-foreground mt-1">Control how the platform analyzes, filters, simulates, and recommends.</p>
+    <div className="space-y-3 sm:space-y-4 max-w-[960px]">
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-lg sm:text-2xl font-bold tracking-tight">System Configuration</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1">Control how the platform analyzes, filters, simulates, and recommends.</p>
       </div>
 
       {/* SECTION 1: Profile & App Behavior */}
@@ -163,12 +163,12 @@ export default function SettingsPage() {
           ]} />
         </ControlRow>
         <div className="pt-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Sports</span>
-          <div className="grid grid-cols-3 gap-2 mt-2">
+          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Sports</span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
             {SPORTS_LIST.map(sport => (
-              <label key={sport.id} className="flex items-center gap-2.5 px-3 py-2.5 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
+              <label key={sport.id} className="flex items-center gap-2 px-2 sm:px-3 py-2 sm:py-2.5 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
                 <Switch defaultChecked={sport.active} className="scale-90" />
-                <span className="text-sm font-medium">{sport.label}</span>
+                <span className="text-xs sm:text-sm font-medium truncate">{sport.label}</span>
               </label>
             ))}
           </div>
@@ -179,13 +179,13 @@ export default function SettingsPage() {
       <Section icon={Target} title="Betting Preferences" description="Filter which opportunities surface based on your edge and confidence requirements.">
         <SliderRow label="Minimum Edge %" description="Only show props above this edge threshold" value={minEdge} min={0} max={15} step={0.5} unit="%" onChange={setMinEdge} />
         <SliderRow label="Minimum Confidence" description="Only show props above this score" value={minConfidence} min={0} max={100} step={5} unit="" onChange={setMinConfidence} />
-        <div className="py-2.5 border-b border-border/30">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Allowed Risk Levels</span>
-          <div className="flex gap-3">
+        <div className="py-2 sm:py-2.5 border-b border-border/30">
+          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Allowed Risk Levels</span>
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             {['Low', 'Medium', 'High'].map(r => (
               <label key={r} className="flex items-center gap-2 cursor-pointer">
                 <Checkbox defaultChecked={r !== 'High'} />
-                <span className="text-sm">{r}</span>
+                <span className="text-xs sm:text-sm">{r}</span>
               </label>
             ))}
           </div>
@@ -193,13 +193,13 @@ export default function SettingsPage() {
         <ControlRow label="Hide 'Pass' Plays" description="Remove pass-rated props from boards">
           <Switch checked={hidePasses} onCheckedChange={setHidePasses} />
         </ControlRow>
-        <div className="py-2.5 border-b border-border/30">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Bet Types</span>
-          <div className="flex gap-3">
+        <div className="py-2 sm:py-2.5 border-b border-border/30">
+          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Bet Types</span>
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             {['Player Props', 'Team Bets', 'Totals', 'Game Lines'].map(t => (
               <label key={t} className="flex items-center gap-2 cursor-pointer">
                 <Checkbox defaultChecked={t === 'Player Props' || t === 'Totals'} />
-                <span className="text-sm">{t}</span>
+                <span className="text-xs sm:text-sm whitespace-nowrap">{t}</span>
               </label>
             ))}
           </div>
@@ -243,7 +243,7 @@ export default function SettingsPage() {
         </ControlRow>
         <SliderRow label="Volatility Sensitivity" description="How aggressively to penalize high-variance props" value={volatilitySensitivity} min={0} max={100} step={5} unit="" onChange={setVolatilitySensitivity} />
         <div className="pt-3">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">Model Weight Distribution</span>
+          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">Model Weight Distribution</span>
           <SliderRow label="Projection Weight" value={projectionWeight} min={0} max={60} step={5} unit="%" onChange={setProjectionWeight} />
           <SliderRow label="Matchup / Context Weight" value={matchupWeight} min={0} max={40} step={5} unit="%" onChange={setMatchupWeight} />
           <SliderRow label="Recent Form Weight" value={formWeight} min={0} max={40} step={5} unit="%" onChange={setFormWeight} />
@@ -263,13 +263,13 @@ export default function SettingsPage() {
 
       {/* SECTION 5: Sportsbook & Data */}
       <Section icon={Database} title="Sportsbook & Data Settings" description="Configure sportsbook preferences, odds sources, and line movement tracking.">
-        <div className="py-2.5 border-b border-border/30">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Sportsbooks</span>
-          <div className="grid grid-cols-3 gap-2">
+        <div className="py-2 sm:py-2.5 border-b border-border/30">
+          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Sportsbooks</span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {SPORTSBOOKS.map((book) => (
-              <label key={book} className="flex items-center gap-2.5 px-3 py-2.5 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
+              <label key={book} className="flex items-center gap-2 px-2 sm:px-3 py-2 sm:py-2.5 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
                 <Checkbox defaultChecked />
-                <span className="text-sm">{book}</span>
+                <span className="text-xs sm:text-sm truncate">{book}</span>
               </label>
             ))}
           </div>
@@ -353,13 +353,13 @@ export default function SettingsPage() {
         <ControlRow label="Auto-Link Insights to Bets" description="Automatically connect film observations to relevant props">
           <Switch checked={filmAutoLink} onCheckedChange={setFilmAutoLink} />
         </ControlRow>
-        <div className="py-2.5">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Insight Types</span>
+        <div className="py-2 sm:py-2.5">
+          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Insight Types</span>
           <div className="flex flex-wrap gap-2">
             {['Role Changes', 'Injury Limitations', 'Matchup Advantages', 'Scheme Notes', 'Usage Shifts', 'Physical Concerns', 'Tactical Trends'].map(t => (
-              <label key={t} className="flex items-center gap-2 px-3 py-2 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
+              <label key={t} className="flex items-center gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
                 <Checkbox defaultChecked />
-                <span className="text-xs font-medium">{t}</span>
+                <span className="text-[10px] sm:text-xs font-medium whitespace-nowrap">{t}</span>
               </label>
             ))}
           </div>

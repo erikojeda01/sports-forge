@@ -251,34 +251,34 @@ export default function Dashboard() {
       )}
 
       {/* ─── HEADER + QUICK ACTIONS ─── */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Decision Center</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Today's highest-value opportunities</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Decision Center</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Today's highest-value opportunities</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!sessionActive && (
             <button
               onClick={() => setSessionSetup(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-positive/10 text-positive border border-positive/20 rounded-md hover:bg-positive/20 transition-colors"
+              className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-positive/10 text-positive border border-positive/20 rounded-md hover:bg-positive/20 transition-colors whitespace-nowrap"
             >
-              <Timer className="h-3 w-3" /> Start Session
+              <Timer className="h-3 w-3" /> <span className="hidden sm:inline">Start Session</span><span className="sm:hidden">Session</span>
             </button>
           )}
-          <Link to="/simulation" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
-            <Play className="h-3 w-3" /> Simulate
+          <Link to="/simulation" className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors whitespace-nowrap">
+            <Play className="h-3 w-3" /> <span className="hidden sm:inline">Simulate</span>
           </Link>
-          <Link to="/tracker" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
-            <Plus className="h-3 w-3" /> Add Bet
+          <Link to="/tracker" className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors whitespace-nowrap">
+            <Plus className="h-3 w-3" /> <span className="hidden sm:inline">Add Bet</span><span className="sm:hidden">Bet</span>
           </Link>
-          <Link to="/film" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors">
-            <Film className="h-3 w-3" /> Film Note
+          <Link to="/film" className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-card border border-border rounded-md hover:bg-muted/50 transition-colors whitespace-nowrap">
+            <Film className="h-3 w-3" /> <span className="hidden sm:inline">Film</span>
           </Link>
           <button
             onClick={handleRefresh}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors whitespace-nowrap"
           >
-            <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} /> <span className="hidden sm:inline">Refresh</span>
           </button>
         </div>
       </div>
@@ -287,7 +287,7 @@ export default function Dashboard() {
       {sessionSetup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="fixed inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSessionSetup(false)} />
-          <div className="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
+          <div className="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-md mx-4 p-4 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Timer className="h-4 w-4 text-positive" />
@@ -372,7 +372,7 @@ export default function Dashboard() {
       )}
 
       {/* ─── SUMMARY STATS ─── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2">
         <StatCard label="Open Bets" value={String(openBets.length)} sub={`$${openBets.reduce((s: number, b: any) => s + (b.stake ?? 0), 0)} at risk`} />
         <StatCard label="Win Rate" value={`${winRate}%`} trend={Number(winRate) > 55 ? 'up' : Number(winRate) > 45 ? 'flat' : 'down'} sub="All time" />
         <StatCard label="ROI" value={`${roi}%`} trend={Number(roi) > 0 ? 'up' : 'down'} />
@@ -415,18 +415,18 @@ export default function Dashboard() {
 
       {/* ─── TODAY'S PLAN — DAILY BRIEFING ─── */}
       <section className="bg-card border border-primary/20 rounded-lg overflow-hidden">
-        <div className="flex items-center gap-2 p-4 border-b border-border bg-primary/5">
-          <BookOpen className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Today's Plan</h2>
-          <span className="text-[10px] text-muted-foreground">Daily strategy briefing</span>
+        <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-border bg-primary/5">
+          <BookOpen className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary" />
+          <h2 className="text-xs sm:text-sm font-semibold">Today's Plan</h2>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground">Daily strategy briefing</span>
         </div>
 
         {playsLoading ? <LoadingSkeleton rows={2} /> : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/40">
             {/* Recommended Bets */}
             <div className="p-3 sm:p-4">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Recommended Bets</p>
-              <p className="text-2xl font-black tabular-nums text-primary">{recommendedBets}</p>
+              <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Recommended Bets</p>
+              <p className="text-lg sm:text-2xl font-black tabular-nums text-primary">{recommendedBets}</p>
               <p className="text-[11px] text-muted-foreground mt-1">
                 {strongPlays} strong · {leanPlays} lean · {totalEdges} total edges
               </p>
@@ -438,7 +438,7 @@ export default function Dashboard() {
 
             {/* Exposure Summary */}
             <div className="p-3 sm:p-4">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Exposure Summary</p>
+              <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Exposure Summary</p>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] text-muted-foreground">Recommended risk</span>
@@ -463,7 +463,7 @@ export default function Dashboard() {
             <div className="p-3 sm:p-4">
               <div className="flex items-center gap-1.5 mb-2">
                 <Lightbulb className="h-3 w-3 text-caution" />
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Strategy Notes</p>
+                <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider">Strategy Notes</p>
               </div>
               <div className="space-y-1.5">
                 {strategyNotes.map((note, i) => (
@@ -479,7 +479,7 @@ export default function Dashboard() {
             <div className="p-3 sm:p-4">
               {dailyWarnings.length > 0 && (
                 <div className="mb-3">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">⚠ Risk Warnings</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider mb-2">⚠ Risk Warnings</p>
                   <div className="space-y-1.5">
                     {dailyWarnings.map((w, i) => (
                       <p key={i} className="text-[11px] text-caution leading-relaxed flex items-start gap-1.5">
@@ -493,7 +493,7 @@ export default function Dashboard() {
               <div className="bg-muted/30 rounded-md p-3 border border-border/50">
                 <div className="flex items-center gap-1.5 mb-1">
                   <Shield className="h-3 w-3 text-primary" />
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Discipline Reminder</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider">Discipline Reminder</p>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">Stay within your edge threshold. Avoid emotional adjustments. Trust the process over any single result.</p>
               </div>
@@ -505,9 +505,9 @@ export default function Dashboard() {
       {/* ─── TOP OPPORTUNITIES ─── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
-          <Target className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Top Opportunities</h2>
-          <span className="text-[10px] text-muted-foreground">Highest-quality edges available</span>
+          <Target className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary" />
+          <h2 className="text-xs sm:text-sm font-semibold">Top Opportunities</h2>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground">Highest-quality edges available</span>
         </div>
         {playsLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -525,50 +525,50 @@ export default function Dashboard() {
               ];
               const label = labelMap[i] ?? labelMap[2];
               return (
-                <div key={p.id} className="bg-card border border-border rounded-lg p-4 relative group hover:border-primary/30 transition-colors">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${label.color}`}>
+                <div key={p.id} className="bg-card border border-border rounded-lg p-3 sm:p-4 relative group hover:border-primary/30 transition-colors">
+                  <div className="flex items-center justify-between mb-2.5 gap-2">
+                    <span className={`text-[8px] sm:text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${label.color}`}>
                       {label.text}
                     </span>
-                    <span className="text-[9px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span>
+                    <span className="text-[8px] sm:text-[9px] font-semibold uppercase text-muted-foreground whitespace-nowrap">{p.sport.toUpperCase()}</span>
                   </div>
-                  <p className="font-bold text-sm">{p.player}</p>
-                  <p className="text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
+                  <p className="font-bold text-xs sm:text-sm">{p.player}</p>
+                  <p className="text-[11px] sm:text-xs text-muted-foreground">{p.propType} · {p.side.toUpperCase()} {p.line}</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-0.5">{p.game}</p>
 
-                  <div className="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-border/50">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-3 pt-3 border-t border-border/50">
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase">Edge</p>
-                      <p className={`text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+                      <p className="text-[8px] sm:text-[9px] text-muted-foreground uppercase">Edge</p>
+                      <p className={`text-xs sm:text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase">Conf</p>
-                      <p className={`text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
+                      <p className="text-[8px] sm:text-[9px] text-muted-foreground uppercase">Conf</p>
+                      <p className={`text-xs sm:text-sm font-bold tabular-nums ${p.confidence >= 75 ? 'text-positive' : 'text-foreground'}`}>{p.confidence}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase">Risk</p>
-                      <StatusBadge type={p.riskTier} className="text-[9px]" />
+                      <p className="text-[8px] sm:text-[9px] text-muted-foreground uppercase">Risk</p>
+                      <StatusBadge type={p.riskTier} className="text-[8px] sm:text-[9px]" />
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase">Size</p>
+                      <p className="text-[8px] sm:text-[9px] text-muted-foreground uppercase">Size</p>
                       <SizingDisplay sizing={quickSize(p.edge, p.confidence, p.riskTier)} showDollars={false} />
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
+                  <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-2.5 leading-relaxed line-clamp-2">{p.rationale}</p>
 
-                  <div className="flex items-center gap-1.5 mt-3">
+                  <div className="flex items-center gap-1 sm:gap-1.5 mt-3">
                     <button
                       onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
-                      className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
+                      className="flex-1 text-[9px] sm:text-[10px] font-medium px-2 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-center"
                     >Analyze</button>
                     <Link
                       to="/simulation"
-                      className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                      className="flex-1 text-[9px] sm:text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
                     >Simulate</Link>
                     <Link
                       to="/tracker"
-                      className="flex-1 text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
+                      className="flex-1 text-[9px] sm:text-[10px] font-medium px-2 py-1.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors text-center"
                     >+ Bet</Link>
                   </div>
                 </div>
@@ -579,12 +579,12 @@ export default function Dashboard() {
       </section>
 
       {/* ─── BEST EDGES TABLE ─── */}
-      <section className="bg-card border border-border rounded-lg">
-        <div className="flex items-center gap-2 p-4 border-b border-border">
-          <Zap className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Highest Edge Plays</h2>
-          <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedProps.length}</span>
-          <span className="text-[10px] text-muted-foreground">All sports · ranked by edge</span>
+      <section className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-border overflow-x-auto">
+          <Zap className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary shrink-0" />
+          <h2 className="text-xs sm:text-sm font-semibold whitespace-nowrap">Highest Edge Plays</h2>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{sortedProps.length}</span>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground whitespace-nowrap">All sports</span>
           <div className="group relative ml-auto">
             <div className="flex items-center justify-center h-5 w-5 rounded-full border border-border hover:border-muted-foreground/50 cursor-help transition-colors">
               <span className="text-[10px] font-bold text-muted-foreground">?</span>
@@ -605,35 +605,35 @@ export default function Dashboard() {
           <EmptyState message="No active plays found — add plays to your Supabase 'plays' table" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[12px] sm:text-[13px]">
               <thead>
-                <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                  <th className="text-center p-2.5 pl-3 font-medium w-8">
+                <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                  <th className="text-center p-2 sm:p-2.5 pl-2 sm:pl-3 font-medium w-6 sm:w-8 shrink-0">
                     <Scale className="h-3 w-3 mx-auto text-muted-foreground/50" />
                   </th>
-                  <th className="text-left p-2.5 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
-                  <th className="text-left p-2.5 font-medium">Sport</th>
-                  <th className="text-left p-2.5 font-medium">Player</th>
-                  <th className="text-left p-2.5 font-medium">Prop</th>
-                  <th className="text-center p-2.5 font-medium">Side</th>
-                  <th className="text-center p-2.5 font-medium border-l border-border/40">Line</th>
-                  <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
-                  <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
-                  <th className="text-center p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
-                  <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
-                  <th className="text-center p-2.5 font-medium border-l border-border/40">Size</th>
-                  <th className="text-left p-2.5 font-medium">Book</th>
-                  <th className="text-left p-2.5 font-medium">Reason</th>
-                  <th className="text-center p-2.5 font-medium">Why</th>
-                  <th className="text-center p-2.5 font-medium"></th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Sport</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Player</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Prop</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Side</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Line</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Size</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Book</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Reason</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Why</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium shrink-0"></th>
                 </tr>
               </thead>
               <tbody>
                 {sortedProps.map((p) => {
                   const isSelected = compareIds.has(p.id);
                   return (
-                    <tr key={p.id} className={`border-b border-border/40 hover:bg-muted/30 transition-colors ${isSelected ? 'bg-primary/5 border-primary/20' : ''}`}>
-                      <td className="p-2.5 pl-3 text-center">
+                    <tr key={p.id} className={`border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap ${isSelected ? 'bg-primary/5 border-primary/20' : ''}`}>
+                      <td className="p-2 sm:p-2.5 pl-2 sm:pl-3 text-center shrink-0">
                         <button
                           onClick={() => toggleCompare(p.id)}
                           disabled={!isSelected && compareIds.size >= 2}
@@ -641,59 +641,59 @@ export default function Dashboard() {
                             isSelected ? 'bg-primary border-primary' : 'border-border hover:border-muted-foreground disabled:opacity-30'
                           }`}
                         >
-                          {isSelected && <span className="text-[9px] font-bold text-primary-foreground">✓</span>}
+                          {isSelected && <span className="text-[8px] sm:text-[9px] font-bold text-primary-foreground">✓</span>}
                         </button>
                       </td>
-                      <td className="p-2.5"><StatusBadge type={p.recommendation} /></td>
-                      <td className="p-2.5"><span className="text-[10px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span></td>
-                      <td className="p-2.5">
+                      <td className="p-2 sm:p-2.5"><StatusBadge type={p.recommendation} /></td>
+                      <td className="p-2 sm:p-2.5"><span className="text-[9px] sm:text-[10px] font-semibold uppercase text-muted-foreground">{p.sport.toUpperCase()}</span></td>
+                      <td className="p-2 sm:p-2.5">
                         <div>
-                          <span className="font-semibold">{p.player}</span>
-                          <p className="text-[10px] text-muted-foreground">{p.game}</p>
+                          <span className="font-semibold text-[12px] sm:text-[13px]">{p.player}</span>
+                          <p className="text-[9px] sm:text-[10px] text-muted-foreground">{p.game}</p>
                         </div>
                       </td>
-                      <td className="p-2.5 text-muted-foreground">{p.propType}</td>
-                      <td className="p-2.5 text-center">
-                        <span className={`text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
+                      <td className="p-2 sm:p-2.5 text-muted-foreground">{p.propType}</td>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <span className={`text-[11px] sm:text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
                       </td>
-                      <td className="p-2.5 text-center tabular-nums border-l border-border/40">{p.line}</td>
-                      <td className="p-2.5 text-center tabular-nums font-bold">{p.modelProjection.toFixed(1)}</td>
-                      <td className="p-2.5 text-center">
-                        <span className={`tabular-nums text-sm font-black ${p.edge >= 7 ? 'text-positive' : p.edge >= 4 ? 'text-caution' : 'text-muted-foreground'}`}>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40">{p.line}</td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums font-bold">{p.modelProjection.toFixed(1)}</td>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <span className={`tabular-nums text-xs sm:text-sm font-black ${p.edge >= 7 ? 'text-positive' : p.edge >= 4 ? 'text-caution' : 'text-muted-foreground'}`}>
                           +{p.edge.toFixed(1)}%
                         </span>
                       </td>
-                      <td className="p-2.5 text-center border-l border-border/40">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <div className="h-1 w-8 rounded-full bg-muted overflow-hidden">
+                      <td className="p-2 sm:p-2.5 text-center border-l border-border/40">
+                        <div className="flex items-center justify-center gap-1">
+                          <div className="h-1 w-6 sm:w-8 rounded-full bg-muted overflow-hidden">
                             <div
                               className={`h-full rounded-full ${p.confidence >= 75 ? 'bg-positive' : p.confidence >= 60 ? 'bg-caution' : 'bg-muted-foreground'}`}
                               style={{ width: `${p.confidence}%` }}
                             />
                           </div>
-                          <span className={`tabular-nums text-xs font-bold ${p.confidence >= 75 ? 'text-positive' : p.confidence >= 60 ? 'text-foreground' : 'text-muted-foreground'}`}>
+                          <span className={`tabular-nums text-[10px] sm:text-xs font-bold ${p.confidence >= 75 ? 'text-positive' : p.confidence >= 60 ? 'text-foreground' : 'text-muted-foreground'}`}>
                             {p.confidence}
                           </span>
                         </div>
                       </td>
-                      <td className="p-2.5 text-center"><StatusBadge type={p.riskTier} className="text-[9px]" /></td>
-                      <td className="p-2.5 text-center border-l border-border/40">
+                      <td className="p-2 sm:p-2.5 text-center"><StatusBadge type={p.riskTier} className="text-[8px] sm:text-[9px]" /></td>
+                      <td className="p-2 sm:p-2.5 text-center border-l border-border/40">
                         <div className="flex items-center justify-center gap-1">
                           <SizingBadge sizing={quickSize(p.edge, p.confidence, p.riskTier)} />
                           <SizingTooltip sizing={quickSize(p.edge, p.confidence, p.riskTier)} />
                         </div>
                       </td>
-                      <td className="p-2.5 text-xs"><span className="text-primary font-medium">{p.sportsbook}</span></td>
-                      <td className="p-2.5 text-[11px] text-muted-foreground max-w-[160px] truncate">{p.rationale?.split('.')[0] || '—'}</td>
-                      <td className="p-2.5">
+                      <td className="p-2 sm:p-2.5 text-[11px] sm:text-xs"><span className="text-primary font-medium">{p.sportsbook}</span></td>
+                      <td className="p-2 sm:p-2.5 text-[10px] sm:text-[11px] text-muted-foreground max-w-xs sm:max-w-[160px] truncate">{p.rationale?.split('.')[0] || '—'}</td>
+                      <td className="p-2 sm:p-2.5">
                         <WhyButton onClick={() => openWhy(p)} quickReason={p.rationale?.split('.')[0] || ''} />
                       </td>
-                      <td className="p-2.5 text-center">
+                      <td className="p-2 sm:p-2.5 text-center shrink-0">
                         <button
                           onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
                           className="p-1 rounded hover:bg-primary/10 transition-colors"
                         >
-                          <ExternalLink className="h-3.5 w-3.5 text-primary" />
+                          <ExternalLink className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-primary" />
                         </button>
                       </td>
                     </tr>
@@ -707,25 +707,25 @@ export default function Dashboard() {
 
       {/* ─── COMPARE BAR ─── */}
       {compareIds.size > 0 && (
-        <div className="sticky bottom-4 z-40 flex items-center justify-between bg-card border border-primary/30 rounded-lg px-4 py-3 shadow-xl">
-          <div className="flex items-center gap-3">
-            <Scale className="h-4 w-4 text-primary" />
-            <span className="text-sm font-semibold">Compare Bets</span>
-            <span className="text-[10px] text-muted-foreground">{compareIds.size}/2 selected</span>
+        <div className="sticky bottom-4 z-40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-card border border-primary/30 rounded-lg px-3 sm:px-4 py-3 shadow-xl">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <Scale className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary" />
+            <span className="text-xs sm:text-sm font-semibold">Compare Bets</span>
+            <span className="text-[9px] sm:text-[10px] text-muted-foreground">{compareIds.size}/2 selected</span>
             {comparePair.map(p => (
-              <span key={p.id} className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded font-medium">
+              <span key={p.id} className="text-[9px] sm:text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded font-medium line-clamp-1">
                 {p.player} · {p.propType}
               </span>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setCompareIds(new Set())} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1">
+            <button onClick={() => setCompareIds(new Set())} className="text-[9px] sm:text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1">
               Clear
             </button>
             <button
               onClick={() => canCompare && setShowCompare(true)}
               disabled={!canCompare}
-              className="text-[11px] font-semibold px-4 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="text-[9px] sm:text-[11px] font-semibold px-3 sm:px-4 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
             >
               Compare
             </button>
@@ -735,14 +735,14 @@ export default function Dashboard() {
 
       {/* ─── OPEN BETS ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <section className="lg:col-span-2 bg-card border border-border rounded-lg">
-          <div className="flex items-center justify-between p-3.5 border-b border-border">
-            <div className="flex items-center gap-2">
-              <Eye className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-semibold">Open Positions</h2>
-              <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{openBets.length}</span>
+        <section className="lg:col-span-2 bg-card border border-border rounded-lg overflow-hidden">
+          <div className="flex items-center justify-between p-3 sm:p-3.5 border-b border-border gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Eye className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary shrink-0" />
+              <h2 className="text-xs sm:text-sm font-semibold">Open Positions</h2>
+              <span className="text-[9px] sm:text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{openBets.length}</span>
             </div>
-            <Link to="/tracker" className="text-[10px] text-primary hover:underline font-medium">Full Tracker →</Link>
+            <Link to="/tracker" className="text-[9px] sm:text-[10px] text-primary hover:underline font-medium whitespace-nowrap">Full →</Link>
           </div>
           {!user ? (
             <SignedOutState title="Sign in to view your bets" message="Your open positions and bet history require authentication." />
@@ -750,30 +750,30 @@ export default function Dashboard() {
             <NoDataState message="No open positions — add bets via the tracker" />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[12px] sm:text-[13px]">
                 <thead>
-                  <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                    <th className="text-left p-2.5 pl-4 font-medium">Player</th>
-                    <th className="text-left p-2.5 font-medium">Prop</th>
-                    <th className="text-center p-2.5 font-medium">Side</th>
-                    <th className="text-center p-2.5 font-medium border-l border-border/40">Line</th>
-                    <th className="text-center p-2.5 font-medium">Odds</th>
-                    <th className="text-right p-2.5 font-medium border-l border-border/40">Stake</th>
-                    <th className="text-left p-2.5 font-medium">Book</th>
+                  <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                    <th className="text-left p-2 sm:p-2.5 pl-3 sm:pl-4 font-medium">Player</th>
+                    <th className="text-left p-2 sm:p-2.5 font-medium">Prop</th>
+                    <th className="text-center p-2 sm:p-2.5 font-medium">Side</th>
+                    <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Line</th>
+                    <th className="text-center p-2 sm:p-2.5 font-medium">Odds</th>
+                    <th className="text-right p-2 sm:p-2.5 font-medium border-l border-border/40">Stake</th>
+                    <th className="text-left p-2 sm:p-2.5 font-medium">Book</th>
                   </tr>
                 </thead>
                 <tbody>
                   {openBets.map((b: any) => (
-                    <tr key={b.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
-                      <td className="p-2.5 pl-4 font-semibold">{b.player_name ?? '—'}</td>
-                      <td className="p-2.5 text-muted-foreground">{b.market ?? '—'}</td>
-                      <td className="p-2.5 text-center">
-                        <span className={`text-xs font-bold ${b.side === 'over' ? 'text-positive' : 'text-negative'}`}>{(b.side ?? '').toUpperCase()}</span>
+                    <tr key={b.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap">
+                      <td className="p-2 sm:p-2.5 pl-3 sm:pl-4 font-semibold">{b.player_name ?? '—'}</td>
+                      <td className="p-2 sm:p-2.5 text-muted-foreground">{b.market ?? '—'}</td>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <span className={`text-[10px] sm:text-xs font-bold ${b.side === 'over' ? 'text-positive' : 'text-negative'}`}>{(b.side ?? '').toUpperCase()}</span>
                       </td>
-                      <td className="p-2.5 text-center tabular-nums border-l border-border/40">{b.line ?? '—'}</td>
-                      <td className="p-2.5 text-center tabular-nums">{b.odds ?? '—'}</td>
-                      <td className="p-2.5 text-right tabular-nums font-medium border-l border-border/40">${b.stake ?? 0}</td>
-                      <td className="p-2.5 text-xs text-primary font-medium">{b.sportsbook ?? '—'}</td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40">{b.line ?? '—'}</td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums">{b.odds ?? '—'}</td>
+                      <td className="p-2 sm:p-2.5 text-right tabular-nums font-medium border-l border-border/40">${b.stake ?? 0}</td>
+                      <td className="p-2 sm:p-2.5 text-[10px] sm:text-xs text-primary font-medium">{b.sportsbook ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -784,21 +784,21 @@ export default function Dashboard() {
 
         {/* Film Insights placeholder */}
         <section className="bg-card border border-border rounded-lg">
-          <div className="flex items-center gap-2 p-3.5 border-b border-border">
-            <Film className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold">Film Insights</h2>
+          <div className="flex items-center gap-2 p-3 sm:p-3.5 border-b border-border">
+            <Film className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary" />
+            <h2 className="text-xs sm:text-sm font-semibold">Film Insights</h2>
           </div>
           <EmptyState message="Film insights will appear here as you add notes" />
-          <div className="p-3.5 border-t border-border/40">
-            <Link to="/film" className="text-[10px] text-primary hover:underline font-medium">Add film insights →</Link>
+          <div className="p-3 sm:p-3.5 border-t border-border/40">
+            <Link to="/film" className="text-[9px] sm:text-[10px] text-primary hover:underline font-medium">Add film →</Link>
           </div>
         </section>
       </div>
 
       {/* ─── CHARTS ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-          <h2 className="text-sm font-semibold mb-3">Bankroll Trend</h2>
+        <div className="bg-card border border-border rounded-lg p-3 sm:p-4 overflow-hidden">
+          <h2 className="text-xs sm:text-sm font-semibold mb-3">Bankroll Trend</h2>
           {!user ? (
             <SignedOutState title="Sign in to view trends" message="Performance charts require authentication." />
           ) : perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.bankrollHistory.length === 0 ? (
@@ -820,8 +820,8 @@ export default function Dashboard() {
             </ResponsiveContainer>
           )}
         </div>
-        <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-          <h2 className="text-sm font-semibold mb-3">CLV Trend</h2>
+        <div className="bg-card border border-border rounded-lg p-3 sm:p-4 overflow-hidden">
+          <h2 className="text-xs sm:text-sm font-semibold mb-3">CLV Trend</h2>
           {!user ? (
             <SignedOutState title="Sign in to view CLV" message="CLV tracking requires authentication." />
           ) : perfLoading ? <Skeleton className="h-40 w-full" /> : perfSnapshots.clvHistory.length === 0 ? (
@@ -841,7 +841,7 @@ export default function Dashboard() {
 
       {/* ─── TODAY'S SLATE ─── */}
       <section>
-        <h2 className="text-sm font-semibold mb-3">Today's Slate</h2>
+        <h2 className="text-xs sm:text-sm font-semibold mb-3">Today's Slate</h2>
         {gamesLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {[1,2,3].map(i => <Skeleton key={i} className="h-32 w-full rounded-lg" />)}
@@ -856,14 +856,14 @@ export default function Dashboard() {
                 to={`/${g.sport ?? 'mlb'}`}
                 className="bg-card border border-border rounded-lg p-3 sm:p-4 hover:border-primary/30 transition-colors group"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{(g.sport ?? '').toUpperCase()}</span>
-                  <span className="text-xs text-muted-foreground">{g.game_time ? new Date(g.game_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—'}</span>
+                <div className="flex items-center justify-between mb-2 gap-2">
+                  <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{(g.sport ?? '').toUpperCase()}</span>
+                  <span className="text-[9px] sm:text-xs text-muted-foreground whitespace-nowrap">{g.game_time ? new Date(g.game_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—'}</span>
                 </div>
-                <p className="font-semibold text-sm">{g.away_team ?? '?'} @ {g.home_team ?? '?'}</p>
+                <p className="font-semibold text-xs sm:text-sm">{g.away_team ?? '?'} @ {g.home_team ?? '?'}</p>
                 <div className="flex items-center justify-between mt-3">
-                  <span className="text-xs text-primary tabular-nums">{g.props_tracked ?? 0} props tracked</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span className="text-[9px] sm:text-xs text-primary tabular-nums">{g.props_tracked ?? 0} props tracked</span>
+                  <ChevronRight className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
                 </div>
               </Link>
             ))}
@@ -872,42 +872,42 @@ export default function Dashboard() {
       </section>
 
       {/* ─── LINE DISCREPANCIES ─── */}
-      <section className="bg-card border border-border rounded-lg">
-        <div className="flex items-center gap-2 p-3.5 border-b border-border">
-          <BarChart3 className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Sportsbook Line Discrepancies</h2>
+      <section className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 p-3 sm:p-3.5 border-b border-border">
+          <BarChart3 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary shrink-0" />
+          <h2 className="text-xs sm:text-sm font-semibold">Sportsbook Line Discrepancies</h2>
         </div>
         {linesLoading ? <LoadingSkeleton rows={3} /> : lineDiscrepancies.length === 0 ? (
           <EmptyState message="No line discrepancies detected" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[12px] sm:text-[13px]">
               <thead>
-                <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left p-2.5 pl-4 font-medium">Player</th>
-                  <th className="text-left p-2.5 font-medium">Market</th>
-                  <th className="text-center p-2.5 font-medium border-l border-border/40">Best Over</th>
-                  <th className="text-left p-2.5 font-medium">Book</th>
-                  <th className="text-center p-2.5 font-medium border-l border-border/40">Best Under</th>
-                  <th className="text-left p-2.5 font-medium">Book</th>
-                  <th className="text-center p-2.5 font-medium border-l border-border/40">Consensus</th>
-                  <th className="text-center p-2.5 font-medium">Move</th>
+                <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                  <th className="text-left p-2 sm:p-2.5 pl-3 sm:pl-4 font-medium">Player</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Market</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Best Over</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Book</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Best Under</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Book</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Consensus</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Move</th>
                 </tr>
               </thead>
               <tbody>
                 {lineDiscrepancies.map((ld: any) => (
-                  <tr key={ld.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors">
-                    <td className="p-2.5 pl-4 font-semibold">{ld.player_name ?? '—'}</td>
-                    <td className="p-2.5 text-muted-foreground">{ld.market ?? '—'}</td>
-                    <td className="p-2.5 text-center tabular-nums text-positive font-medium border-l border-border/40">{ld.best_over_line ?? '—'}</td>
-                    <td className="p-2.5 text-xs text-primary font-medium">{ld.best_over_book ?? '—'}</td>
-                    <td className="p-2.5 text-center tabular-nums text-negative font-medium border-l border-border/40">{ld.best_under_line ?? '—'}</td>
-                    <td className="p-2.5 text-xs text-primary font-medium">{ld.best_under_book ?? '—'}</td>
-                    <td className="p-2.5 text-center tabular-nums border-l border-border/40">{ld.consensus_line ?? '—'}</td>
-                    <td className="p-2.5 text-center">
-                      {ld.movement === 'up' && <TrendingUp className="h-3.5 w-3.5 text-positive mx-auto" />}
-                      {ld.movement === 'down' && <TrendingDown className="h-3.5 w-3.5 text-negative mx-auto" />}
-                      {(!ld.movement || ld.movement === 'stable') && <Minus className="h-3.5 w-3.5 text-muted-foreground mx-auto" />}
+                  <tr key={ld.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap">
+                    <td className="p-2 sm:p-2.5 pl-3 sm:pl-4 font-semibold">{ld.player_name ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-muted-foreground">{ld.market ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-center tabular-nums text-positive font-medium border-l border-border/40">{ld.best_over_line ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-[10px] sm:text-xs text-primary font-medium">{ld.best_over_book ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-center tabular-nums text-negative font-medium border-l border-border/40">{ld.best_under_line ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-[10px] sm:text-xs text-primary font-medium">{ld.best_under_book ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40">{ld.consensus_line ?? '—'}</td>
+                    <td className="p-2 sm:p-2.5 text-center">
+                      {ld.movement === 'up' && <TrendingUp className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-positive mx-auto" />}
+                      {ld.movement === 'down' && <TrendingDown className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-negative mx-auto" />}
+                      {(!ld.movement || ld.movement === 'stable') && <Minus className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-muted-foreground mx-auto" />}
                     </td>
                   </tr>
                 ))}

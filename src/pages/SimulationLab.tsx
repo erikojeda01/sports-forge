@@ -70,25 +70,25 @@ export default function SimulationLab() {
   ];
 
   return (
-    <div className="space-y-5 max-w-[1800px]">
+    <div className="space-y-3 sm:space-y-5 max-w-[1800px]">
       {/* Beta Preview Banner */}
-      <div className="bg-caution/5 border border-caution/20 rounded-lg px-4 py-3 flex items-center gap-3">
-        <AlertTriangle className="h-4 w-4 text-caution shrink-0" />
-        <div>
-          <p className="text-sm font-semibold text-caution">Beta Preview</p>
-          <p className="text-[11px] text-muted-foreground">Simulation engine is in development. Results shown are sample data — real Monte Carlo simulations coming soon.</p>
+      <div className="bg-caution/5 border border-caution/20 rounded-lg px-3 sm:px-4 py-3 flex flex-col sm:flex-row items-start gap-3">
+        <AlertTriangle className="h-4 w-4 text-caution shrink-0 mt-0.5" />
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm font-semibold text-caution">Beta Preview</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground">Simulation engine is in development. Results shown are sample data — real Monte Carlo simulations coming soon.</p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Simulation Lab</h1>
-          <p className="text-sm text-muted-foreground mt-1">Monte Carlo scenario testing & probability workspace</p>
+          <h1 className="text-lg sm:text-2xl font-bold tracking-tight">Simulation Lab</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">Monte Carlo scenario testing & probability workspace</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto">
           <button onClick={() => setShowSaved(!showSaved)}
-            className="px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center gap-1.5">
-            <Save className="w-3.5 h-3.5" /> Saved ({savedSims.length})
+            className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center justify-center gap-1.5">
+            <Save className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Saved</span> ({savedSims.length})
           </button>
           <button
             onClick={() => {
@@ -97,52 +97,54 @@ export default function SimulationLab() {
                 toast.success('Simulation complete', { id: 'sim', description: `Preview mode — real simulations coming soon. Hit rate: ${scenario.hitRate}% · EV: +$${scenario.ev.toFixed(2)} per $100` });
               }, 1500);
             }}
-            className="px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
+            className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
             Run Simulation
           </button>
         </div>
       </div>
 
-      {/* Saved Simulations */}
+      {/* Saved Simulations - Mobile responsive */}
       {showSaved && (
-        <div className="bg-card border border-border rounded-lg">
-          <div className="p-3 border-b border-border">
-            <h2 className="text-sm font-semibold">Saved Simulations</h2>
+        <div className="bg-card border border-border rounded-lg overflow-hidden">
+          <div className="p-2 sm:p-3 border-b border-border">
+            <h2 className="text-xs sm:text-sm font-semibold">Saved Simulations</h2>
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                <th className="text-left p-3 font-medium">Date</th>
-                <th className="text-left p-3 font-medium">Player</th>
-                <th className="text-left p-3 font-medium">Prop</th>
-                <th className="text-right p-3 font-medium">Hit Rate</th>
-                <th className="text-right p-3 font-medium">EV</th>
-                <th className="text-left p-3 font-medium">Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {savedSims.map(s => (
-                <tr key={s.id} className="border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors">
-                  <td className="p-3 text-xs text-muted-foreground tabular-nums">{s.date}</td>
-                  <td className="p-3 font-medium">{s.player}</td>
-                  <td className="p-3 text-muted-foreground">{s.prop}</td>
-                  <td className="p-3 text-right tabular-nums text-positive">{s.hitRate}%</td>
-                  <td className="p-3 text-right tabular-nums text-positive">+${s.ev.toFixed(2)}</td>
-                  <td className="p-3"><StatusBadge type={s.result.toLowerCase() as any} /></td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[11px] sm:text-sm whitespace-nowrap">
+              <thead>
+                <tr className="border-b border-border text-[9px] uppercase tracking-wider text-muted-foreground">
+                  <th className="text-left p-2 sm:p-3 font-medium">Date</th>
+                  <th className="text-left p-2 sm:p-3 font-medium">Player</th>
+                  <th className="text-left p-2 sm:p-3 font-medium">Prop</th>
+                  <th className="text-right p-2 sm:p-3 font-medium">Hit Rate</th>
+                  <th className="text-right p-2 sm:p-3 font-medium">EV</th>
+                  <th className="text-left p-2 sm:p-3 font-medium">Result</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {savedSims.map(s => (
+                  <tr key={s.id} className="border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors">
+                    <td className="p-2 sm:p-3 text-[11px] sm:text-xs text-muted-foreground tabular-nums">{s.date}</td>
+                    <td className="p-2 sm:p-3 font-medium">{s.player}</td>
+                    <td className="p-2 sm:p-3 text-muted-foreground">{s.prop}</td>
+                    <td className="p-2 sm:p-3 text-right tabular-nums text-positive">{s.hitRate}%</td>
+                    <td className="p-2 sm:p-3 text-right tabular-nums text-positive">+${s.ev.toFixed(2)}</td>
+                    <td className="p-2 sm:p-3"><StatusBadge type={s.result.toLowerCase() as any} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      {/* Main Grid */}
-      <div className="grid lg:grid-cols-12 gap-4">
-        {/* Left Panel: Inputs */}
-        <div className="lg:col-span-3 space-y-4">
+      {/* Main Grid - Stack on mobile */}
+      <div className="grid lg:grid-cols-12 gap-3 sm:gap-4">
+        {/* Left Panel: Inputs - Scrollable cards on mobile */}
+        <div className="lg:col-span-3 space-y-3 sm:space-y-4">
           {/* Parameters */}
-          <div className="bg-card border border-border rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary" /> Simulation Parameters <HelpTip term="simulation" /></h2>
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4 space-y-3">
+            <h2 className="text-xs sm:text-sm font-semibold flex items-center gap-1.5"><Target className="w-3.5 h-3.5 text-primary shrink-0" /> <span>Simulation Parameters</span> <HelpTip term="simulation" /></h2>
             {[
               { label: 'Sport', value: 'MLB' },
               { label: 'Player', value: 'Aaron Judge' },
@@ -163,8 +165,8 @@ export default function SimulationLab() {
           </div>
 
           {/* Scenario Adjustments */}
-          <div className="bg-card border border-border rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold flex items-center gap-1.5"><Sliders className="w-3.5 h-3.5 text-primary" /> Scenario Adjustments</h2>
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4 space-y-3">
+            <h2 className="text-xs sm:text-sm font-semibold flex items-center gap-1.5"><Sliders className="w-3.5 h-3.5 text-primary shrink-0" /> Scenario Adjustments</h2>
             {adjustmentLabels.map(({ key, label, min, max }) => (
               <div key={key} className="space-y-1">
                 <div className="flex justify-between">
@@ -180,13 +182,13 @@ export default function SimulationLab() {
             ))}
             <button onClick={() => setAdjustments({ roleReduction: 0, paceChange: 0, injuryLimit: 0, blowoutRisk: 0, weatherImpact: 0, bullpenImpact: 0, battingOrder: 0, matchupAdj: 0 })}
               className="w-full mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-muted transition-colors flex items-center justify-center gap-1.5">
-              <RotateCcw className="w-3 h-3" /> Reset Adjustments
+              <RotateCcw className="w-3 h-3" /> Reset
             </button>
           </div>
 
           {/* Quick Scenarios */}
-          <div className="bg-card border border-border rounded-lg p-4 space-y-2">
-            <h2 className="text-sm font-semibold mb-1">Quick Scenarios</h2>
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4 space-y-2">
+            <h2 className="text-xs sm:text-sm font-semibold mb-1">Quick Scenarios</h2>
             {baseScenarios.map(s => (
               <button key={s.id} onClick={() => setActiveScenario(s.id)}
                 className={`w-full text-left px-3 py-2 text-xs rounded-md transition-colors ${activeScenario === s.id ? 'bg-primary/10 border border-primary/30 text-primary' : 'bg-secondary hover:bg-muted text-muted-foreground'}`}>
@@ -200,40 +202,40 @@ export default function SimulationLab() {
         </div>
 
         {/* Right Panel: Results */}
-        <div className="lg:col-span-9 space-y-4">
+        <div className="lg:col-span-9 space-y-3 sm:space-y-4">
           {/* Scenario Comparison Bar */}
-          <div className="bg-card border border-border rounded-lg p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold">Baseline vs {scenario.name}</h2>
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 gap-2">
+              <h2 className="text-xs sm:text-sm font-semibold">Baseline vs {scenario.name}</h2>
               <StatusBadge type={scenario.hitRate >= 60 ? 'strong' : scenario.hitRate >= 50 ? 'lean' : 'pass'} />
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
               {[
                 { label: 'Hit Rate', base: '64.7%', adjusted: `${scenario.hitRate}%`, delta: scenario.hitRate - 64.7, positive: scenario.hitRate >= 64.7 },
                 { label: 'EV per $100', base: '+$14.52', adjusted: `+$${scenario.ev.toFixed(2)}`, delta: scenario.ev - 14.52, positive: scenario.ev >= 14.52 },
                 { label: 'Confidence', base: '78', adjusted: scenario.confidence.toString(), delta: scenario.confidence - 78, positive: scenario.confidence >= 78 },
                 { label: 'Mean Result', base: '2.14', adjusted: scenario.mean.toFixed(2), delta: scenario.mean - 2.14, positive: scenario.mean >= 2.14 },
               ].map(({ label, base, adjusted, delta, positive }) => (
-                <div key={label} className="bg-muted/20 rounded-lg p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+                <div key={label} className="bg-muted/20 rounded-lg p-2 sm:p-3">
+                  <p className="text-[9px] sm:text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-lg font-semibold tabular-nums">{adjusted}</span>
+                    <span className="text-base sm:text-lg font-semibold tabular-nums">{adjusted}</span>
                     {activeScenario !== 'base' && (
                       <span className={`text-xs tabular-nums ${positive ? 'text-positive' : 'text-negative'}`}>
                         {delta > 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">Base: {base}</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-0.5">Base: {base}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Distribution Chart */}
-          <div className="bg-card border border-border rounded-lg p-4">
-            <h2 className="text-sm font-semibold mb-3">Simulation Distribution ({runs.toLocaleString()} runs)</h2>
-            <ResponsiveContainer width="100%" height={220}>
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <h2 className="text-xs sm:text-sm font-semibold mb-3">Simulation Distribution ({runs.toLocaleString()} runs)</h2>
+            <ResponsiveContainer width="100%" height={180}>
               <BarChart data={sim.distribution}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,14%,18%)" />
                 <XAxis dataKey="value" tick={tickStyle} axisLine={false} tickLine={false} label={{ value: 'Total Bases', position: 'insideBottom', offset: -5, style: { fontSize: 10, fill: 'hsl(215,12%,50%)' } }} />
@@ -245,9 +247,9 @@ export default function SimulationLab() {
           </div>
 
           {/* Summary Stats + Percentiles */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-              <h2 className="text-sm font-semibold mb-3">Analysis Summary</h2>
+              <h2 className="text-xs sm:text-sm font-semibold mb-3">Analysis Summary</h2>
               <div className="space-y-2 text-sm">
                 {[
                   { k: `Over ${sim.distribution[0] ? '1.5' : ''} Probability`, v: `${scenario.hitRate}%`, cls: 'text-positive font-semibold' },
@@ -270,8 +272,8 @@ export default function SimulationLab() {
             </div>
 
             <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-              <h2 className="text-sm font-semibold mb-3">Percentile Bands</h2>
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <h2 className="text-xs sm:text-sm font-semibold mb-3">Percentile Bands</h2>
+              <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-4">
                 {[
                   { label: 'P10 (Floor)', value: sim.p10 },
                   { label: 'P25', value: sim.p25 },
@@ -301,9 +303,9 @@ export default function SimulationLab() {
           </div>
 
           {/* Sensitivity Analysis + Key Drivers */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-              <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Sliders className="w-3.5 h-3.5 text-primary" /> Sensitivity Analysis</h2>
+              <h2 className="text-xs sm:text-sm font-semibold mb-3 flex items-center gap-1.5"><Sliders className="w-3.5 h-3.5 text-primary shrink-0" /> Sensitivity Analysis</h2>
               <div className="space-y-2">
                 {sensitivityFactors.map((f, i) => (
                   <div key={i} className="flex items-center justify-between text-sm">
@@ -316,7 +318,7 @@ export default function SimulationLab() {
             </div>
 
             <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-              <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-primary" /> Key Drivers of Outcome</h2>
+              <h2 className="text-xs sm:text-sm font-semibold mb-3 flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-primary shrink-0" /> Key Drivers of Outcome</h2>
               <div className="space-y-2">
                 {keyDrivers.map((d, i) => (
                   <div key={i} className="flex items-center gap-2">
@@ -336,8 +338,8 @@ export default function SimulationLab() {
 
           {/* Assumptions + Notes */}
           <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-            <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-caution" /> Key Assumptions & Uncertainty</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <h2 className="text-xs sm:text-sm font-semibold mb-3 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-caution shrink-0" /> Key Assumptions & Uncertainty</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
               {[
                 { assumption: 'Batting 2nd in order', confidence: 'Confirmed', color: 'text-positive' },
                 { assumption: 'Paxton starts (LHP)', confidence: 'Confirmed', color: 'text-positive' },

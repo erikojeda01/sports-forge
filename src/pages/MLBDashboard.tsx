@@ -163,7 +163,7 @@ export default function MLBDashboard() {
   const sortedEdges = [...mlbProps].sort((a, b) => b.edge - a.edge);
 
   return (
-    <div className="space-y-4 max-w-[1600px]">
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
       {/* Drawer */}
       {activeDrawer && (
         <PropDetailDrawer
@@ -178,25 +178,25 @@ export default function MLBDashboard() {
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
 
       {/* Header */}
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold tracking-tight">MLB Research Terminal</h1>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">MLB Research Terminal</h1>
             <SeasonBadge sport="mlb" />
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 tabular-nums">
             {mlbGames.length} games · {mlbBatterProps.length + mlbPitcherMatchups.length * 3} props tracked · {sortedEdges.length} edges identified · {watchlistData.length} watched
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search players, teams..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-56"
+              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-full sm:w-56"
             />
           </div>
         </div>
@@ -211,8 +211,8 @@ export default function MLBDashboard() {
         aPlays={aPlays}
         bPlays={bPlays}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
           <DbAlertsPanel sportKey="baseball_mlb" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
@@ -226,29 +226,29 @@ export default function MLBDashboard() {
       <section className="bg-card border border-border rounded-lg">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
           <Zap className="h-4 w-4 text-caution" />
-          <h2 className="text-sm font-semibold">Best MLB Edges Today</h2>
-          <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{sortedEdges.length}</span>
+          <h2 className="text-xs sm:text-sm font-semibold">Best MLB Edges Today</h2>
+          <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{sortedEdges.length}</span>
           <span className="text-[10px] text-muted-foreground">Ranked by edge × confidence</span>
           <HelpTip term="edge" className="ml-auto" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[11px] sm:text-[13px]">
             <thead>
-              <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="text-left p-2.5 pl-4 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
-                <th className="text-left p-2.5 font-medium">Player</th>
-                <th className="text-left p-2.5 font-medium">Prop</th>
-                <th className="text-center p-2.5 font-medium">Side</th>
-                <th className="text-center p-2.5 font-medium border-l border-border/40">Line</th>
-                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
-                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
-                <th className="text-center p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
-                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
-                <th className="text-left p-2.5 font-medium border-l border-border/40">Best Book</th>
-                <th className="text-center p-2.5 font-medium">Odds</th>
-                <th className="text-center p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Sim O% <HelpTip term="simulation" /></span></th>
-                <th className="text-center p-2.5 font-medium">Why</th>
-                <th className="text-center p-2.5 font-medium"></th>
+                  <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider">
+                <th className="text-left p-1.5 sm:p-2.5 pl-4 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
+                <th className="text-left p-1.5 sm:p-2.5 font-medium">Player</th>
+                <th className="text-left p-1.5 sm:p-2.5 font-medium">Prop</th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium">Side</th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium border-l border-border/40">Line</th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
+                <th className="text-left p-1.5 sm:p-2.5 font-medium border-l border-border/40">Best Book</th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium">Odds</th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Sim O% <HelpTip term="simulation" /></span></th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium">Why</th>
+                <th className="text-center p-1.5 sm:p-2.5 font-medium"></th>
               </tr>
             </thead>
             <tbody>
@@ -259,7 +259,7 @@ export default function MLBDashboard() {
                     <td className="p-2.5 pl-4">
                       <StatusBadge type={p.recommendation} />
                     </td>
-                    <td className="p-2.5">
+                    <td className="p-1.5 sm:p-2.5">
                       <div>
                         <span className="font-semibold">{p.player}</span>
                         <p className="text-[10px] text-muted-foreground">{p.game}</p>
@@ -291,19 +291,18 @@ export default function MLBDashboard() {
                     <td className="p-2.5 text-center">
                       {sim && (
                         <div className="flex items-center gap-1">
-                          <div className="w-12 h-1.5 rounded-full bg-muted overflow-hidden flex">
+                          <div className="w-10 sm:w-12 h-1.5 rounded-full bg-muted overflow-hidden flex">
                             <div className="bg-positive/60 h-full" style={{ width: `${sim.overPct}%` }} />
                           </div>
                           <span className="text-[10px] tabular-nums text-positive font-semibold">{sim.overPct.toFixed(0)}%</span>
                         </div>
                       )}
                     </td>
-                    <td className="p-2.5">
+                    <td className="p-1.5 sm:p-2.5">
                       <WhyButton onClick={() => openWhyFromProp(p)} quickReason={p.rationale.split('.')[0]} />
                     </td>
                     <td className="p-2.5 text-center">
-                      <button
-                        onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
+                      onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
                         className="p-1 rounded hover:bg-primary/10 transition-colors"
                         title="Full Analysis"
                       >
@@ -319,18 +318,18 @@ export default function MLBDashboard() {
       </section>
 
       {/* ─── TODAY'S SLATE ─── */}
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-2 lg:gap-2">
         {mlbGames.map((g) => {
           const pf = g.venue ? parkFactors[g.venue] : null;
           return (
-            <div key={g.id} className="bg-card border border-border rounded-lg p-3 hover:border-primary/30 transition-colors group">
+            <div key={g.id} className="bg-card border border-border rounded-lg p-2 sm:p-3 hover:border-primary/30 transition-colors group">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-[10px] text-muted-foreground tabular-nums">{g.time}</span>
                 <span className="text-[10px] text-primary font-semibold tabular-nums">{g.propCount} props</span>
               </div>
               <p className="font-semibold text-[13px] leading-tight">{g.awayTeam} <span className="text-muted-foreground/60 font-normal">@</span> {g.homeTeam}</p>
               {g.probablePitchers && (
-                <p className="text-[11px] text-muted-foreground mt-1 truncate">
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 truncate">
                   {g.probablePitchers.away} <span className="text-border mx-0.5">v</span> {g.probablePitchers.home}
                 </p>
               )}
@@ -361,7 +360,7 @@ export default function MLBDashboard() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-xs font-medium rounded-t transition-colors ${
+            className={`px-3 sm:px-4 py-2 text-xs font-medium rounded-t transition-colors ${
               activeTab === tab ? 'bg-card border border-b-0 border-border text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -374,23 +373,23 @@ export default function MLBDashboard() {
         <>
           {/* ─── PITCHING MATCHUP BOARD ─── */}
           <section className="bg-card border border-border rounded-lg">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-primary" />
-                <h2 className="text-sm font-semibold">Pitching Matchup Board</h2>
-                <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{mlbPitcherMatchups.length}</span>
+                <h2 className="text-xs sm:text-sm font-semibold">Pitching Matchup Board</h2>
+                <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{mlbPitcherMatchups.length}</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Click row → detail · Click ⇗ → full analysis</span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[11px] sm:text-[13px]">
                 <thead>
-                  <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                    <th className="w-5 p-2.5"></th>
-                    <th className="text-left p-2.5 font-medium">Pitcher</th>
-                    <th className="text-left p-2.5 font-medium">Matchup</th>
-                    <th className="text-center p-2.5 font-medium">H</th>
-                    <th className="text-center p-2.5 font-medium">Opp K%</th>
+                  <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider">
+                    <th className="w-5 p-1.5 sm:p-2.5"></th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">Pitcher</th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">Matchup</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">H</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Opp K%</th>
                     <th className="p-2.5 font-medium text-center border-l border-border/40">K Line</th>
                     <th className="p-2.5 font-medium text-center">Model K</th>
                     <th className="p-2.5 font-medium text-center">K Edge</th>
@@ -400,7 +399,7 @@ export default function MLBDashboard() {
                     <th className="p-2.5 font-medium text-center">M.ER</th>
                     <th className="p-2.5 font-medium text-center border-l border-border/40">Conf</th>
                     <th className="p-2.5 font-medium text-center">Signal</th>
-                    <th className="text-center p-2.5 font-medium"></th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -461,8 +460,7 @@ export default function MLBDashboard() {
                                 reasonsFor: [pm.matchupSummary, `Opp K rate: ${pm.oppKRate}%`],
                                 reasonsAgainst: [pm.pitchCountNotes || 'Pitch count could limit upside'],
                               })} />
-                              <button
-                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
+                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
                                 className="p-1 rounded hover:bg-primary/10 transition-colors"
                               >
                                 <ExternalLink className="h-3 w-3 text-primary" />
@@ -483,11 +481,11 @@ export default function MLBDashboard() {
 
           {/* ─── BATTER PROP BOARD ─── */}
           <section className="bg-card border border-border rounded-lg">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Zap className="h-4 w-4 text-caution" />
-                <h2 className="text-sm font-semibold">Batter Prop Board</h2>
-                <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{filteredBatters.length}</span>
+                <h2 className="text-xs sm:text-sm font-semibold">Batter Prop Board</h2>
+                <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{filteredBatters.length}</span>
               </div>
               <div className="flex gap-1">
                 {batterFilter.map(f => (
@@ -506,25 +504,25 @@ export default function MLBDashboard() {
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[11px] sm:text-[13px]">
                 <thead>
-                  <tr className="border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider">
-                    <th className="w-5 p-2.5"></th>
-                    <th className="text-left p-2.5 font-medium">Player</th>
-                    <th className="text-left p-2.5 font-medium">Team</th>
-                    <th className="text-center p-2.5 font-medium">Ord</th>
-                    <th className="text-left p-2.5 font-medium">vs Pitcher</th>
-                    <th className="text-center p-2.5 font-medium">Split</th>
-                    <th className="text-left p-2.5 font-medium">Market</th>
-                    <th className="text-center p-2.5 font-medium border-l border-border/40">Line</th>
-                    <th className="text-center p-2.5 font-medium">Model</th>
-                    <th className="text-center p-2.5 font-medium">Edge</th>
-                    <th className="text-center p-2.5 font-medium border-l border-border/40">Conf</th>
-                    <th className="text-center p-2.5 font-medium">Trend</th>
-                    <th className="text-left p-2.5 font-medium">Book</th>
-                    <th className="text-center p-2.5 font-medium">Signal</th>
-                    <th className="text-center p-2.5 font-medium">Mvmt</th>
-                    <th className="text-center p-2.5 font-medium"></th>
+                  <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider">
+                    <th className="w-5 p-1.5 sm:p-2.5"></th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">Player</th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">Team</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Ord</th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">vs Pitcher</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Split</th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">Market</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium border-l border-border/40">Line</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Model</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Edge</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium border-l border-border/40">Conf</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Trend</th>
+                    <th className="text-left p-1.5 sm:p-2.5 font-medium">Book</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Signal</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium">Mvmt</th>
+                    <th className="text-center p-1.5 sm:p-2.5 font-medium"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -585,8 +583,7 @@ export default function MLBDashboard() {
                           <td className="p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1">
                               <WhyButton onClick={() => openWhyFromBatter(bp)} quickReason={`${bp.hand === 'R' ? 'RHB' : 'LHB'} vs ${bp.oppPitcher} · ${bp.recentTrend}`} />
-                              <button
-                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
+                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
                                 className="p-1 rounded hover:bg-primary/10 transition-colors"
                               >
                                 <ExternalLink className="h-3 w-3 text-primary" />
@@ -609,25 +606,25 @@ export default function MLBDashboard() {
 
       {activeTab === 'lineups' && <LineupPanel />}
       {activeTab === 'bullpen' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
           <BullpenPanel />
           {/* Park & Weather */}
           <div className="bg-card border border-border rounded-lg">
-            <div className="p-3 sm:p-4 border-b border-border flex items-center gap-2">
+            <div className="p-3 sm:p-4 border-b border-border flex items-center gap-2 flex-wrap">
               <Cloud className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold">Park & Weather Context</h2>
+              <h2 className="text-xs sm:text-sm font-semibold">Park & Weather Context</h2>
             </div>
             <div className="divide-y divide-border/30">
               {mlbGames.map(g => {
                 const pf = g.venue ? parkFactors[g.venue] : null;
                 if (!pf) return null;
                 return (
-                  <div key={g.id} className="p-3 flex items-center gap-4">
-                    <div className="min-w-[140px]">
+                  <div key={g.id} className="p-3 flex items-center gap-3 sm:gap-4">
+                    <div className="min-w-[100px] sm:min-w-[140px]">
                       <p className="font-semibold text-sm">{g.awayTeam} @ {g.homeTeam}</p>
                       <p className="text-[10px] text-muted-foreground">{g.venue}</p>
                     </div>
-                    <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-3 sm:gap-4 text-xs">
                       <div className="text-center">
                         <p className="text-[9px] uppercase text-muted-foreground">PF</p>
                         <p className={`font-bold tabular-nums ${pf.pf > 1.03 ? 'text-positive' : pf.pf < 0.97 ? 'text-negative' : ''}`}>{pf.pf.toFixed(2)}</p>
@@ -651,17 +648,17 @@ export default function MLBDashboard() {
       )}
 
       {/* ─── LOWER GRID: LINE DISCREPANCIES / SIMULATION / WATCHLIST ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
         {/* Line Discrepancies */}
         <section className="bg-card border border-border rounded-lg">
           <div className="flex items-center gap-2 px-3 sm:px-4 py-3 border-b border-border">
             <ArrowUp className="h-4 w-4 text-caution" />
-            <h2 className="text-sm font-semibold">Line Shopping</h2>
-            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{extendedLines.length}</span>
+            <h2 className="text-xs sm:text-sm font-semibold">Line Shopping</h2>
+            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{extendedLines.length}</span>
           </div>
           <div className="divide-y divide-border/40 max-h-[420px] overflow-y-auto">
             {extendedLines.map((ld) => (
-              <div key={ld.id} className="px-4 py-3 hover:bg-muted/20 transition-colors">
+              <div key={ld.id} className="px-3 sm:px-4 py-3 hover:bg-muted/20 transition-colors">
                 <div className="flex items-center justify-between mb-1.5">
                   <div>
                     <span className="font-semibold text-[13px]">{ld.player}</span>
@@ -674,7 +671,7 @@ export default function MLBDashboard() {
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground mb-2">{ld.market}</p>
-                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                <div className="grid grid-cols-3 gap-1 sm:gap-2 text-[11px]">
                   <div className="bg-muted/40 rounded p-2 text-center">
                     <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Best Over</p>
                     <p className="tabular-nums font-bold text-positive">{ld.bestOver.line}</p>
@@ -702,12 +699,12 @@ export default function MLBDashboard() {
         <section className="bg-card border border-border rounded-lg">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
             <BarChart3 className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold">Simulation Board</h2>
-            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{simSnapshotData.length}</span>
+            <h2 className="text-xs sm:text-sm font-semibold">Simulation Board</h2>
+            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{simSnapshotData.length}</span>
           </div>
           <div className="divide-y divide-border/40 max-h-[420px] overflow-y-auto">
             {simSnapshotData.map((s, i) => (
-              <div key={i} className="px-4 py-3 hover:bg-muted/20 transition-colors">
+              <div key={i} className="px-3 sm:px-4 py-3 hover:bg-muted/20 transition-colors">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-[13px]">{s.player}</span>
@@ -718,7 +715,7 @@ export default function MLBDashboard() {
                 <p className="text-[10px] text-muted-foreground mb-2">{s.prop} {s.side} {s.line}</p>
                 {/* Distribution bar */}
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="flex-1 h-3 rounded-full bg-muted overflow-hidden flex">
+                  <div className="flex-1 h-2 sm:h-3 rounded-full bg-muted overflow-hidden flex">
                     <div className="bg-positive/60 h-full flex items-center justify-end transition-all" style={{ width: `${s.overPct}%` }}>
                       {s.overPct > 20 && <span className="text-[8px] font-bold text-white pr-1">{s.overPct.toFixed(0)}%</span>}
                     </div>
@@ -740,12 +737,12 @@ export default function MLBDashboard() {
         <section className="bg-card border border-border rounded-lg">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
             <Eye className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold">Watchlist</h2>
-            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{watchlistData.length}</span>
+            <h2 className="text-xs sm:text-sm font-semibold">Watchlist</h2>
+            <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1 py-0.5 sm:px-1.5 rounded">{watchlistData.length}</span>
           </div>
           <div className="divide-y divide-border/40">
             {watchlistData.map(w => (
-              <div key={w.id} className="px-4 py-3 hover:bg-muted/20 transition-colors">
+              <div key={w.id} className="px-3 sm:px-4 py-3 hover:bg-muted/20 transition-colors">
                 <div className="flex items-center justify-between mb-1.5">
                   <div>
                     <span className="font-semibold text-[13px]">{w.player}</span>
@@ -758,7 +755,7 @@ export default function MLBDashboard() {
                     {w.notes > 0 && <span className="text-[9px] text-muted-foreground">{w.notes} notes</span>}
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-[11px] mt-2">
+                <div className="grid grid-cols-3 gap-1 sm:gap-2 text-[11px] mt-2">
                   <div className="bg-muted/40 rounded p-2 text-center">
                     <p className="text-[9px] text-muted-foreground uppercase">Target</p>
                     <p className="font-bold tabular-nums">{w.targetLine}</p>
@@ -772,15 +769,13 @@ export default function MLBDashboard() {
                     <p className="text-primary font-medium">{w.currentBook}</p>
                   </div>
                 </div>
-                <div className="flex gap-2 mt-2">
-                  <button
-                    onClick={() => setActiveDrawer({ player: w.player, propType: w.propType })}
+                <div className="flex flex-col xs:flex-row gap-2 mt-2">
+                  onClick={() => setActiveDrawer({ player: w.player, propType: w.propType })}
                     className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                   >
                     <BarChart3 className="h-3 w-3" /> Analyze
                   </button>
-                  <button
-                    onClick={() => handleAddBetFromWatchlist(w)}
+                  onClick={() => handleAddBetFromWatchlist(w)}
                     className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors"
                   >
                     <Plus className="h-3 w-3" /> Add Bet
@@ -790,8 +785,7 @@ export default function MLBDashboard() {
             ))}
           </div>
           <div className="p-3 border-t border-border">
-            <button
-              onClick={() => toast.info('Select a player prop from the boards above to add to your watchlist')}
+            onClick={() => toast.info('Select a player prop from the boards above to add to your watchlist')}
               className="w-full py-2 text-[11px] font-medium text-muted-foreground rounded border border-dashed border-border hover:border-primary/40 hover:text-primary transition-colors"
             >
               + Add to Watchlist

@@ -239,18 +239,20 @@ export default function Portfolio() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-3 sm:space-y-6">
+      {/* Header - Stack on mobile */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">Portfolio & Exposure</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Real-time view of active risk allocation</p>
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight">Portfolio & Exposure</h1>
+          <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">Real-time view of active risk allocation</p>
         </div>
-        <HelpTip term="portfolioExposure" />
+        <div className="shrink-0">
+          <HelpTip term="portfolioExposure" />
+        </div>
       </div>
 
-      {/* ── Summary Cards ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* ── Summary Cards - 2 cols on mobile ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
         {[
           { label: 'Total Exposure', value: `$${totalStake.toFixed(0)}`, sub: `${bankrollPct.toFixed(1)}% of bankroll`, icon: Briefcase, color: bankrollPct > 15 ? 'text-caution' : 'text-primary' },
           { label: 'Open Bets', value: String(openBets.length), sub: `${openBets.length > 0 ? (totalStake / openBets.length).toFixed(0) : '0'} avg stake`, icon: Layers, color: 'text-foreground' },
@@ -258,38 +260,38 @@ export default function Portfolio() {
           { label: 'Session Remaining', value: sessionRemaining > 0 ? `$${sessionRemaining.toFixed(0)}` : '$0', sub: sessionRemaining > 0 ? `${((sessionRemaining / sessionMaxExposure) * 100).toFixed(0)}% capacity` : 'Limit reached', icon: Shield, color: sessionRemaining <= 0 ? 'text-negative' : sessionRemaining < 200 ? 'text-caution' : 'text-positive' },
           { label: 'Correlations', value: String(correlations.length), sub: correlations.filter(c => c.severity === 'high').length > 0 ? 'High risk detected' : 'Manageable', icon: AlertTriangle, color: correlations.filter(c => c.severity === 'high').length > 0 ? 'text-negative' : 'text-muted-foreground' },
         ].map(card => (
-          <div key={card.label} className="bg-card border border-border rounded-lg p-3">
+          <div key={card.label} className="bg-card border border-border rounded-lg p-2 sm:p-3">
             <div className="flex items-center gap-2 mb-2">
-              <card.icon className={cn('h-3.5 w-3.5', card.color)} />
-              <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{card.label}</span>
+              <card.icon className={cn('h-3.5 w-3.5 shrink-0', card.color)} />
+              <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider truncate">{card.label}</span>
             </div>
-            <p className={cn('text-lg font-bold tabular-nums', card.color)}>{card.value}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
+            <p className={cn('text-base sm:text-lg font-bold tabular-nums', card.color)}>{card.value}</p>
+            <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
           </div>
         ))}
       </div>
 
       {/* ── Correlation Warnings ── */}
       {correlations.length > 0 && (
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
           <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-4 w-4 text-caution" />
-            <p className="text-xs font-semibold">Correlation & Concentration Alerts</p>
+            <AlertTriangle className="h-4 w-4 text-caution shrink-0" />
+            <p className="text-[11px] sm:text-xs font-semibold">Correlation & Concentration Alerts</p>
           </div>
           <div className="space-y-2">
             {correlations.map((c, i) => (
-              <div key={i} className={cn('flex items-start gap-3 rounded-md p-2.5 border', c.severity === 'high' ? 'bg-negative/5 border-negative/20' : 'bg-caution/5 border-caution/20')}>
+              <div key={i} className={cn('flex flex-col sm:flex-row items-start gap-2 sm:gap-3 rounded-md p-2 sm:p-2.5 border', c.severity === 'high' ? 'bg-negative/5 border-negative/20' : 'bg-caution/5 border-caution/20')}>
                 <div className={cn('mt-0.5 h-2 w-2 rounded-full shrink-0', c.severity === 'high' ? 'bg-negative' : 'bg-caution')} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold">{c.label}</p>
+                  <p className="text-[11px] sm:text-xs font-semibold">{c.label}</p>
                   <p className="text-[10px] text-muted-foreground leading-relaxed mt-0.5">{c.reason}</p>
                   <div className="flex gap-1 mt-1.5 flex-wrap">
                     {c.bets.map(b => (
-                      <span key={b.id} className="text-[9px] bg-muted px-1.5 py-0.5 rounded">{b.propType} {b.side} {b.line}</span>
+                      <span key={b.id} className="text-[9px] bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{b.propType} {b.side} {b.line}</span>
                     ))}
                   </div>
                 </div>
-                <span className={cn('text-[9px] font-bold uppercase px-1.5 py-0.5 rounded', c.severity === 'high' ? 'bg-negative/15 text-negative' : 'bg-caution/15 text-caution')}>
+                <span className={cn('text-[9px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0', c.severity === 'high' ? 'bg-negative/15 text-negative' : 'bg-caution/15 text-caution')}>
                   {c.severity}
                 </span>
               </div>
@@ -299,18 +301,18 @@ export default function Portfolio() {
       )}
 
       {/* ── Exposure Breakdown + Charts ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Category Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
+        {/* Category Breakdown - Mobile responsive */}
         <div className="lg:col-span-2 bg-card border border-border rounded-lg p-3 sm:p-4">
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-xs font-semibold">Exposure by Category</p>
-            <div className="flex gap-1">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 mb-4">
+            <p className="text-xs sm:text-sm font-semibold">Exposure by Category</p>
+            <div className="flex gap-1 overflow-x-auto">
               {(Object.keys(GROUP_CONFIG) as GroupMode[]).map(m => (
                 <button
                   key={m}
                   onClick={() => { setGroupMode(m); setExpandedGroup(null); }}
                   className={cn(
-                    'text-[10px] px-2 py-1 rounded transition-colors',
+                    'text-[10px] px-2 py-1 rounded transition-colors whitespace-nowrap shrink-0',
                     groupMode === m ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}
                 >
@@ -372,11 +374,11 @@ export default function Portfolio() {
           </div>
         </div>
 
-        {/* Charts */}
-        <div className="space-y-4">
-          <div className="bg-card border border-border rounded-lg p-4">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-3">Distribution</p>
-            <ResponsiveContainer width="100%" height={180}>
+        {/* Charts - Responsive height on mobile */}
+        <div className="space-y-3 sm:space-y-4">
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider mb-3">Distribution</p>
+            <ResponsiveContainer width="100%" height={160}>
               <PieChart>
                 <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} innerRadius={40} strokeWidth={1} stroke="hsl(var(--border))">
                   {chartData.map((_, i) => (
@@ -395,9 +397,9 @@ export default function Portfolio() {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-card border border-border rounded-lg p-4">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-3">Stake by {GROUP_CONFIG[groupMode].label}</p>
-            <ResponsiveContainer width="100%" height={180}>
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider mb-3">Stake by {GROUP_CONFIG[groupMode].label}</p>
+            <ResponsiveContainer width="100%" height={160}>
               <BarChart data={barData} layout="vertical" margin={{ left: 0, right: 8 }}>
                 <XAxis type="number" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => `$${v}`} />
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} width={70} />
@@ -412,18 +414,18 @@ export default function Portfolio() {
         </div>
       </div>
 
-      {/* ── Open Positions Table ── */}
+      {/* ── Open Positions Table - Mobile responsive ── */}
       <div className="bg-card border border-border rounded-lg overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-          <p className="text-xs font-semibold">All Open Positions</p>
-          <span className="text-[10px] text-muted-foreground">{openBets.length} positions · ${totalStake} at risk</span>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-3 border-b border-border">
+          <p className="text-[11px] sm:text-xs font-semibold">All Open Positions</p>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground whitespace-nowrap">{openBets.length} positions · ${totalStake} at risk</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[11px]">
+          <table className="w-full text-[10px] sm:text-[11px] whitespace-nowrap">
             <thead>
               <tr className="border-b border-border bg-muted/30">
                 {['Player', 'Game', 'Sport', 'Prop', 'Line', 'Curr.', 'Book', 'Stake', 'Edge', 'Conf', 'Payout'].map(h => (
-                  <th key={h} className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{h}</th>
+                  <th key={h} className="px-2 sm:px-3 py-2 text-left text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -433,20 +435,20 @@ export default function Portfolio() {
                 const lineGood = b.side === 'over' ? b.currentLine > b.line : b.currentLine < b.line;
                 return (
                   <tr key={b.id} className="border-b border-border/40 hover:bg-muted/20 transition-colors">
-                    <td className="px-3 py-2.5 font-medium">{b.player}</td>
-                    <td className="px-3 py-2.5 text-muted-foreground">{b.game}</td>
-                    <td className="px-3 py-2.5"><span className="text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded">{b.sport}</span></td>
-                    <td className="px-3 py-2.5">{b.propType} <span className="text-muted-foreground">{b.side}</span></td>
-                    <td className="px-3 py-2.5 tabular-nums">{b.line}</td>
-                    <td className={cn('px-3 py-2.5 tabular-nums font-medium', lineMoved ? (lineGood ? 'text-negative' : 'text-positive') : 'text-muted-foreground')}>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 font-medium text-[10px] sm:text-[11px]">{b.player}</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 text-muted-foreground text-[10px] sm:text-[11px]">{b.game}</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5"><span className="text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded">{b.sport}</span></td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 text-[10px] sm:text-[11px]">{b.propType} <span className="text-muted-foreground">{b.side}</span></td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums text-[10px] sm:text-[11px]">{b.line}</td>
+                    <td className={cn('px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums font-medium text-[10px] sm:text-[11px]', lineMoved ? (lineGood ? 'text-negative' : 'text-positive') : 'text-muted-foreground')}>
                       {b.currentLine}
                       {lineMoved && (lineGood ? <ArrowUpRight className="h-3 w-3 inline ml-0.5" /> : <ArrowDownRight className="h-3 w-3 inline ml-0.5" />)}
                     </td>
-                    <td className="px-3 py-2.5 text-muted-foreground">{b.sportsbook}</td>
-                    <td className="px-3 py-2.5 tabular-nums font-semibold">${b.stake}</td>
-                    <td className="px-3 py-2.5 tabular-nums text-positive">+{b.edge}%</td>
-                    <td className="px-3 py-2.5 tabular-nums">{b.confidence}</td>
-                    <td className="px-3 py-2.5 tabular-nums text-positive">${b.potentialPayout}</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 text-muted-foreground text-[10px] sm:text-[11px]">{b.sportsbook}</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums font-semibold text-[10px] sm:text-[11px]">${b.stake}</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums text-positive text-[10px] sm:text-[11px]">+{b.edge}%</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums text-[10px] sm:text-[11px]">{b.confidence}</td>
+                    <td className="px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums text-positive text-[10px] sm:text-[11px]">${b.potentialPayout}</td>
                   </tr>
                 );
               })}
@@ -456,21 +458,21 @@ export default function Portfolio() {
       </div>
 
       {/* ── Risk Assessment ── */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Info className="h-4 w-4 text-muted-foreground" />
-          <p className="text-xs font-semibold">Risk Assessment</p>
+          <Info className="h-4 w-4 text-muted-foreground shrink-0" />
+          <p className="text-[11px] sm:text-xs font-semibold">Risk Assessment</p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           {[
             { label: 'Bankroll Risk', value: `${bankrollPct.toFixed(1)}%`, desc: bankrollPct > 15 ? 'Above recommended 15% limit' : 'Within safe range', risk: bankrollPct > 15 ? 'red' as const : bankrollPct > 10 ? 'yellow' as const : 'green' as const },
             { label: 'Max Single Game', value: (() => { const byGame = groupBy(openBets, b => b.game); const max = totalStake > 0 ? Math.max(...Object.values(byGame).map(g => sumStake(g))) : 0; return totalStake > 0 ? `${((max / totalStake) * 100).toFixed(0)}%` : '0%'; })(), desc: 'Concentration in highest game', risk: (() => { const byGame = groupBy(openBets, b => b.game); const max = totalStake > 0 ? Math.max(...Object.values(byGame).map(g => sumStake(g))) : 0; return totalStake > 0 ? ((max / totalStake) > 0.4 ? 'red' as const : (max / totalStake) > 0.25 ? 'yellow' as const : 'green' as const) : 'green' as const; })() },
             { label: 'Max Single Player', value: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = totalStake > 0 ? Math.max(...Object.values(byPlayer).map(g => sumStake(g))) : 0; return totalStake > 0 ? `${((max / totalStake) * 100).toFixed(0)}%` : '0%'; })(), desc: 'Concentration in highest player', risk: (() => { const byPlayer = groupBy(openBets, b => b.player); const max = totalStake > 0 ? Math.max(...Object.values(byPlayer).map(g => sumStake(g))) : 0; return totalStake > 0 ? ((max / totalStake) > 0.35 ? 'red' as const : (max / totalStake) > 0.2 ? 'yellow' as const : 'green' as const) : 'green' as const; })() },
             { label: 'Avg Confidence', value: `${openBets.length > 0 ? (openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length).toFixed(0) : '0'}`, desc: 'Weighted avg across positions', risk: openBets.length > 0 && (openBets.reduce((s, b) => s + b.confidence, 0) / openBets.length) >= 70 ? 'green' as const : 'yellow' as const },
           ].map(item => (
-            <div key={item.label} className={cn('rounded-md p-3 border', riskBg[item.risk], item.risk === 'red' ? 'border-negative/20' : item.risk === 'yellow' ? 'border-caution/20' : 'border-positive/20')}>
+            <div key={item.label} className={cn('rounded-md p-2 sm:p-3 border', riskBg[item.risk], item.risk === 'red' ? 'border-negative/20' : item.risk === 'yellow' ? 'border-caution/20' : 'border-positive/20')}>
               <p className="text-[10px] text-muted-foreground">{item.label}</p>
-              <p className={cn('text-lg font-bold tabular-nums mt-1', riskColors[item.risk])}>{item.value}</p>
+              <p className={cn('text-base sm:text-lg font-bold tabular-nums mt-1', riskColors[item.risk])}>{item.value}</p>
               <p className="text-[9px] text-muted-foreground mt-0.5">{item.desc}</p>
             </div>
           ))}

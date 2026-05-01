@@ -63,7 +63,7 @@ const MovementIcon = ({ dir }: { dir: string }) => {
 function QBDetail({ p }: { p: typeof qbProps[0] }) {
   return (
     <div className="bg-muted/20 border-t border-border/30 px-4 py-4 space-y-4">
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 sm:gap-2 lg:gap-3 sm:gap-4">
         <div className="space-y-2">
           <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Season Context</h4>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -115,7 +115,7 @@ function QBDetail({ p }: { p: typeof qbProps[0] }) {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="bg-card rounded border border-border/50 p-3 space-y-1.5">
           <h4 className="text-[10px] uppercase tracking-widest text-positive font-semibold flex items-center gap-1"><CheckCircle className="h-3 w-3" />Reasons For</h4>
           {p.reasonsFor.map((r, i) => <p key={i} className="text-xs text-muted-foreground">• {r}</p>)}
@@ -132,7 +132,7 @@ function QBDetail({ p }: { p: typeof qbProps[0] }) {
 function SkillDetail({ p }: { p: typeof skillProps[0] }) {
   return (
     <div className="bg-muted/20 border-t border-border/30 px-4 py-4 space-y-4">
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 sm:gap-2 lg:gap-3 sm:gap-4">
         <div className="space-y-2">
           <h4 className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">Usage Profile</h4>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -186,7 +186,7 @@ function SkillDetail({ p }: { p: typeof skillProps[0] }) {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="bg-card rounded border border-border/50 p-3 space-y-1.5">
           <h4 className="text-[10px] uppercase tracking-widest text-positive font-semibold flex items-center gap-1"><CheckCircle className="h-3 w-3" />Reasons For</h4>
           {p.reasonsFor.map((r, i) => <p key={i} className="text-xs text-muted-foreground">• {r}</p>)}
@@ -223,10 +223,10 @@ export default function NFLDashboard() {
   return (
     <div className="space-y-5 max-w-[1400px]">
       {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight">NFL Research Terminal</h1>
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">NFL Research Terminal</h1>
             <SeasonBadge sport="nfl" />
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{nflGames.length} games · Week 14 sample data · {qbProps.length + skillProps.length} tracked props</p>
@@ -235,8 +235,8 @@ export default function NFLDashboard() {
 
       {/* ─── LIVE SYSTEM ─── */}
       <AutomationOverview lastRefresh={lastRefresh} gameCount={gameCount} alertCount={alerts.length} officialPlays={officialPlaysToday} aPlays={aPlays} bPlays={bPlays} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
           <DbAlertsPanel sportKey="americanfootball_nfl" />
           <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
@@ -247,7 +247,7 @@ export default function NFLDashboard() {
       <div className="bg-card border border-border rounded-lg">
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Zap className="h-3.5 w-3.5 text-positive" />
-          <h2 className="text-sm font-semibold">Best NFL Edges This Week</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Best NFL Edges This Week</h2>
           <HelpTip term="edge" />
           <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} plays</span>
         </div>
@@ -316,7 +316,7 @@ export default function NFLDashboard() {
               <div className="flex justify-between text-muted-foreground"><span>{g.away} Run%</span><span className="font-medium text-foreground">{g.awayRunRate}%</span></div>
               <div className="flex justify-between text-muted-foreground"><span>{g.home} Run%</span><span className="font-medium text-foreground">{g.homeRunRate}%</span></div>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1.5 italic">{g.script}</p>
+            <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1.5 italic">{g.script}</p>
             {g.injuries.map((inj, i) => (
               <p key={i} className="text-[11px] text-caution mt-1 flex items-center gap-1"><AlertTriangle className="h-3 w-3 shrink-0" />{inj}</p>
             ))}
@@ -326,12 +326,12 @@ export default function NFLDashboard() {
 
       {/* Prop Board Tabs */}
       <div className="bg-card border border-border rounded-lg">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
             <div className="flex gap-2">
-              <button onClick={() => setTab('skill')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'skill' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Skill Positions</button>
-              <button onClick={() => setTab('qb')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'qb' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Quarterbacks</button>
+              onClick={() => setTab('skill')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'skill' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Skill Positions</button>
+              onClick={() => setTab('qb')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'qb' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Quarterbacks</button>
             </div>
           </div>
           <span className="text-[10px] tabular-nums text-muted-foreground">{tab === 'skill' ? skillProps.length : qbProps.length} props</span>
@@ -444,7 +444,7 @@ export default function NFLDashboard() {
       </div>
 
       {/* Bottom Triple */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-card border border-border rounded-lg">
           <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Line Shopping</h3>
@@ -457,7 +457,7 @@ export default function NFLDashboard() {
                   <span className="text-sm font-medium">{d.player} — {d.market}</span>
                   <span className="text-[10px] tabular-nums font-medium text-caution">Δ {d.diff}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-3 gap-1 sm:gap-2 text-xs">
                   <div className="text-center bg-positive/5 rounded p-1.5">
                     <span className="text-[9px] text-muted-foreground block">Best Over</span>
                     <span className="font-semibold tabular-nums text-positive">{d.bestOver.line}</span>
@@ -479,7 +479,7 @@ export default function NFLDashboard() {
         </div>
 
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Simulation Snapshots</h3>
             <p className="text-[10px] text-muted-foreground">1,000 runs per prop</p>
           </div>
@@ -507,7 +507,7 @@ export default function NFLDashboard() {
         </div>
 
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Game Context & Weather</h3>
           </div>
           <div className="p-3 space-y-3 text-xs">
