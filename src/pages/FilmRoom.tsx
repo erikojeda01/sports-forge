@@ -516,7 +516,7 @@ export default function FilmRoom() {
           </div>
 
           {/* Recent Notes + Active Saved Intel side by side */}
-          <div className="grid lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="bg-card border border-border rounded-lg">
               <div className="p-3 border-b border-border flex items-center justify-between">
                 <h2 className="text-sm font-semibold">Recent Scouting Notes</h2>
@@ -738,7 +738,7 @@ export default function FilmRoom() {
                       <p className="text-[10px] text-muted-foreground">{obs.team}</p>
                     </div>
                   </div>
-                  <div className="grid md:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {[
                       { label: 'Role Change', value: obs.roleChange, icon: Activity },
                       { label: 'Usage Pattern', value: obs.usagePattern, icon: BarChart3 },
@@ -760,9 +760,9 @@ export default function FilmRoom() {
           </div>
 
           {/* ── SECTION 3: Team-Level Observations ── */}
-          <div className="bg-card border border-border rounded-lg p-4">
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
             <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-primary" /> Team-Level Observations</h3>
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {[
                 { label: 'Pace & Tempo', value: selectedAnalysisData.teamObservations.pace },
                 { label: 'Offensive Tendencies', value: selectedAnalysisData.teamObservations.offensiveTendencies },
@@ -990,10 +990,10 @@ export default function FilmRoom() {
 
       {/* ═══════════ PLAYER PROFILES TAB ═══════════ */}
       {activeTab === 'players' && !selectedPlayer && (
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {playerProfiles.map(p => (
             <div key={p.name} onClick={() => setSelectedPlayer(p.name)}
-              className="bg-card border border-border rounded-lg p-4 hover:border-primary/20 transition-colors cursor-pointer">
+              className="bg-card border border-border rounded-lg p-3 sm:p-4 hover:border-primary/20 transition-colors cursor-pointer">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-sm font-bold text-muted-foreground">
@@ -1057,14 +1057,14 @@ export default function FilmRoom() {
             <p className="text-sm text-muted-foreground leading-relaxed">{selectedPlayerData.keyInsight}</p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-lg p-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold text-positive mb-2 flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> Strengths</h3>
               {selectedPlayerData.strengths.map((s, i) => (
                 <p key={i} className="text-xs text-muted-foreground py-0.5 pl-3">• {s}</p>
               ))}
             </div>
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold text-negative mb-2 flex items-center gap-1.5"><XCircle className="w-3.5 h-3.5" /> Weaknesses</h3>
               {selectedPlayerData.weaknesses.map((w, i) => (
                 <p key={i} className="text-xs text-muted-foreground py-0.5 pl-3">• {w}</p>
@@ -1165,12 +1165,12 @@ export default function FilmRoom() {
             <p className="text-sm text-muted-foreground leading-relaxed">{selectedTeamData.keyTendency}</p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-lg p-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><ArrowUpRight className="w-3.5 h-3.5 text-positive" /> Offensive Trends</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{selectedTeamData.offensiveTrends}</p>
             </div>
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><Shield className="w-3.5 h-3.5 text-primary" /> Defensive Breakdown</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{selectedTeamData.defensiveBreakdown}</p>
             </div>
@@ -1185,12 +1185,12 @@ export default function FilmRoom() {
           </div>
 
           {/* Pace & Matchup Vulnerabilities (Team Memory) */}
-          <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-lg p-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><Activity className="w-3.5 h-3.5 text-primary" /> Pace & Tempo</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{selectedTeamData.paceNotes}</p>
             </div>
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-caution" /> Matchup Vulnerabilities</h3>
               <div className="space-y-1">
                 {selectedTeamData.matchupVulnerabilities.map((v, i) => (
@@ -1200,12 +1200,12 @@ export default function FilmRoom() {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-positive/5 border border-positive/20 rounded-lg p-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-positive/5 border border-positive/20 rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold text-positive mb-2">Strength</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{selectedTeamData.strength}</p>
             </div>
-            <div className="bg-negative/5 border border-negative/20 rounded-lg p-4">
+            <div className="bg-negative/5 border border-negative/20 rounded-lg p-3 sm:p-4">
               <h3 className="text-sm font-semibold text-negative mb-2">Weakness</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{selectedTeamData.weakness}</p>
             </div>

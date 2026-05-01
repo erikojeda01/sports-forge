@@ -83,7 +83,7 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="max-w-6xl mx-auto px-6 pt-8 pb-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4">
         <button
           onClick={() => navigate('/')}
           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -94,8 +94,8 @@ export default function Pricing() {
       </div>
 
       {/* Title */}
-      <div className="text-center px-6 pb-10">
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3">
+      <div className="text-center px-4 sm:px-6 pb-10">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3">
           Choose Your Plan
         </h1>
         <p className="text-muted-foreground max-w-lg mx-auto">
@@ -105,15 +105,15 @@ export default function Pricing() {
       </div>
 
       {/* Plan cards */}
-      <div className="max-w-5xl mx-auto px-6 grid md:grid-cols-3 gap-6 mb-12">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
         {plans.map((plan) => {
           const isBestValue = !!plan.badge;
           return (
             <div
               key={plan.id}
-              className={`relative rounded-2xl border-2 p-7 transition-all duration-300 ${
+              className={`relative rounded-2xl border-2 p-5 sm:p-7 transition-all duration-300 ${
                 isBestValue
-                  ? 'border-emerald-500/50 bg-emerald-500/[0.03] shadow-2xl shadow-emerald-500/10 scale-[1.03] z-10'
+                  ? 'border-emerald-500/50 bg-emerald-500/[0.03] shadow-2xl shadow-emerald-500/10 md:scale-[1.03] z-10'
                   : 'border-border/60 bg-card/80 shadow-lg hover:border-muted-foreground/30'
               }`}
             >
@@ -129,7 +129,7 @@ export default function Pricing() {
                     {plan.name}
                   </h3>
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-5xl font-black tabular-nums">${plan.price.toFixed(2)}</span>
+                    <span className="text-4xl sm:text-5xl font-black tabular-nums">${plan.price.toFixed(2)}</span>
                     <span className="text-sm text-muted-foreground">{plan.period}</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-2">{plan.description}</p>
@@ -174,7 +174,7 @@ export default function Pricing() {
       </div>
 
       {/* Legal requirements */}
-      <div className="max-w-2xl mx-auto px-6 mb-12">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 mb-12">
         <label
           id="age-checkbox"
           className="flex items-start gap-3 p-4 rounded-xl border border-border/60 bg-card/50 cursor-pointer transition-all"
@@ -198,8 +198,8 @@ export default function Pricing() {
       </div>
 
       {/* Feature highlights */}
-      <div className="max-w-4xl mx-auto px-6 mb-16">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {highlights.map((h, i) => (
             <div key={i} className="flex items-center gap-2.5 text-sm text-muted-foreground">
               <h.icon className="h-4 w-4 text-primary shrink-0" />
@@ -210,7 +210,7 @@ export default function Pricing() {
       </div>
 
       {/* Gambling disclaimer footer */}
-      <footer className="border-t border-border/30 py-8 px-6">
+      <footer className="border-t border-border/30 py-8 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-2">
           <p className="text-[11px] text-muted-foreground/50">
             Silent Edge is an information service. We do not accept bets.

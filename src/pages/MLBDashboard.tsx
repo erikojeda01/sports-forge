@@ -609,11 +609,11 @@ export default function MLBDashboard() {
 
       {activeTab === 'lineups' && <LineupPanel />}
       {activeTab === 'bullpen' && (
-        <div className="grid lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <BullpenPanel />
           {/* Park & Weather */}
           <div className="bg-card border border-border rounded-lg">
-            <div className="p-4 border-b border-border flex items-center gap-2">
+            <div className="p-3 sm:p-4 border-b border-border flex items-center gap-2">
               <Cloud className="h-4 w-4 text-muted-foreground" />
               <h2 className="text-sm font-semibold">Park & Weather Context</h2>
             </div>
@@ -651,10 +651,10 @@ export default function MLBDashboard() {
       )}
 
       {/* ─── LOWER GRID: LINE DISCREPANCIES / SIMULATION / WATCHLIST ─── */}
-      <div className="grid lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Line Discrepancies */}
         <section className="bg-card border border-border rounded-lg">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
+          <div className="flex items-center gap-2 px-3 sm:px-4 py-3 border-b border-border">
             <ArrowUp className="h-4 w-4 text-caution" />
             <h2 className="text-sm font-semibold">Line Shopping</h2>
             <span className="text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded">{extendedLines.length}</span>

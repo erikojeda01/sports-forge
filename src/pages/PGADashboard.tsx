@@ -147,9 +147,9 @@ export default function PGADashboard() {
       </div>
 
       {/* Matchup Props + Outright Edges */}
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border flex items-center gap-2">
+          <div className="px-3 sm:px-4 py-3 border-b border-border flex items-center gap-2">
             <Zap className="h-3.5 w-3.5 text-positive" />
             <h2 className="text-sm font-semibold">Head-to-Head Matchups</h2>
           </div>
@@ -226,9 +226,9 @@ export default function PGADashboard() {
       </div>
 
       {/* Featured Golfers + Course + Watchlist */}
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h2 className="text-sm font-semibold">Featured Golfers & Form</h2>
           </div>
           <div className="p-3 space-y-3">

@@ -422,9 +422,9 @@ export default function Dashboard() {
         </div>
 
         {playsLoading ? <LoadingSkeleton rows={2} /> : (
-          <div className="grid lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/40">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/40">
             {/* Recommended Bets */}
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Recommended Bets</p>
               <p className="text-2xl font-black tabular-nums text-primary">{recommendedBets}</p>
               <p className="text-[11px] text-muted-foreground mt-1">
@@ -437,7 +437,7 @@ export default function Dashboard() {
             </div>
 
             {/* Exposure Summary */}
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Exposure Summary</p>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -460,7 +460,7 @@ export default function Dashboard() {
             </div>
 
             {/* Strategy Notes */}
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               <div className="flex items-center gap-1.5 mb-2">
                 <Lightbulb className="h-3 w-3 text-caution" />
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Strategy Notes</p>
@@ -476,7 +476,7 @@ export default function Dashboard() {
             </div>
 
             {/* Warnings & Discipline */}
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               {dailyWarnings.length > 0 && (
                 <div className="mb-3">
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">⚠ Risk Warnings</p>
@@ -510,13 +510,13 @@ export default function Dashboard() {
           <span className="text-[10px] text-muted-foreground">Highest-quality edges available</span>
         </div>
         {playsLoading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {[1,2,3].map(i => <Skeleton key={i} className="h-48 w-full rounded-lg" />)}
           </div>
         ) : focusPlays.length === 0 ? (
           <EmptyState message="No qualifying opportunities at this time" />
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {focusPlays.slice(0, 3).map((p, i) => {
               const labelMap = [
                 { text: 'Highest Confidence', color: 'bg-positive/10 text-positive border-positive/20' },
@@ -734,7 +734,7 @@ export default function Dashboard() {
       )}
 
       {/* ─── OPEN BETS ─── */}
-      <div className="grid lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <section className="lg:col-span-2 bg-card border border-border rounded-lg">
           <div className="flex items-center justify-between p-3.5 border-b border-border">
             <div className="flex items-center gap-2">
@@ -796,8 +796,8 @@ export default function Dashboard() {
       </div>
 
       {/* ─── CHARTS ─── */}
-      <div className="grid lg:grid-cols-2 gap-3">
-        <div className="bg-card border border-border rounded-lg p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
           <h2 className="text-sm font-semibold mb-3">Bankroll Trend</h2>
           {!user ? (
             <SignedOutState title="Sign in to view trends" message="Performance charts require authentication." />
@@ -820,7 +820,7 @@ export default function Dashboard() {
             </ResponsiveContainer>
           )}
         </div>
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
           <h2 className="text-sm font-semibold mb-3">CLV Trend</h2>
           {!user ? (
             <SignedOutState title="Sign in to view CLV" message="CLV tracking requires authentication." />
@@ -843,18 +843,18 @@ export default function Dashboard() {
       <section>
         <h2 className="text-sm font-semibold mb-3">Today's Slate</h2>
         {gamesLoading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {[1,2,3].map(i => <Skeleton key={i} className="h-32 w-full rounded-lg" />)}
           </div>
         ) : games.length === 0 ? (
           <EmptyState message="No games scheduled — add games to your Supabase 'games' table" />
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {games.map((g: any) => (
               <Link
                 key={g.id}
                 to={`/${g.sport ?? 'mlb'}`}
-                className="bg-card border border-border rounded-lg p-4 hover:border-primary/30 transition-colors group"
+                className="bg-card border border-border rounded-lg p-3 sm:p-4 hover:border-primary/30 transition-colors group"
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{(g.sport ?? '').toUpperCase()}</span>

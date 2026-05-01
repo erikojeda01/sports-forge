@@ -71,7 +71,7 @@ export default function Auth() {
   const onSubmit = mode === 'login' ? handleLogin : mode === 'signup' ? handleSignup : handleForgot;
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 sm:px-0">
       <div className="w-full max-w-sm">
         {/* Brand */}
         <div className="text-center mb-8">

@@ -342,14 +342,14 @@ export default function Landing() {
           ? 'py-3 glass-strong shadow-xl shadow-black/20'
           : 'py-5 bg-transparent'
       }`}>
-        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30 flex items-center justify-center">
               <span className="text-sm font-black text-primary">S</span>
             </div>
             <span className="text-sm font-bold tracking-tight">Silent Edge</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button onClick={scrollToPricing} className="hidden md:inline-flex text-[12px] text-muted-foreground hover:text-foreground transition-colors font-medium">
               Pricing
             </button>
@@ -358,14 +358,14 @@ export default function Landing() {
             </button>
             <button
               onClick={() => navigate('/auth')}
-              className="flex items-center gap-2 px-4 py-2 text-[12px] font-semibold rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all glass"
+              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-[12px] font-semibold rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all glass"
             >
               <LogIn className="h-3.5 w-3.5" />
-              Log In
+              <span className="hidden sm:inline">Log In</span>
             </button>
             <button
               onClick={scrollToPricing}
-              className="flex items-center gap-2 px-4 py-2 text-[12px] font-bold rounded-lg bg-gradient-to-r from-primary to-emerald-500 text-white hover:shadow-lg hover:shadow-primary/20 transition-all"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 text-[12px] font-bold rounded-lg bg-gradient-to-r from-primary to-emerald-500 text-white hover:shadow-lg hover:shadow-primary/20 transition-all"
             >
               Subscribe
             </button>
@@ -391,7 +391,7 @@ export default function Landing() {
         {/* Floating particles */}
         <FloatingParticles />
 
-        <div className="relative max-w-6xl mx-auto px-6 pt-32 pb-10 text-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-10 text-center">
           {/* Logo — fade in (centered hero version, not nav) */}
           <div className={`inline-flex items-center gap-3 mb-10 transition-all duration-1000 ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/25 to-emerald-500/10 border border-primary/30 flex items-center justify-center shadow-lg shadow-primary/15">
@@ -404,7 +404,7 @@ export default function Landing() {
           </div>
 
           {/* Headline — staggered entrance */}
-          <h1 className={`text-5xl md:text-7xl font-black tracking-tight leading-[1.02] mb-6 transition-all duration-1000 delay-200 ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+          <h1 className={`text-3xl sm:text-5xl md:text-7xl font-black tracking-tight leading-[1.05] mb-6 transition-all duration-1000 delay-200 ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             Stop Paying for{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-emerald-400 to-primary/40 animate-gradient-shift">
               Someone Else's Picks.
@@ -412,13 +412,13 @@ export default function Landing() {
           </h1>
 
           <div className={`max-w-2xl mx-auto space-y-2 mb-12 transition-all duration-1000 delay-500 ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-            <p className="text-lg md:text-xl text-muted-foreground">Silent Edge gives you the tools sharp bettors actually use.</p>
-            <p className="text-lg md:text-xl text-muted-foreground">Real-time edge detection. Matchup intelligence. Discipline systems.</p>
-            <p className="text-lg md:text-xl text-foreground font-semibold">Your edge. Your plays. Your bankroll.</p>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">Silent Edge gives you the tools sharp bettors actually use.</p>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">Real-time edge detection. Matchup intelligence. Discipline systems.</p>
+            <p className="text-base sm:text-lg md:text-xl text-foreground font-semibold">Your edge. Your plays. Your bankroll.</p>
           </div>
 
           {/* CTA buttons */}
-          <div className={`flex items-center justify-center gap-4 mb-6 transition-all duration-1000 delay-700 ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+          <div className={`flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6 transition-all duration-1000 delay-700 ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             <button onClick={scrollToPricing} className="group relative px-8 py-3.5 text-sm font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-xl shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02]">
               <span className="relative z-10 flex items-center gap-2">
                 Get Started
@@ -455,21 +455,21 @@ export default function Landing() {
       {/* ═══════════════════════════════════════════
           HERO PRICING CARDS
           ═══════════════════════════════════════════ */}
-      <section className="relative max-w-6xl mx-auto px-6 py-16">
+      <section className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
           <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary/80 mb-3">Choose Your Plan</span>
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight">Simple pricing. Serious edge.</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight">Simple pricing. Serious edge.</h2>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {plans.map((plan, idx) => {
             const isPopular = plan.badge === 'Most Popular';
             const isBestValue = plan.badge === 'Best Value';
             return (
               <div
                 key={plan.id}
-                className={`relative rounded-2xl border-2 p-7 transition-all duration-500 card-glow ${
+                className={`relative rounded-2xl border-2 p-5 sm:p-7 transition-all duration-500 card-glow ${
                   isPopular
-                    ? 'border-primary bg-primary/[0.03] shadow-2xl shadow-primary/20 scale-[1.03] z-10'
+                    ? 'border-primary bg-primary/[0.03] shadow-2xl shadow-primary/20 md:scale-[1.03] z-10'
                     : isBestValue
                     ? 'border-emerald-500/40 bg-emerald-500/[0.02] shadow-xl'
                     : 'border-border/60 bg-card/60 glass hover:border-muted-foreground/30 shadow-xl shadow-black/10'
@@ -487,7 +487,7 @@ export default function Landing() {
                   <div className="text-center mb-6">
                     <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">{plan.name}</h3>
                     <div className="flex items-baseline justify-center gap-1">
-                      <span className="text-5xl font-black tabular-nums">${plan.price.toFixed(2)}</span>
+                      <span className="text-4xl sm:text-5xl font-black tabular-nums">${plan.price.toFixed(2)}</span>
                       <span className="text-sm text-muted-foreground">{plan.period}</span>
                     </div>
                     <p className="text-[11px] text-muted-foreground mt-2">{plan.description}</p>
@@ -528,7 +528,7 @@ export default function Landing() {
           LIVE STATS BAR — Scroll-triggered counters
           ═══════════════════════════════════════════ */}
       <div ref={statsReveal.ref} className={`border-y border-border/30 bg-gradient-to-r from-muted/20 via-primary/[0.03] to-muted/20 transition-all duration-700 ${statsReveal.visible ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="max-w-5xl mx-auto px-6 py-7 grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
           {[
             { label: "Today's Edges", value: 14, suffix: '', color: 'text-foreground' },
             { label: 'Tier A Plays', value: 5, suffix: '', color: 'text-primary' },
@@ -549,17 +549,17 @@ export default function Landing() {
       {/* ═══════════════════════════════════════════
           FULL PRODUCT DEMO — Scroll-triggered
           ═══════════════════════════════════════════ */}
-      <section id="full-demo" ref={demoReveal.ref} className={`max-w-6xl mx-auto px-6 py-20 transition-all duration-1000 ${demoReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+      <section id="full-demo" ref={demoReveal.ref} className={`max-w-6xl mx-auto px-4 sm:px-6 py-20 transition-all duration-1000 ${demoReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest mb-5">
             <Sparkles className="h-3.5 w-3.5" /> Full Product Tour
           </div>
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-3">Everything You Get Inside Silent Edge</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-3">Everything You Get Inside Silent Edge</h2>
           <p className="text-sm text-muted-foreground max-w-xl mx-auto">This is the real product. Explore every feature below — dashboard, props, tracker, analytics, line shopping, and matchup intelligence.</p>
         </div>
 
         {/* Demo navigation tabs */}
-        <div className="flex flex-wrap gap-1.5 mb-8 p-1.5 glass rounded-xl">
+        <div className="flex flex-wrap gap-1.5 mb-8 p-1.5 glass rounded-xl overflow-x-auto">
           {([
             { key: 'dashboard' as const, label: 'Edge Scanner', icon: Zap },
             { key: 'props' as const, label: 'Player Props', icon: Target },
@@ -610,7 +610,7 @@ export default function Landing() {
             {/* ── EDGE SCANNER TAB ── */}
             {demoTab === 'dashboard' && (
               <div className="space-y-5 animate-fade-up" style={{ animationDuration: '0.5s', animationFillMode: 'forwards' }}>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
                     { label: 'Active Edges', val: '14', icon: Zap, color: 'text-primary', bg: 'from-primary/10 to-primary/5' },
                     { label: 'Tier A Plays', val: '5', icon: Trophy, color: 'text-primary', bg: 'from-primary/10 to-transparent' },
@@ -745,7 +745,7 @@ export default function Landing() {
                   </div>
                 </DemoSection>
 
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <DemoSection title="Pitcher Sequencing" icon={Activity} badge="Pitch Mix">
                     <div className="space-y-3">
                       {[
@@ -815,7 +815,7 @@ export default function Landing() {
             {/* ── BET TRACKER TAB ── */}
             {demoTab === 'tracker' && (
               <div className="space-y-5 animate-fade-up" style={{ animationDuration: '0.5s', animationFillMode: 'forwards' }}>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
                     { label: 'Open Bets', val: '3', icon: Clock, color: '', bg: 'from-muted/30 to-transparent' },
                     { label: 'Today P/L', val: '+$40', icon: DollarSign, color: 'text-emerald-400', bg: 'from-emerald-500/10 to-transparent' },
@@ -857,7 +857,7 @@ export default function Landing() {
             {/* ── ANALYTICS TAB ── */}
             {demoTab === 'analytics' && (
               <div className="space-y-5 animate-fade-up" style={{ animationDuration: '0.5s', animationFillMode: 'forwards' }}>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
                     { label: 'Total ROI', val: '+14.7%', color: 'text-emerald-400' },
                     { label: 'CLV', val: '+2.3%', color: 'text-emerald-400' },
@@ -871,7 +871,7 @@ export default function Landing() {
                   ))}
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <DemoSection title="Bankroll Trend (7 days)" icon={TrendingUp}>
                     <div className="h-48 flex items-end gap-2 px-2">
                       {demoChartData.map((d, i) => {
@@ -969,17 +969,17 @@ export default function Landing() {
       <section ref={featuresReveal.ref} className="relative border-t border-border/30 overflow-hidden">
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
         <FloatingParticles count={15} colors={['bg-primary/6', 'bg-emerald-400/5', 'bg-teal-300/4']} />
-        <div className="relative max-w-5xl mx-auto px-6 py-20">
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-20">
           <div className={`text-center mb-12 transition-all duration-700 ${featuresReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary/80 mb-3">Platform Features</span>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight">What's Inside Silent Edge</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight">What's Inside Silent Edge</h2>
             <p className="text-sm text-muted-foreground mt-3">Everything you need to find, place, and track winning bets</p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {features.map((f, i) => (
               <div
                 key={i}
-                className={`card-glow glass rounded-xl p-6 transition-all duration-500 ${featuresReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+                className={`card-glow glass rounded-xl p-4 sm:p-6 transition-all duration-500 ${featuresReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
                 style={{ transitionDelay: `${i * 100}ms` }}
               >
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 flex items-center justify-center mb-4">
@@ -999,14 +999,14 @@ export default function Landing() {
       <section ref={comparisonReveal.ref} className="border-t border-border/30 relative overflow-hidden">
         {/* Ambient section glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-r from-primary/[0.06] to-emerald-500/[0.04] rounded-full blur-[120px] pointer-events-none animate-glow-pulse" />
-        <div className={`max-w-4xl mx-auto px-6 py-20 transition-all duration-700 ${comparisonReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`max-w-4xl mx-auto px-4 sm:px-6 py-20 transition-all duration-700 ${comparisonReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="text-center mb-12">
             <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary/80 mb-3">Why Silent Edge</span>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight">Silent Edge vs. Paying for Picks</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight">Silent Edge vs. Paying for Picks</h2>
             <p className="text-sm text-muted-foreground mt-3">You already know the difference. Here's the math.</p>
           </div>
-          <div className="grid md:grid-cols-2 gap-5">
-            <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.02] p-7 glass">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.02] p-5 sm:p-7 glass">
               <div className="flex items-center gap-2 mb-5"><AlertTriangle className="h-5 w-5 text-red-400" /><h3 className="text-sm font-bold text-red-400">Paying for Picks</h3></div>
               <div className="space-y-3.5">
                 {['$100–300/month for someone else\'s opinion','No transparency on methodology','You learn nothing — just follow blindly','They win either way — you pay regardless','Different "experts" contradict each other','No bankroll management or tracking'].map((item, i) => (
@@ -1014,7 +1014,7 @@ export default function Landing() {
                 ))}
               </div>
             </div>
-            <div className="rounded-2xl border-2 border-primary/30 bg-primary/[0.02] p-7 glass">
+            <div className="rounded-2xl border-2 border-primary/30 bg-primary/[0.02] p-5 sm:p-7 glass">
               <div className="flex items-center gap-2 mb-5"><Zap className="h-5 w-5 text-primary" /><h3 className="text-sm font-bold text-primary">Silent Edge</h3></div>
               <div className="space-y-3.5">
                 {['$49.99/month for the entire intelligence system','Every edge scored with transparent methodology','You learn to read matchups like a sharp','Your results improve because your process improves','One unified system — no conflicting signals','Built-in bankroll, tracking, and discipline tools'].map((item, i) => (
@@ -1034,16 +1034,16 @@ export default function Landing() {
           ═══════════════════════════════════════════ */}
       <section ref={testimonialReveal.ref} className="border-t border-border/30 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.02] to-transparent pointer-events-none" />
-        <div className={`relative max-w-4xl mx-auto px-6 py-16 transition-all duration-700 ${testimonialReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`relative max-w-4xl mx-auto px-4 sm:px-6 py-16 transition-all duration-700 ${testimonialReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="text-center mb-10">
             <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary/80 mb-3">Early Access</span>
-            <h2 className="text-2xl font-black tracking-tight">What Members Are Saying</h2>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight">What Members Are Saying</h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {testimonials.map((t, i) => (
               <div
                 key={i}
-                className={`card-glow glass rounded-xl p-6 transition-all duration-500 ${testimonialReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+                className={`card-glow glass rounded-xl p-4 sm:p-6 transition-all duration-500 ${testimonialReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
                 style={{ transitionDelay: `${i * 120}ms` }}
               >
                 <div className="flex gap-0.5 mb-4">{[1,2,3,4,5].map(s => <Star key={s} className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />)}</div>
@@ -1071,20 +1071,20 @@ export default function Landing() {
           <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-gradient-to-r from-primary/8 via-emerald-500/6 to-primary/8 rounded-full blur-[120px] animate-glow-strong" />
           <div className="absolute top-[20%] right-[10%] w-[400px] h-[400px] bg-teal-400/5 rounded-full blur-[100px] animate-glow-strong" style={{ animationDelay: '1.5s' }} />
         </div>
-        <div className={`relative max-w-5xl mx-auto px-6 py-20 transition-all duration-700 ${bottomPricingReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`relative max-w-5xl mx-auto px-4 sm:px-6 py-20 transition-all duration-700 ${bottomPricingReveal.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="text-center mb-12">
             <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-primary/80 mb-3">Get Started</span>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-3">Ready to Find Your Own Edge?</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-3">Ready to Find Your Own Edge?</h2>
             <p className="text-sm text-muted-foreground">Full access to all features. Cancel anytime.</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {plans.map((plan, idx) => {
               const isPopular = plan.badge === 'Most Popular';
               const isBestValue = plan.badge === 'Best Value';
               return (
-                <div key={plan.id} className={`relative rounded-2xl border-2 p-7 transition-all duration-500 card-glow ${
-                  isPopular ? 'border-primary bg-primary/[0.03] shadow-2xl shadow-primary/20 scale-[1.03]'
+                <div key={plan.id} className={`relative rounded-2xl border-2 p-5 sm:p-7 transition-all duration-500 card-glow ${
+                  isPopular ? 'border-primary bg-primary/[0.03] shadow-2xl shadow-primary/20 md:scale-[1.03]'
                   : isBestValue ? 'border-emerald-500/40 bg-emerald-500/[0.02] shadow-xl'
                   : 'border-border/60 bg-card/60 glass'
                 }`}>
@@ -1097,7 +1097,7 @@ export default function Landing() {
                     <div className="text-center mb-6">
                       <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">{plan.name}</h3>
                       <div className="flex items-baseline justify-center gap-1">
-                        <span className="text-5xl font-black tabular-nums">${plan.price.toFixed(2)}</span>
+                        <span className="text-4xl sm:text-5xl font-black tabular-nums">${plan.price.toFixed(2)}</span>
                         <span className="text-sm text-muted-foreground">{plan.period}</span>
                       </div>
                       <p className="text-[11px] text-muted-foreground mt-2">{plan.description}</p>
@@ -1144,7 +1144,7 @@ export default function Landing() {
           ═══════════════════════════════════════════ */}
       <footer className="border-t border-border/30 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-t from-primary/[0.02] to-transparent pointer-events-none" />
-        <div className="relative max-w-5xl mx-auto px-6 py-12">
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/20 to-emerald-500/10 border border-primary/30 flex items-center justify-center">

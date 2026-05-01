@@ -88,9 +88,9 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 sm:px-0">
       <div className="w-full max-w-sm">
-        <div className="bg-card border border-border rounded-xl p-6">
+        <div className="bg-card border border-border rounded-xl p-5 sm:p-6">
           {!ready && !done ? (
             <div className="text-center py-6">
               <Loader2 className="h-6 w-6 animate-spin mx-auto mb-3 text-muted-foreground" />

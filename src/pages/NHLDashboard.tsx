@@ -207,9 +207,9 @@ export default function NHLDashboard() {
       </div>
 
       {/* Games */}
-      <div className="grid md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {nhlGames.map(g => (
-          <div key={g.id} className="bg-card border border-border rounded-lg p-4">
+          <div key={g.id} className="bg-card border border-border rounded-lg p-3 sm:p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{g.time}</span>
               <span className="text-[10px] tabular-nums font-medium text-primary">{g.propCount} props</span>
@@ -348,9 +348,9 @@ export default function NHLDashboard() {
       </div>
 
       {/* Bottom Triple */}
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border">
+          <div className="px-3 sm:px-4 py-3 border-b border-border">
             <h3 className="text-xs font-semibold">Line Shopping</h3>
             <p className="text-[10px] text-muted-foreground">{lineDiscrepancies.length} discrepancies</p>
           </div>

@@ -245,8 +245,8 @@ export default function SimulationLab() {
           </div>
 
           {/* Summary Stats + Percentiles */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-lg p-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h2 className="text-sm font-semibold mb-3">Analysis Summary</h2>
               <div className="space-y-2 text-sm">
                 {[
@@ -269,7 +269,7 @@ export default function SimulationLab() {
               </div>
             </div>
 
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h2 className="text-sm font-semibold mb-3">Percentile Bands</h2>
               <div className="grid grid-cols-2 gap-4 mb-4">
                 {[
@@ -301,8 +301,8 @@ export default function SimulationLab() {
           </div>
 
           {/* Sensitivity Analysis + Key Drivers */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-lg p-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Sliders className="w-3.5 h-3.5 text-primary" /> Sensitivity Analysis</h2>
               <div className="space-y-2">
                 {sensitivityFactors.map((f, i) => (
@@ -315,7 +315,7 @@ export default function SimulationLab() {
               </div>
             </div>
 
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
               <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-primary" /> Key Drivers of Outcome</h2>
               <div className="space-y-2">
                 {keyDrivers.map((d, i) => (
@@ -335,9 +335,9 @@ export default function SimulationLab() {
           </div>
 
           {/* Assumptions + Notes */}
-          <div className="bg-card border border-border rounded-lg p-4">
+          <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
             <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-caution" /> Key Assumptions & Uncertainty</h2>
-            <div className="grid md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[
                 { assumption: 'Batting 2nd in order', confidence: 'Confirmed', color: 'text-positive' },
                 { assumption: 'Paxton starts (LHP)', confidence: 'Confirmed', color: 'text-positive' },
