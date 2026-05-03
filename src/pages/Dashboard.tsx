@@ -22,6 +22,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import type { PropOpportunity, Recommendation, RiskTier, Sportsbook, Side } from '@/lib/types';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { MobileDashboard } from '@/components/MobileDashboard';
 
 // ─── Map Supabase rows to app types ───
 
@@ -86,8 +88,12 @@ function EmptyState({ message }: { message: string }) {
 }
 
 export default function Dashboard() {
+  const isMobile = useIsMobile();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+
+  // On mobile, render the clean mockup-style dashboard
+  if (isMobile) return <MobileDashboard />;
 
   // ─── Supabase queries ───
   const { data: gamesRaw, isLoading: gamesLoading } = useGames();
