@@ -607,11 +607,7 @@ export default function Edges() {
             {[1,2,3,4].map(i => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
           </div>
         ) : edges.length === 0 ? (
-          <NoDataState
-            icon={<Zap className="h-8 w-8 text-muted-foreground/30" />}
-            title="No edges detected"
-            subtitle="Check back when games are closer to start time."
-          />
+          <NoDataState message="No edges detected — check back when games are closer to start time." />
         ) : (
           <div className="space-y-2.5">
             {edges.map(edge => (

@@ -38,6 +38,17 @@ export type Database = {
           team: string
           tier: string
           viewed_at: string | null
+          // Grading columns
+          result: string | null
+          final_score: string | null
+          graded_at: string | null
+          // 4-System scoring columns
+          systems: string[] | null
+          best_system_score: number | null
+          best_system_tier: string | null
+          best_system_stars: number | null
+          system_count: number | null
+          system_scores: Json | null
         }
         Insert: {
           alert_key: string
@@ -62,6 +73,15 @@ export type Database = {
           team: string
           tier: string
           viewed_at?: string | null
+          result?: string | null
+          final_score?: string | null
+          graded_at?: string | null
+          systems?: string[] | null
+          best_system_score?: number | null
+          best_system_tier?: string | null
+          best_system_stars?: number | null
+          system_count?: number | null
+          system_scores?: Json | null
         }
         Update: {
           alert_key?: string
@@ -86,6 +106,15 @@ export type Database = {
           team?: string
           tier?: string
           viewed_at?: string | null
+          result?: string | null
+          final_score?: string | null
+          graded_at?: string | null
+          systems?: string[] | null
+          best_system_score?: number | null
+          best_system_tier?: string | null
+          best_system_stars?: number | null
+          system_count?: number | null
+          system_scores?: Json | null
         }
         Relationships: []
       }

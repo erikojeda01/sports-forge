@@ -160,10 +160,10 @@ function classifyEdge(edgePct: number, bookCount: number): { recommendation: str
   if (roughScore >= 75 && edgePct >= 3) {
     return { recommendation: 'Strong — Qualified Play', confidence: 'Medium-High', bucket: 'Strong', stars: 4 };
   }
-  if (roughScore >= 50 && edgePct >= 1) {
+  if (roughScore >= 50 && edgePct >= 1.5) {
     return { recommendation: 'Lean — Value Spot', confidence: 'Medium', bucket: 'Lean', stars: 3 };
   }
-  if (edgePct >= 0.5) {
+  if (edgePct >= 1.5) {
     return { recommendation: 'Monitor — Slight Edge', confidence: 'Low-Medium', bucket: 'Monitor', stars: 2 };
   }
   return { recommendation: 'Avoid — No Edge', confidence: 'Low', bucket: 'Avoid', stars: 1 };
@@ -508,7 +508,7 @@ function runAllSystems(
       numerology: 0,
       trapStatus: 'clean',
     },
-    qualified: rawEdgePct >= 0.5,
+    qualified: rawEdgePct >= 1.5,
   };
 
   // The King (Kobe/KB24)
@@ -615,8 +615,8 @@ function processOddsToEdges(
     const homeClass = classifyEdge(effectiveHomeEdge, bookCount);
     const awayClass = classifyEdge(effectiveAwayEdge, bookCount);
 
-    // Home edge — threshold lowered to 0.5% to catch real market discrepancies
-    if (effectiveHomeEdge >= 0.5) {
+    // Home edge — threshold raised to 1.5% for quality filtering
+    if (effectiveHomeEdge >= 1.5) {
       edges.push({
         game_id: gameId,
         sport_key: sportKey,
@@ -638,8 +638,8 @@ function processOddsToEdges(
       });
     }
 
-    // Away edge
-    if (effectiveAwayEdge >= 0.5) {
+    // Away edge — same 1.5% threshold
+    if (effectiveAwayEdge >= 1.5) {
       edges.push({
         game_id: gameId,
         sport_key: sportKey,
@@ -678,8 +678,8 @@ function generateAlerts(
   const alerts: any[] = [];
 
   for (const edge of edges) {
-    // Must have at least 0.5% raw edge to even consider
-    if (edge.edge_pct < 0.5) continue;
+    // Must have at least 1.5% raw edge to even consider (tightened from 0.5%)
+    if (edge.edge_pct < 1.5) continue;
 
     const bookCount = bookCountMap.get(edge.game_id) ?? 2;
     const ranges = impliedRangeMap.get(edge.game_id) ?? { home: 0, away: 0 };
@@ -697,8 +697,9 @@ function generateAlerts(
       isHome ? edge.away_team : edge.home_team,
     );
 
-    // Only create alert if at least 1 system qualifies
-    if (result.systems.length === 0) continue;
+    // Require at least 2 systems to agree for high-quality picks
+    // (single-system picks are noise — multiple agreement = real signal)
+    if (result.systems.length < 2) continue;
 
     // SE24 tier for backward compatibility
     const tier = edge.edge_pct >= 5 ? 'A'
@@ -942,12 +943,13 @@ Deno.serve(async (req) => {
         const alerts = generateAlerts(edges, sport.name, bookCountMap, impliedRangeMap);
 
         if (alerts.length > 0) {
-          // Delete old alerts for this sport (replace with fresh)
+          // Delete ALL old ungraded alerts for this sport (not just 'new')
+          // This ensures stale alerts with null team names get replaced
           await supabase
             .from('alerts')
             .delete()
             .eq('sport_key', sport.key)
-            .eq('status', 'new');
+            .is('result', null);  // Only delete ungraded — keep graded history
 
           // Upsert alerts (use alert_key for dedup)
           const { error: alertErr } = await supabase
