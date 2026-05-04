@@ -1,25 +1,53 @@
 import { useState, useMemo } from 'react';
-import { ChevronDown, Zap, ArrowRight } from 'lucide-react';
+import {
+  ChevronDown, Zap, X, Shield, TrendingUp, BarChart3, Target,
+  CheckCircle2, AlertTriangle, Crosshair, BookOpen, ArrowRight,
+} from 'lucide-react';
 import { EVGauge } from '@/components/EVGauge';
 import { usePlays } from '@/hooks/use-supabase-data';
 import { useAuth } from '@/hooks/use-auth';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from 'react-router-dom';
-import type { PropOpportunity, Recommendation, RiskTier } from '@/lib/types';
+import type { Recommendation } from '@/lib/types';
 
 /* ─── Sport config ─── */
 const SPORTS = [
   { value: 'all', label: 'All Sports' },
-  { value: 'baseball_mlb', label: 'MLB' },
-  { value: 'basketball_nba', label: 'NBA' },
-  { value: 'americanfootball_nfl', label: 'NFL' },
-  { value: 'icehockey_nhl', label: 'NHL' },
+  { value: 'mlb', label: 'MLB' },
+  { value: 'nba', label: 'NBA' },
+  { value: 'nfl', label: 'NFL' },
+  { value: 'nhl', label: 'NHL' },
   { value: 'soccer', label: 'Soccer' },
-  { value: 'golf', label: 'PGA' },
+  { value: 'pga', label: 'PGA' },
 ];
 
-function mapPlayToEdge(p: any) {
+/* ─── Map play data ─── */
+interface EdgeData {
+  id: string;
+  sport: string;
+  sportLabel: string;
+  awayTeam: string;
+  homeTeam: string;
+  betType: string;
+  line: string;
+  edge: number;
+  confidence: number;
+  recommendation: Recommendation;
+  gameTime: string;
+  gameDate: string;
+  sportsbook: string;
+  se24Score: number | null;
+  rationale: string;
+  modelProjection: number | null;
+  impliedProb: number | null;
+  fairProb: number | null;
+  riskTier: string;
+  trapFlags: string[];
+  books: { name: string; line: string; odds: string }[];
+}
+
+function mapPlayToEdge(p: any): EdgeData {
   const edge = p.edge_percent ?? 0;
   const confidence = p.confidence_score ?? 50;
   const rec: Recommendation = edge >= 7 && confidence >= 70 ? 'strong' : edge >= 4 ? 'lean' : 'pass';
@@ -32,90 +60,270 @@ function mapPlayToEdge(p: any) {
     : sport.includes('golf') || sport.includes('pga') ? 'PGA'
     : sport.toUpperCase();
 
+  const riskTier = edge >= 7 && confidence >= 70 ? 'low' : edge >= 4 ? 'medium' : 'high';
+
+  // Parse sportsbook data if available
+  const books = [];
+  if (p.best_book) books.push({ name: p.best_book, line: p.pick_label ?? '—', odds: p.best_odds ?? '—' });
+  if (p.books && Array.isArray(p.books)) {
+    p.books.forEach((b: any) => books.push({ name: b.name, line: b.line ?? '—', odds: b.odds ?? '—' }));
+  }
+
   return {
     id: String(p.id),
     sport,
     sportLabel,
-    matchup: `${p.away_team ?? '???'} @ ${p.home_team ?? '???'}`,
     awayTeam: p.away_team ?? '???',
     homeTeam: p.home_team ?? '???',
     betType: p.market ?? 'Spread',
     line: p.pick_label ?? '—',
     edge,
-    evPercent: edge,
     confidence,
     recommendation: rec,
     gameTime: p.commence_time ? new Date(p.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '',
     gameDate: p.commence_time ? new Date(p.commence_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Today',
     sportsbook: p.best_book ?? 'Best Book',
-    se24Score: p.se24_score,
+    se24Score: p.se24_score ?? null,
+    rationale: p.rationale ?? 'Edge detected based on model analysis of line movement, market consensus, and historical patterns.',
+    modelProjection: p.model_projection ?? null,
+    impliedProb: p.implied_prob ?? null,
+    fairProb: p.fair_prob ?? null,
+    riskTier,
+    trapFlags: p.trap_flags ?? [],
+    books,
   };
 }
 
-/* ─── Edge Card ─── */
-function EdgeCard({ edge }: { edge: ReturnType<typeof mapPlayToEdge> }) {
+/* ─── Compact Edge Card (list item) ─── */
+function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
   const isBestBet = edge.recommendation === 'strong';
 
   return (
-    <div className="bg-card border border-border/60 rounded-xl p-4 hover:border-primary/30 transition-all">
-      {/* Header: sport + time + badge */}
-      <div className="flex items-center justify-between mb-3">
+    <button
+      onClick={onTap}
+      className="w-full text-left bg-card border border-border/60 rounded-xl p-4 hover:border-primary/30 active:scale-[0.98] transition-all"
+    >
+      {/* Top row: sport + time + badge */}
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {edge.sportLabel}
           </span>
-          <span className="text-[10px] text-muted-foreground/60">
+          <span className="text-[10px] text-muted-foreground/50">
             {edge.gameDate} {edge.gameTime}
           </span>
         </div>
         {isBestBet && (
-          <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
+          <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
             Best Bet
           </span>
         )}
       </div>
 
-      {/* Main row: matchup + gauge */}
+      {/* Main row: matchup left, edge + gauge right */}
       <div className="flex items-center justify-between">
-        <div className="flex-1 min-w-0">
-          {/* Matchup */}
-          <h3 className="text-lg font-black tracking-tight truncate">
-            {edge.awayTeam} <span className="text-muted-foreground/50 font-normal">@</span> {edge.homeTeam}
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-black tracking-tight truncate">
+            {edge.awayTeam} <span className="text-muted-foreground/40 font-normal">@</span> {edge.homeTeam}
           </h3>
+          <div className="flex items-center gap-3 mt-1">
+            <span className="text-xs text-muted-foreground">{edge.betType}</span>
+            <span className="text-xs font-semibold">{edge.line}</span>
+            <span className="text-xs font-bold text-primary">+{edge.edge.toFixed(1)}%</span>
+          </div>
+        </div>
+        <EVGauge value={edge.edge} size={56} strokeWidth={3.5} />
+      </div>
+    </button>
+  );
+}
 
-          {/* Bet details */}
-          <div className="flex items-center gap-4 mt-1.5">
+/* ─── Full Detail Drawer ─── */
+function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => void }) {
+  const riskColor = edge.riskTier === 'low' ? 'text-primary' : edge.riskTier === 'medium' ? 'text-caution' : 'text-negative';
+  const riskBg = edge.riskTier === 'low' ? 'bg-primary/10' : edge.riskTier === 'medium' ? 'bg-caution/10' : 'bg-negative/10';
+  const confColor = edge.confidence >= 75 ? 'text-primary' : edge.confidence >= 50 ? 'text-caution' : 'text-muted-foreground';
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div className="fixed inset-0 bg-black/60 z-50 animate-in fade-in duration-200" onClick={onClose} />
+
+      {/* Drawer */}
+      <div className="fixed inset-x-0 bottom-0 z-50 bg-background border-t border-border rounded-t-2xl max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom duration-300 safe-area-bottom">
+        {/* Handle + close */}
+        <div className="sticky top-0 bg-background/95 backdrop-blur-md z-10 px-4 pt-3 pb-2 border-b border-border/40">
+          <div className="w-10 h-1 rounded-full bg-muted-foreground/20 mx-auto mb-3" />
+          <div className="flex items-center justify-between">
             <div>
-              <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider block">
-                {edge.betType}
-              </span>
-              <span className="text-sm font-semibold">{edge.line}</span>
-            </div>
-            <div>
-              <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider block">Edge</span>
-              <span className="text-sm font-bold text-primary">+{edge.edge.toFixed(1)}%</span>
-            </div>
-            {edge.se24Score && (
-              <div>
-                <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider block">SE24</span>
-                <span className="text-sm font-semibold">{edge.se24Score}</span>
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{edge.sportLabel}</span>
+                <span className="text-[10px] text-muted-foreground/50">{edge.gameDate} {edge.gameTime}</span>
+                {edge.recommendation === 'strong' && (
+                  <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">Best Bet</span>
+                )}
               </div>
-            )}
+              <h2 className="text-xl font-black tracking-tight">
+                {edge.awayTeam} <span className="text-muted-foreground/40 font-normal">@</span> {edge.homeTeam}
+              </h2>
+            </div>
+            <button
+              onClick={onClose}
+              className="h-8 w-8 rounded-full bg-muted/50 flex items-center justify-center hover:bg-muted transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {/* EV Gauge */}
-        <EVGauge value={edge.evPercent} size={68} strokeWidth={4} />
-      </div>
+        <div className="p-4 space-y-4">
 
-      {/* Footer: sportsbook */}
-      <div className="mt-3 pt-2.5 border-t border-border/40 flex items-center justify-between">
-        <span className="text-[10px] text-muted-foreground/60">
-          Best at <span className="text-muted-foreground font-medium">{edge.sportsbook}</span>
-        </span>
-        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/40" />
+          {/* ─── Key Metrics Row ─── */}
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
+                  <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Edge</span>
+                  <span className="text-lg font-black text-primary tabular-nums">+{edge.edge.toFixed(1)}%</span>
+                </div>
+                <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
+                  <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Confidence</span>
+                  <span className={`text-lg font-black tabular-nums ${confColor}`}>{edge.confidence}</span>
+                </div>
+                <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
+                  <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Risk</span>
+                  <span className={`text-sm font-bold uppercase ${riskColor}`}>{edge.riskTier}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ─── The Play ─── */}
+          <section className="bg-card border border-primary/20 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Target className="h-4 w-4 text-primary" />
+              <span className="text-[10px] font-bold text-primary uppercase tracking-wider">The Play</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-bold">{edge.betType}</p>
+                <p className="text-xl font-black">{edge.line}</p>
+              </div>
+              <EVGauge value={edge.edge} size={72} strokeWidth={4} />
+            </div>
+            <p className="text-[10px] text-muted-foreground/60 mt-2">
+              Best available at <span className="text-foreground font-medium">{edge.sportsbook}</span>
+            </p>
+          </section>
+
+          {/* ─── SE24 Score ─── */}
+          {edge.se24Score && (
+            <section className="bg-card border border-border/60 rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Shield className="h-4 w-4 text-primary" />
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">SE24 Score</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-2xl font-black tabular-nums">{edge.se24Score}</span>
+                  <span className="text-xs text-muted-foreground/60 ml-1">/ 100</span>
+                </div>
+                <span className={`text-xs font-bold uppercase px-2 py-1 rounded ${
+                  edge.se24Score >= 75 ? 'bg-primary/10 text-primary' :
+                  edge.se24Score >= 50 ? 'bg-caution/10 text-caution' :
+                  'bg-negative/10 text-negative'
+                }`}>
+                  {edge.se24Score >= 75 ? 'Strong' : edge.se24Score >= 50 ? 'Moderate' : 'Weak'}
+                </span>
+              </div>
+            </section>
+          )}
+
+          {/* ─── Model Analysis ─── */}
+          <section className="bg-card border border-border/60 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <BarChart3 className="h-4 w-4 text-primary" />
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Model Analysis</span>
+            </div>
+
+            {edge.modelProjection && (
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                <div className="bg-muted/30 rounded-lg p-2.5">
+                  <span className="text-[9px] text-muted-foreground/60 uppercase block">Model Projection</span>
+                  <span className="text-sm font-bold">{edge.modelProjection}</span>
+                </div>
+                <div className="bg-muted/30 rounded-lg p-2.5">
+                  <span className="text-[9px] text-muted-foreground/60 uppercase block">Fair Prob</span>
+                  <span className="text-sm font-bold">{edge.fairProb ? `${edge.fairProb}%` : '—'}</span>
+                </div>
+              </div>
+            )}
+
+            <p className="text-xs text-muted-foreground leading-relaxed">{edge.rationale}</p>
+          </section>
+
+          {/* ─── Trap Flags ─── */}
+          {edge.trapFlags.length > 0 && (
+            <section className="bg-card border border-caution/20 rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertTriangle className="h-4 w-4 text-caution" />
+                <span className="text-[10px] font-bold text-caution uppercase tracking-wider">Trap Flags</span>
+              </div>
+              <div className="space-y-1.5">
+                {edge.trapFlags.map((flag, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-caution mt-1.5 shrink-0" />
+                    <span className="text-xs text-muted-foreground">{flag}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ─── Sportsbook Comparison ─── */}
+          {edge.books.length > 0 && (
+            <section className="bg-card border border-border/60 rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <BookOpen className="h-4 w-4 text-primary" />
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Line Shopping</span>
+              </div>
+              <div className="space-y-2">
+                {edge.books.map((book, i) => (
+                  <div key={i} className={`flex items-center justify-between p-2.5 rounded-lg ${i === 0 ? 'bg-primary/8 border border-primary/20' : 'bg-muted/20'}`}>
+                    <span className={`text-xs font-semibold ${i === 0 ? 'text-foreground' : 'text-muted-foreground'}`}>{book.name}</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-xs font-medium">{book.line}</span>
+                      <span className={`text-xs font-bold tabular-nums ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{book.odds}</span>
+                    </div>
+                    {i === 0 && (
+                      <span className="text-[8px] font-bold uppercase text-primary bg-primary/10 px-1.5 py-0.5 rounded">Best</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ─── Action buttons ─── */}
+          <div className="grid grid-cols-2 gap-2.5 pb-4">
+            <Link
+              to="/tracker"
+              className="flex items-center justify-center gap-2 py-3 text-sm font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              <Crosshair className="h-4 w-4" />
+              Track This Bet
+            </Link>
+            <Link
+              to="/simulation"
+              className="flex items-center justify-center gap-2 py-3 text-sm font-semibold rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
+            >
+              <BarChart3 className="h-4 w-4" />
+              Simulate
+            </Link>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -125,12 +333,17 @@ export default function Edges() {
   const { data: playsRaw, isLoading } = usePlays();
   const [sportFilter, setSportFilter] = useState('all');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedEdge, setSelectedEdge] = useState<EdgeData | null>(null);
 
   const edges = useMemo(() => {
     if (!playsRaw) return [];
     return playsRaw
       .map(mapPlayToEdge)
-      .filter(e => sportFilter === 'all' || e.sport.includes(sportFilter.replace('_', '').replace('baseball', '').replace('basketball', '').replace('americanfootball', '').replace('icehockey', '')))
+      .filter(e => {
+        if (sportFilter === 'all') return true;
+        return e.sport.toLowerCase().includes(sportFilter.toLowerCase()) ||
+               e.sportLabel.toLowerCase() === sportFilter.toLowerCase();
+      })
       .sort((a, b) => b.edge - a.edge);
   }, [playsRaw, sportFilter]);
 
@@ -139,70 +352,77 @@ export default function Edges() {
   const selectedSport = SPORTS.find(s => s.value === sportFilter) ?? SPORTS[0];
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-black tracking-tight">Edge Finder</h1>
-          <p className="text-[11px] text-muted-foreground">Today's detected edges across all sports</p>
+    <>
+      <div className="space-y-3 max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-lg font-black tracking-tight">Edge Finder</h1>
+            <p className="text-[11px] text-muted-foreground">Tap any play for full details</p>
+          </div>
+
+          {/* Sport dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-border bg-card hover:border-primary/30 transition-colors"
+            >
+              {selectedSport.label}
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {dropdownOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setDropdownOpen(false)} />
+                <div className="absolute right-0 top-full mt-1 z-50 bg-card border border-border rounded-lg shadow-xl py-1 min-w-[140px]">
+                  {SPORTS.map(s => (
+                    <button
+                      key={s.value}
+                      onClick={() => { setSportFilter(s.value); setDropdownOpen(false); }}
+                      className={`w-full text-left px-3 py-2.5 text-xs hover:bg-muted/50 transition-colors ${
+                        sportFilter === s.value ? 'text-primary font-semibold' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        {/* Sport dropdown */}
-        <div className="relative">
-          <button
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border bg-card hover:border-primary/30 transition-colors"
-          >
-            {selectedSport.label}
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-          </button>
-          {dropdownOpen && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setDropdownOpen(false)} />
-              <div className="absolute right-0 top-full mt-1 z-50 bg-card border border-border rounded-lg shadow-xl py-1 min-w-[140px]">
-                {SPORTS.map(s => (
-                  <button
-                    key={s.value}
-                    onClick={() => { setSportFilter(s.value); setDropdownOpen(false); }}
-                    className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${
-                      sportFilter === s.value ? 'text-primary font-semibold' : 'text-muted-foreground'
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+        {/* Summary */}
+        <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
+          <Zap className="h-3 w-3 text-primary" />
+          <span>{edges.length} edges detected</span>
+          <span className="text-muted-foreground/30">|</span>
+          <span>Updated just now</span>
         </div>
+
+        {/* Edge cards list */}
+        {isLoading ? (
+          <div className="space-y-2.5">
+            {[1,2,3,4].map(i => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
+          </div>
+        ) : edges.length === 0 ? (
+          <NoDataState
+            icon={<Zap className="h-8 w-8 text-muted-foreground/30" />}
+            title="No edges detected"
+            subtitle="Check back when games are closer to start time."
+          />
+        ) : (
+          <div className="space-y-2.5">
+            {edges.map(edge => (
+              <EdgeCard key={edge.id} edge={edge} onTap={() => setSelectedEdge(edge)} />
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Summary bar */}
-      <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
-        <Zap className="h-3 w-3 text-primary" />
-        <span>{edges.length} edges detected</span>
-        <span className="text-muted-foreground/30">|</span>
-        <span>Updated just now</span>
-      </div>
-
-      {/* Edge cards */}
-      {isLoading ? (
-        <div className="space-y-3">
-          {[1,2,3].map(i => <Skeleton key={i} className="h-36 w-full rounded-xl" />)}
-        </div>
-      ) : edges.length === 0 ? (
-        <NoDataState
-          icon={<Zap className="h-8 w-8 text-muted-foreground/30" />}
-          title="No edges detected"
-          subtitle="Check back when games are closer to start time."
-        />
-      ) : (
-        <div className="space-y-3">
-          {edges.map(edge => (
-            <EdgeCard key={edge.id} edge={edge} />
-          ))}
-        </div>
+      {/* Detail drawer */}
+      {selectedEdge && (
+        <EdgeDetailDrawer edge={selectedEdge} onClose={() => setSelectedEdge(null)} />
       )}
-    </div>
+    </>
   );
 }

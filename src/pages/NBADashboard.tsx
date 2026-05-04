@@ -321,7 +321,8 @@ export default function NBADashboard() {
               className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-full sm:w-56"
             />
           </div>
-          onClick={() => setShowWatchlist(!showWatchlist)}
+          <button
+            onClick={() => setShowWatchlist(!showWatchlist)}
             className={`px-3 py-1.5 text-xs rounded transition-colors ${showWatchlist ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}
           >
             <Eye className="h-3 w-3 inline mr-1" />Watchlist{watchedPlayers.length > 0 && ` (${watchedPlayers.length})`}
