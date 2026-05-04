@@ -7,7 +7,7 @@ import { ArrowUpRight, ArrowDownRight, TrendingUp, CheckCircle2, XCircle, Chevro
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { Link } from 'react-router-dom';
 import { EVGauge } from '@/components/EVGauge';
-import { useUserBets, usePerformanceSnapshots, useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
+import { useUserBets, usePerformanceSnapshots, useAlerts, usePlayerProps, useDailyRecords, useYesterdayResults } from '@/hooks/use-supabase-data';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /* ─── Sparkline chart (mini bankroll curve) ─── */
@@ -75,6 +75,43 @@ export function MobileDashboard() {
   const { data: perfRaw, isLoading: perfLoading } = usePerformanceSnapshots();
   const { data: alertsRaw } = useAlerts();
   const { data: propsRaw } = usePlayerProps();
+  const { data: recordsRaw } = useDailyRecords();
+  const { data: yesterdayRaw } = useYesterdayResults();
+
+  // 8am EST gate: don't show today's props until 8am Eastern
+  const isAfter8amEST = useMemo(() => {
+    const now = new Date();
+    // Convert to EST (UTC-5) / EDT (UTC-4)
+    const estHour = now.getUTCHours() - 4; // EDT approximation
+    return estHour >= 8;
+  }, []);
+
+  // Weekly record: sum last 7 days of combined records
+  const weeklyRecord = useMemo(() => {
+    if (!recordsRaw || recordsRaw.length === 0) return null;
+    // Filter to combined records (sport_key is null)
+    const combined = recordsRaw.filter((r: any) => r.sport_key === null);
+    const w = combined.reduce((s: number, r: any) => s + (r.wins ?? 0), 0);
+    const l = combined.reduce((s: number, r: any) => s + (r.losses ?? 0), 0);
+    const p = combined.reduce((s: number, r: any) => s + (r.pushes ?? 0), 0);
+    if (w + l === 0) return null;
+    return { wins: w, losses: l, pushes: p, pct: Math.round((w / (w + l)) * 1000) / 10 };
+  }, [recordsRaw]);
+
+  // Yesterday's results
+  const yesterdayResults = useMemo(() => {
+    if (!yesterdayRaw || yesterdayRaw.length === 0) return null;
+    const w = yesterdayRaw.filter((a: any) => a.result === 'win').length;
+    const l = yesterdayRaw.filter((a: any) => a.result === 'loss').length;
+    const p = yesterdayRaw.filter((a: any) => a.result === 'push').length;
+    const picks = yesterdayRaw.slice(0, 5).map((a: any) => ({
+      team: a.team ?? '???',
+      edge: a.edge_pct ?? 0,
+      result: a.result,
+      score: a.final_score,
+    }));
+    return { wins: w, losses: l, pushes: p, picks };
+  }, [yesterdayRaw]);
 
   // Compute stats from bets + alerts
   const stats = useMemo(() => {
@@ -128,12 +165,13 @@ export function MobileDashboard() {
   // Top edges count
   const edgeCount = alertsRaw?.length ?? 0;
 
-  // Today's top props (group by player, pick best line)
+  // Today's top props (group by player, pick best line) — gated to 8am EST
   const topProps = useMemo(() => {
+    if (!isAfter8amEST) return []; // Don't show props before 8am EST
     if (!propsRaw || propsRaw.length === 0) return [];
     const today = new Date().toISOString().slice(0, 10);
     const todayProps = propsRaw.filter((p: any) => {
-      if (!p.captured_at) return true; // include if no timestamp
+      if (!p.captured_at) return true;
       return p.captured_at.slice(0, 10) === today;
     });
     // Deduplicate: keep one entry per player+market (best odds)
@@ -226,19 +264,71 @@ export function MobileDashboard() {
         ))}
       </div>
 
-      {/* ─── Edges Alert ─── */}
-      {edgeCount > 0 && (
-        <Link to="/edges" className="flex items-center justify-between bg-primary/8 border border-primary/20 rounded-xl p-3.5 hover:bg-primary/12 transition-colors">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-primary/15 flex items-center justify-center">
-              <TrendingUp className="h-4 w-4 text-primary" />
-            </div>
+      {/* ─── Weekly Record Banner ─── */}
+      {weeklyRecord && (
+        <section className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+          <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold">{edgeCount} edges detected today</span>
-              <span className="text-[10px] text-muted-foreground/60 block">Tap to view all plays</span>
+              <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider block mb-1">This Week</span>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl font-black tabular-nums text-primary">
+                  {weeklyRecord.wins}-{weeklyRecord.losses}
+                </span>
+                {weeklyRecord.pushes > 0 && (
+                  <span className="text-sm font-bold text-muted-foreground tabular-nums">-{weeklyRecord.pushes}P</span>
+                )}
+              </div>
+            </div>
+            <div className="text-right">
+              <span className="text-[10px] text-muted-foreground/50 block">Win Rate</span>
+              <span className={`text-lg font-black tabular-nums ${weeklyRecord.pct >= 55 ? 'text-primary' : 'text-foreground'}`}>
+                {weeklyRecord.pct}%
+              </span>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+        </section>
+      )}
+
+      {/* ─── Edges Alert with System Badges ─── */}
+      {edgeCount > 0 && (
+        <Link to="/edges" className="block bg-primary/8 border border-primary/20 rounded-xl p-3.5 hover:bg-primary/12 transition-colors">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                <TrendingUp className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <span className="text-xs font-bold">{edgeCount} edges detected today</span>
+                <span className="text-[10px] text-muted-foreground/60 block">Powered by 4 systems</span>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+          </div>
+          {/* System summary badges */}
+          <div className="flex items-center gap-1.5 mt-2.5 ml-[42px]">
+            {(() => {
+              // Count how many alerts each system flagged
+              const counts: Record<string, number> = {};
+              for (const a of (alertsRaw ?? [])) {
+                for (const sys of (a.systems ?? ['SE24'])) {
+                  counts[sys] = (counts[sys] ?? 0) + 1;
+                }
+              }
+              return Object.entries(counts).map(([sys, count]) => {
+                const colors: Record<string, string> = {
+                  'SE24': 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+                  'The King': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+                  'The Magic': 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+                  'The Chef': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+                };
+                return (
+                  <span key={sys} className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${colors[sys] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>
+                    {sys} ({count})
+                  </span>
+                );
+              });
+            })()}
+          </div>
         </Link>
       )}
 
@@ -323,6 +413,46 @@ export function MobileDashboard() {
           <Link to="/edges" className="block px-4 py-2.5 text-center text-[10px] text-primary font-medium border-t border-border/40 hover:bg-primary/5 transition-colors">
             View All Edges
           </Link>
+        </section>
+      )}
+
+      {/* ─── Yesterday's Results ─── */}
+      {yesterdayResults && yesterdayResults.picks.length > 0 && (
+        <section className="bg-card border border-border/60 rounded-xl overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
+            <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Yesterday's Picks</span>
+            <span className="text-xs font-bold tabular-nums">
+              <span className="text-primary">{yesterdayResults.wins}W</span>
+              <span className="text-muted-foreground/40 mx-0.5">-</span>
+              <span className="text-negative">{yesterdayResults.losses}L</span>
+              {yesterdayResults.pushes > 0 && (
+                <>
+                  <span className="text-muted-foreground/40 mx-0.5">-</span>
+                  <span className="text-muted-foreground">{yesterdayResults.pushes}P</span>
+                </>
+              )}
+            </span>
+          </div>
+          <div className="divide-y divide-border/30">
+            {yesterdayResults.picks.map((pick: any, i: number) => (
+              <div key={i} className="flex items-center justify-between px-4 py-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  {pick.result === 'win' ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                  ) : pick.result === 'loss' ? (
+                    <XCircle className="h-3.5 w-3.5 text-negative shrink-0" />
+                  ) : (
+                    <div className="h-3.5 w-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
+                  )}
+                  <span className="text-xs font-bold truncate">{pick.team}</span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[10px] text-muted-foreground tabular-nums">{pick.score}</span>
+                  <span className="text-[10px] font-bold text-primary tabular-nums">+{pick.edge.toFixed(1)}%</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 

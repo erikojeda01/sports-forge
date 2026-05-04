@@ -35,6 +35,30 @@ interface EdgeData {
   riskTier: string;
   trapFlags: string[];
   books: { name: string; line: string; odds: string }[];
+  // 4-System fields
+  systems: string[];
+  systemCount: number;
+  bestSystemScore: number | null;
+  bestSystemTier: string | null;
+  bestSystemStars: number | null;
+  systemScores: Record<string, any> | null;
+}
+
+/* ─── System badge colors ─── */
+const SYSTEM_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  'SE24':      { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/30' },
+  'The King':  { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/30' },
+  'The Magic': { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/30' },
+  'The Chef':  { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30' },
+};
+
+function SystemBadge({ name }: { name: string }) {
+  const colors = SYSTEM_COLORS[name] ?? { bg: 'bg-muted/20', text: 'text-muted-foreground', border: 'border-border' };
+  return (
+    <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${colors.bg} ${colors.text} ${colors.border}`}>
+      {name}
+    </span>
+  );
 }
 
 function mapPlayToEdge(p: any): EdgeData {
@@ -81,19 +105,28 @@ function mapPlayToEdge(p: any): EdgeData {
     riskTier,
     trapFlags: p.trap_flags ?? [],
     books,
+    systems: p.systems ?? ['SE24'],
+    systemCount: p.system_count ?? 1,
+    bestSystemScore: p.best_system_score ?? null,
+    bestSystemTier: p.best_system_tier ?? null,
+    bestSystemStars: p.best_system_stars ?? null,
+    systemScores: p.system_scores ?? null,
   };
 }
 
 /* ─── Compact Edge Card (list item) ─── */
 function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
   const isBestBet = edge.recommendation === 'strong';
+  const multiSystem = edge.systemCount > 1;
 
   return (
     <button
       onClick={onTap}
-      className="w-full text-left bg-card border border-border/60 rounded-xl p-4 hover:border-primary/30 active:scale-[0.98] transition-all"
+      className={`w-full text-left bg-card border rounded-xl p-4 hover:border-primary/30 active:scale-[0.98] transition-all ${
+        multiSystem ? 'border-primary/30' : 'border-border/60'
+      }`}
     >
-      {/* Top row: sport + time + badge */}
+      {/* Top row: sport + time + system badges */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
@@ -103,12 +136,31 @@ function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
             {edge.gameDate} {edge.gameTime}
           </span>
         </div>
-        {isBestBet && (
-          <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
-            Best Bet
-          </span>
-        )}
+        <div className="flex items-center gap-1">
+          {multiSystem && (
+            <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
+              {edge.systemCount}x
+            </span>
+          )}
+          {isBestBet && (
+            <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
+              Best Bet
+            </span>
+          )}
+        </div>
       </div>
+
+      {/* System badges row */}
+      {edge.systems.length > 0 && (
+        <div className="flex items-center gap-1 mb-2 flex-wrap">
+          {edge.systems.map(s => <SystemBadge key={s} name={s} />)}
+          {edge.bestSystemScore && (
+            <span className="text-[9px] font-bold text-muted-foreground/60 ml-1 tabular-nums">
+              {edge.bestSystemScore}/100
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Main row: matchup left, edge + gauge right */}
       <div className="flex items-center justify-between">
@@ -206,8 +258,72 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
             </p>
           </section>
 
-          {/* ─── SE24 Score ─── */}
-          {edge.se24Score && (
+          {/* ─── System Scores ─── */}
+          {edge.systems.length > 0 && (
+            <section className="bg-card border border-border/60 rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Shield className="h-4 w-4 text-primary" />
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                  System Analysis ({edge.systemCount} of 4 agree)
+                </span>
+              </div>
+              {/* System badges */}
+              <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+                {edge.systems.map(s => <SystemBadge key={s} name={s} />)}
+              </div>
+              {/* Best score */}
+              {edge.bestSystemScore && (
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <span className="text-2xl font-black tabular-nums">{edge.bestSystemScore}</span>
+                    <span className="text-xs text-muted-foreground/60 ml-1">/ 100</span>
+                  </div>
+                  <div className="text-right">
+                    <span className={`text-xs font-bold uppercase px-2 py-1 rounded ${
+                      edge.bestSystemScore >= 85 ? 'bg-primary/10 text-primary' :
+                      edge.bestSystemScore >= 75 ? 'bg-amber-500/10 text-amber-400' :
+                      edge.bestSystemScore >= 65 ? 'bg-blue-500/10 text-blue-400' :
+                      'bg-muted/20 text-muted-foreground'
+                    }`}>
+                      {edge.bestSystemTier ?? 'Qualified'}
+                    </span>
+                    <div className="text-[10px] text-muted-foreground/50 mt-0.5">
+                      {'★'.repeat(edge.bestSystemStars ?? 0)}{'☆'.repeat(5 - (edge.bestSystemStars ?? 0))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {/* Per-system breakdown */}
+              {edge.systemScores && Object.keys(edge.systemScores).length > 0 && (
+                <div className="space-y-2">
+                  {Object.entries(edge.systemScores).map(([sysName, data]: [string, any]) => {
+                    const colors = SYSTEM_COLORS[sysName] ?? SYSTEM_COLORS['SE24'];
+                    return (
+                      <div key={sysName} className={`p-2.5 rounded-lg border ${colors.border} ${colors.bg}`}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className={`text-[10px] font-bold uppercase ${colors.text}`}>{sysName}</span>
+                          <span className="text-xs font-bold tabular-nums">{data.score}/100</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-[9px] text-muted-foreground/60">
+                          <span>Base:{data.baseEdge}</span>
+                          <span>Mkt:{data.market}</span>
+                          <span>Sit:{data.situational}</span>
+                          {data.numerology > 0 && <span>Num:+{data.numerology}</span>}
+                          {data.trapStatus !== 'clean' && (
+                            <span className="text-caution">Trap:{data.trapStatus}</span>
+                          )}
+                        </div>
+                        <span className={`text-[9px] font-medium ${colors.text}`}>{data.tier}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* ─── SE24 Score (legacy fallback) ─── */}
+          {edge.se24Score && !edge.systemScores && (
             <section className="bg-card border border-border/60 rounded-xl p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Shield className="h-4 w-4 text-primary" />
@@ -324,6 +440,7 @@ export default function Edges() {
   const { data: playsRaw, isLoading: playsLoading } = usePlays();
   const { enabledSports } = useSportsVisibility();
   const [sportFilter, setSportFilter] = useState('all');
+  const [systemFilter, setSystemFilter] = useState('all');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedEdge, setSelectedEdge] = useState<EdgeData | null>(null);
 
@@ -374,6 +491,12 @@ export default function Edges() {
         riskTier: edge >= 5 ? 'low' : edge >= 3 ? 'medium' : 'high',
         trapFlags: [],
         books: a.best_book ? [{ name: a.best_book, line: a.moneyline ? String(a.moneyline) : '—', odds: '—' }] : [],
+        systems: a.systems ?? ['SE24'],
+        systemCount: a.system_count ?? 1,
+        bestSystemScore: a.best_system_score ?? null,
+        bestSystemTier: a.best_system_tier ?? null,
+        bestSystemStars: a.best_system_stars ?? null,
+        systemScores: a.system_scores ?? null,
       };
     });
 
@@ -385,12 +508,23 @@ export default function Edges() {
 
     return allEdges
       .filter(e => {
-        if (sportFilter === 'all') return true;
-        return e.sport.toLowerCase().includes(sportFilter.toLowerCase()) ||
-               e.sportLabel.toLowerCase() === sportFilter.toLowerCase();
+        // Sport filter
+        if (sportFilter !== 'all') {
+          if (!e.sport.toLowerCase().includes(sportFilter.toLowerCase()) &&
+              e.sportLabel.toLowerCase() !== sportFilter.toLowerCase()) return false;
+        }
+        // System filter
+        if (systemFilter !== 'all') {
+          if (!e.systems.includes(systemFilter)) return false;
+        }
+        return true;
       })
-      .sort((a, b) => b.edge - a.edge);
-  }, [alertsRaw, playsRaw, sportFilter]);
+      .sort((a, b) => {
+        // Sort by system count (multi-system picks first), then by edge
+        if (b.systemCount !== a.systemCount) return b.systemCount - a.systemCount;
+        return b.edge - a.edge;
+      });
+  }, [alertsRaw, playsRaw, sportFilter, systemFilter]);
 
   if (!user) return <SignedOutState />;
 
@@ -434,6 +568,29 @@ export default function Edges() {
               </>
             )}
           </div>
+        </div>
+
+        {/* System filter chips */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+          {['all', 'SE24', 'The King', 'The Magic', 'The Chef'].map(sys => {
+            const isActive = systemFilter === sys;
+            const colors = sys === 'all' ? null : SYSTEM_COLORS[sys];
+            return (
+              <button
+                key={sys}
+                onClick={() => setSystemFilter(sys)}
+                className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all ${
+                  isActive
+                    ? colors
+                      ? `${colors.bg} ${colors.text} ${colors.border}`
+                      : 'bg-primary/15 text-primary border-primary/30'
+                    : 'bg-card text-muted-foreground/50 border-border/40 hover:border-border'
+                }`}
+              >
+                {sys === 'all' ? 'All Systems' : sys}
+              </button>
+            );
+          })}
         </div>
 
         {/* Summary */}

@@ -68,6 +68,48 @@ export function usePlayerProps() {
   });
 }
 
+/** Daily pick records (graded by nightly pipeline) */
+export function useDailyRecords() {
+  return useQuery({
+    queryKey: ['daily_records'],
+    queryFn: async () => {
+      // Get last 7 days of records
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const { data, error } = await supabase
+        .from('daily_records')
+        .select('*')
+        .gte('record_date', weekAgo.toISOString().slice(0, 10))
+        .order('record_date', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    refetchInterval: 10 * 60 * 1000, // Refresh every 10 min
+  });
+}
+
+/** Yesterday's graded alerts (completed picks with W/L results) */
+export function useYesterdayResults() {
+  return useQuery({
+    queryKey: ['yesterday_results'],
+    queryFn: async () => {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yStr = yesterday.toISOString().slice(0, 10);
+      const { data, error } = await supabase
+        .from('alerts')
+        .select('*')
+        .not('result', 'is', null)
+        .gte('created_at', `${yStr}T00:00:00Z`)
+        .lt('created_at', `${yStr}T23:59:59Z`)
+        .order('edge_pct', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    refetchInterval: 10 * 60 * 1000,
+  });
+}
+
 // Private tables — require authenticated user
 export function useUserBets() {
   const { user } = useAuth();
