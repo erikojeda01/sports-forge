@@ -33,6 +33,17 @@ const ALL_SPORTS = [
   { key: 'americanfootball_ncaaf', name: 'NCAAF' },
 ];
 
+/** Player prop markets to pull per sport (conservative — only high-value markets) */
+const PROP_MARKETS: Record<string, string[]> = {
+  'baseball_mlb': ['pitcher_strikeouts', 'batter_hits', 'batter_total_bases', 'batter_home_runs'],
+  'basketball_nba': ['player_points', 'player_rebounds', 'player_assists', 'player_threes'],
+  'icehockey_nhl': ['player_points', 'player_shots_on_goal'],
+  'americanfootball_nfl': ['player_pass_yds', 'player_rush_yds', 'player_reception_yds', 'player_anytime_td'],
+};
+
+/** Sports that support player props fetching */
+const PROPS_SPORTS = new Set(Object.keys(PROP_MARKETS));
+
 const TRACKED_BOOKS = ['FanDuel', 'DraftKings', 'BetMGM'];
 
 const ODDS_API_BASE = 'https://api.the-odds-api.com/v4/sports';
@@ -360,13 +371,18 @@ Deno.serve(async (req) => {
     );
 
     // Allow filtering to specific sports via POST body
+    // Options: { sports: ["baseball_mlb"], includeProps: true, maxPropsGames: 6 }
     let sportsToFetch = ALL_SPORTS;
+    let includeProps = false;
+    let maxPropsGames = 6; // Conservative: max games to fetch props for per sport
     try {
       if (req.method === 'POST') {
         const body = await req.json().catch(() => ({}));
         if (body.sports && Array.isArray(body.sports)) {
           sportsToFetch = ALL_SPORTS.filter(s => body.sports.includes(s.key));
         }
+        if (body.includeProps === true) includeProps = true;
+        if (typeof body.maxPropsGames === 'number') maxPropsGames = Math.min(body.maxPropsGames, 12);
       }
     } catch {
       // No body or invalid JSON — fetch all sports
@@ -526,7 +542,87 @@ Deno.serve(async (req) => {
           console.log(`[Stage 3] ${sport.name}: No qualifying alerts`);
         }
 
-        results[sport.key] = { rows: rows.length, edges: edges.length, alerts: alerts.length };
+        // ═══════════════════════════════════════════
+        // STAGE 4: Player Props (optional, conservative)
+        // ═══════════════════════════════════════════
+        let propsCount = 0;
+        if (includeProps && PROPS_SPORTS.has(sport.key)) {
+          const markets = PROP_MARKETS[sport.key];
+          const marketsParam = markets.join(',');
+          console.log(`[Stage 4] Fetching player props for ${sport.name} (markets: ${marketsParam})...`);
+
+          // First get events list (costs 0 requests — it's free)
+          const eventsUrl = `${ODDS_API_BASE}/${sport.key}/events?apiKey=${apiKey}`;
+          const eventsRes = await fetch(eventsUrl);
+          if (eventsRes.ok) {
+            const events: any[] = await eventsRes.json();
+            // Only fetch today's games, capped at maxPropsGames
+            const now = new Date();
+            const todayStr = now.toISOString().slice(0, 10);
+            const todaysGames = events
+              .filter((e: any) => e.commence_time?.startsWith(todayStr))
+              .slice(0, maxPropsGames);
+
+            console.log(`[Stage 4] ${sport.name}: ${todaysGames.length} games today (of ${events.length} total), fetching props...`);
+
+            for (const event of todaysGames) {
+              try {
+                const propsUrl = `${ODDS_API_BASE}/${sport.key}/events/${event.id}/odds?apiKey=${apiKey}&regions=us&markets=${marketsParam}&oddsFormat=american`;
+                const propsRes = await fetch(propsUrl);
+
+                if (!propsRes.ok) {
+                  console.warn(`[Stage 4] Props fetch failed for ${event.id}: ${propsRes.status}`);
+                  continue;
+                }
+
+                const remaining = propsRes.headers.get('x-requests-remaining');
+                console.log(`[Stage 4] Props API remaining=${remaining}`);
+
+                const propsData: any = await propsRes.json();
+                const propRows: any[] = [];
+
+                for (const bookmaker of (propsData.bookmakers ?? [])) {
+                  for (const market of (bookmaker.markets ?? [])) {
+                    for (const outcome of (market.outcomes ?? [])) {
+                      propRows.push({
+                        game_id: event.id,
+                        sport_key: sport.key,
+                        sport: sport.name,
+                        commence_time: event.commence_time,
+                        home_team: propsData.home_team ?? event.home_team,
+                        away_team: propsData.away_team ?? event.away_team,
+                        bookmaker: bookmaker.title ?? bookmaker.key,
+                        market: market.key,
+                        player: outcome.description ?? outcome.name,
+                        side: outcome.name, // 'Over' or 'Under'
+                        line: outcome.point ?? null,
+                        odds: outcome.price,
+                        captured_at: new Date().toISOString(),
+                      });
+                    }
+                  }
+                }
+
+                if (propRows.length > 0) {
+                  const { error: propErr } = await supabase
+                    .from('player_props')
+                    .upsert(propRows, { onConflict: 'game_id,bookmaker,market,player,side', ignoreDuplicates: false });
+
+                  if (propErr) {
+                    console.warn(`[Stage 4] Props insert error for ${event.id}: ${propErr.message}`);
+                  } else {
+                    propsCount += propRows.length;
+                  }
+                }
+              } catch (propErr: any) {
+                console.warn(`[Stage 4] Props error for event ${event.id}: ${propErr.message}`);
+              }
+            }
+            console.log(`[Stage 4] ${sport.name}: ${propsCount} prop lines saved`);
+          }
+        }
+
+        results[sport.key] = { rows: rows.length, edges: edges.length, alerts: alerts.length, props: propsCount };
 
       } catch (sportErr: any) {
         console.error(`${sport.name} error:`, sportErr.message);

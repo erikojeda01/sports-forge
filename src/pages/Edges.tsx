@@ -4,7 +4,7 @@ import {
   CheckCircle2, AlertTriangle, Crosshair, BookOpen, ArrowRight,
 } from 'lucide-react';
 import { EVGauge } from '@/components/EVGauge';
-import { usePlays } from '@/hooks/use-supabase-data';
+import { useAlerts, usePlays } from '@/hooks/use-supabase-data';
 import { useAuth } from '@/hooks/use-auth';
 import { useSportsVisibility } from '@/hooks/use-sports-visibility';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
@@ -320,11 +320,14 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
 /* ─── Main Page ─── */
 export default function Edges() {
   const { user } = useAuth();
-  const { data: playsRaw, isLoading } = usePlays();
+  const { data: alertsRaw, isLoading: alertsLoading } = useAlerts();
+  const { data: playsRaw, isLoading: playsLoading } = usePlays();
   const { enabledSports } = useSportsVisibility();
   const [sportFilter, setSportFilter] = useState('all');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedEdge, setSelectedEdge] = useState<EdgeData | null>(null);
+
+  const isLoading = alertsLoading && playsLoading;
 
   // Build sport options from user's enabled sports
   const SPORTS = useMemo(() => [
@@ -333,16 +336,61 @@ export default function Edges() {
   ], [enabledSports]);
 
   const edges = useMemo(() => {
-    if (!playsRaw) return [];
-    return playsRaw
-      .map(mapPlayToEdge)
+    // Prefer alerts (from pull-odds pipeline — has real team names)
+    // Fall back to plays table if no alerts
+    const alertEdges = (alertsRaw ?? []).map((a: any): EdgeData => {
+      const sportKey = a.sport_key ?? '';
+      const sportLabel = a.sport ?? (
+        sportKey.includes('mlb') || sportKey.includes('baseball') ? 'MLB'
+        : sportKey.includes('nba') || sportKey.includes('basketball') ? 'NBA'
+        : sportKey.includes('nfl') || sportKey.includes('football') ? 'NFL'
+        : sportKey.includes('nhl') || sportKey.includes('hockey') ? 'NHL'
+        : sportKey.includes('soccer') ? 'Soccer'
+        : sportKey.includes('golf') || sportKey.includes('pga') ? 'PGA'
+        : sportKey.toUpperCase()
+      );
+      const edge = a.edge_pct ?? 0;
+      const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;
+      const rec: Recommendation = edge >= 5 ? 'strong' : edge >= 3 ? 'lean' : 'pass';
+      return {
+        id: a.alert_key ?? String(a.id ?? Math.random()),
+        sport: sportKey,
+        sportLabel,
+        awayTeam: a.away_team ?? '???',
+        homeTeam: a.home_team ?? '???',
+        betType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
+        line: a.moneyline ? (a.moneyline > 0 ? `+${a.moneyline}` : String(a.moneyline)) : '—',
+        edge,
+        confidence,
+        recommendation: rec,
+        gameTime: a.commence_time ? new Date(a.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '',
+        gameDate: a.commence_time ? new Date(a.commence_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Today',
+        sportsbook: a.best_book ?? 'Best Book',
+        se24Score: null,
+        rationale: `${a.recommendation ?? 'Edge detected'}. Model: ${a.model_pct ?? '—'}% vs implied ${a.implied_pct ?? '—'}%.`,
+        modelProjection: a.model_pct ?? null,
+        impliedProb: a.implied_pct ?? null,
+        fairProb: a.model_pct ?? null,
+        riskTier: edge >= 5 ? 'low' : edge >= 3 ? 'medium' : 'high',
+        trapFlags: [],
+        books: a.best_book ? [{ name: a.best_book, line: a.moneyline ? String(a.moneyline) : '—', odds: '—' }] : [],
+      };
+    });
+
+    // Also include plays data if available
+    const playEdges = (playsRaw ?? []).map(mapPlayToEdge);
+
+    // Merge: alerts first, then plays (deduped by rough match)
+    const allEdges = [...alertEdges, ...playEdges];
+
+    return allEdges
       .filter(e => {
         if (sportFilter === 'all') return true;
         return e.sport.toLowerCase().includes(sportFilter.toLowerCase()) ||
                e.sportLabel.toLowerCase() === sportFilter.toLowerCase();
       })
       .sort((a, b) => b.edge - a.edge);
-  }, [playsRaw, sportFilter]);
+  }, [alertsRaw, playsRaw, sportFilter]);
 
   if (!user) return <SignedOutState />;
 

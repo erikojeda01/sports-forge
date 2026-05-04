@@ -3,11 +3,11 @@
  * Shows: Bankroll card → Stat grid → Recent activity → Discipline score
  */
 import { useMemo } from 'react';
-import { ArrowUpRight, ArrowDownRight, TrendingUp, CheckCircle2, XCircle, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, TrendingUp, CheckCircle2, XCircle, ChevronRight, Zap } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { Link } from 'react-router-dom';
 import { EVGauge } from '@/components/EVGauge';
-import { useUserBets, usePerformanceSnapshots, usePlays } from '@/hooks/use-supabase-data';
+import { useUserBets, usePerformanceSnapshots, useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /* ─── Sparkline chart (mini bankroll curve) ─── */
@@ -73,34 +73,36 @@ function DisciplineGauge({ score }: { score: number }) {
 export function MobileDashboard() {
   const { data: betsRaw, isLoading: betsLoading } = useUserBets();
   const { data: perfRaw, isLoading: perfLoading } = usePerformanceSnapshots();
-  const { data: playsRaw, isLoading: playsLoading } = usePlays();
+  const { data: alertsRaw } = useAlerts();
+  const { data: propsRaw } = usePlayerProps();
 
-  // Compute stats from bets
+  // Compute stats from bets + alerts
   const stats = useMemo(() => {
-    if (!betsRaw || betsRaw.length === 0) {
-      return { totalProfit: 0, roi: 0, winRate: 0, totalBets: 0, avgEdge: 0, unitsWon: 0, bankroll: 0 };
-    }
-    const settled = betsRaw.filter((b: any) => b.result && b.result !== 'pending');
+    const settled = (betsRaw ?? []).filter((b: any) => b.result && b.result !== 'pending');
     const wins = settled.filter((b: any) => b.result === 'win');
     const totalProfit = settled.reduce((s: number, b: any) => s + (b.profit ?? 0), 0);
     const totalStaked = settled.reduce((s: number, b: any) => s + (b.stake ?? 0), 0);
+    // Avg edge from live alerts
+    const avgEdge = (alertsRaw && alertsRaw.length > 0)
+      ? alertsRaw.reduce((s: number, a: any) => s + (a.edge_pct ?? 0), 0) / alertsRaw.length
+      : 0;
+    // Bankroll from performance snapshots or sum of stakes
+    const latestPerf = perfRaw && perfRaw.length > 0 ? perfRaw[perfRaw.length - 1] : null;
+    const bankroll = (latestPerf as any)?.bankroll ?? totalStaked + totalProfit;
     return {
       totalProfit,
       roi: totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0,
       winRate: settled.length > 0 ? (wins.length / settled.length) * 100 : 0,
-      totalBets: betsRaw.length,
-      avgEdge: 5.4,
-      unitsWon: totalProfit / 10, // rough unit calc
-      bankroll: 2840, // placeholder — would come from settings
+      totalBets: (betsRaw ?? []).length,
+      avgEdge,
+      unitsWon: totalProfit / 10,
+      bankroll,
     };
-  }, [betsRaw]);
+  }, [betsRaw, alertsRaw, perfRaw]);
 
-  // Bankroll history for sparkline
+  // Bankroll history for sparkline (real data only)
   const bankrollHistory = useMemo(() => {
-    if (!perfRaw || perfRaw.length === 0) {
-      // Mock sparkline data
-      return [20, 22, 19, 25, 28, 26, 30, 28, 32, 35, 33, 38].map(v => ({ value: v }));
-    }
+    if (!perfRaw || perfRaw.length === 0) return [];
     return perfRaw.map((p: any) => ({ value: p.bankroll ?? p.cumulative_profit ?? 0 }));
   }, [perfRaw]);
 
@@ -124,7 +126,50 @@ export function MobileDashboard() {
   }, [betsRaw]);
 
   // Top edges count
-  const edgeCount = playsRaw?.length ?? 0;
+  const edgeCount = alertsRaw?.length ?? 0;
+
+  // Today's top props (group by player, pick best line)
+  const topProps = useMemo(() => {
+    if (!propsRaw || propsRaw.length === 0) return [];
+    const today = new Date().toISOString().slice(0, 10);
+    const todayProps = propsRaw.filter((p: any) => {
+      if (!p.captured_at) return true; // include if no timestamp
+      return p.captured_at.slice(0, 10) === today;
+    });
+    // Deduplicate: keep one entry per player+market (best odds)
+    const seen = new Map<string, any>();
+    for (const p of todayProps) {
+      const key = `${p.player}-${p.market}`;
+      if (!seen.has(key) || (p.odds && p.odds > (seen.get(key).odds ?? -999))) {
+        seen.set(key, p);
+      }
+    }
+    return Array.from(seen.values()).slice(0, 8);
+  }, [propsRaw]);
+
+  // Discipline score from real data
+  const disciplineScore = useMemo(() => {
+    const allBets = betsRaw ?? [];
+    if (allBets.length === 0) return 0;
+    const settled = allBets.filter((b: any) => b.result === 'win' || b.result === 'loss' || b.result === 'push');
+    const today = new Date().toISOString().slice(0, 10);
+    const betsToday = allBets.filter((b: any) => (b.created_at ?? '').startsWith(today)).length;
+    const systemFollowed = allBets.filter((b: any) => b.followed_system === true).length;
+    const systemRate = allBets.length > 0 ? Math.round((systemFollowed / allBets.length) * 100) : 100;
+    const freqPenalty = betsToday > 5 ? 15 : betsToday > 3 ? 5 : 0;
+    let lossStreak = 0;
+    for (let i = settled.length - 1; i >= 0; i--) {
+      if ((settled[i] as any).result === 'loss') lossStreak++;
+      else break;
+    }
+    const streakPenalty = lossStreak >= 4 ? 20 : lossStreak >= 3 ? 10 : lossStreak >= 2 ? 5 : 0;
+    return Math.max(0, Math.min(100, systemRate - freqPenalty - streakPenalty));
+  }, [betsRaw]);
+
+  // Format market names for display
+  const formatMarket = (m: string) => {
+    return m.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/^Batter /, '').replace(/^Pitcher /, '').replace(/^Player /, '');
+  };
 
   const isLoading = betsLoading || perfLoading;
 
@@ -147,11 +192,13 @@ export function MobileDashboard() {
         ) : (
           <>
             <div className="text-3xl font-black tabular-nums tracking-tight">
-              ${stats.bankroll.toLocaleString()}
+              {stats.bankroll > 0 ? `$${stats.bankroll.toLocaleString()}` : '—'}
             </div>
-            <div className="mt-2 -mx-1">
-              <Sparkline data={bankrollHistory} />
-            </div>
+            {bankrollHistory.length > 1 && (
+              <div className="mt-2 -mx-1">
+                <Sparkline data={bankrollHistory} />
+              </div>
+            )}
           </>
         )}
       </section>
@@ -243,12 +290,48 @@ export function MobileDashboard() {
         )}
       </section>
 
+      {/* ─── Today's Props ─── */}
+      {topProps.length > 0 && (
+        <section className="bg-card border border-border/60 rounded-xl overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
+            <div className="flex items-center gap-2">
+              <Zap className="h-3.5 w-3.5 text-primary" />
+              <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Today's Props</span>
+            </div>
+            <span className="text-[10px] text-muted-foreground/40 tabular-nums">{topProps.length} lines</span>
+          </div>
+          <div className="divide-y divide-border/30">
+            {topProps.map((prop: any, i: number) => (
+              <div key={i} className="flex items-center justify-between px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <span className="text-sm font-bold truncate block">{prop.player}</span>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-[10px] text-muted-foreground/50">{formatMarket(prop.market)}</span>
+                    <span className="text-[10px] text-muted-foreground/30">{prop.bookmaker}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className={`text-[10px] font-bold ${prop.side === 'Over' ? 'text-primary' : 'text-negative'}`}>
+                    {prop.side}
+                  </span>
+                  <span className="text-xs font-bold tabular-nums">{prop.line}</span>
+                  <span className="text-[10px] text-muted-foreground tabular-nums">{prop.odds > 0 ? '+' : ''}{prop.odds}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <Link to="/edges" className="block px-4 py-2.5 text-center text-[10px] text-primary font-medium border-t border-border/40 hover:bg-primary/5 transition-colors">
+            View All Edges
+          </Link>
+        </section>
+      )}
+
       {/* ─── Discipline Score ─── */}
       <section className="bg-card border border-border/60 rounded-xl p-4">
         <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider block mb-3">
           Discipline Score
         </span>
-        <DisciplineGauge score={87} />
+        <DisciplineGauge score={disciplineScore} />
       </section>
     </div>
   );

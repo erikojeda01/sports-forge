@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Wallet, Settings2, ShieldAlert, TrendingUp, DollarSign, BarChart3 } from 'lucide-react';
+import { Wallet, Settings2, ShieldAlert, TrendingUp, DollarSign, BarChart3, Pencil, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -11,11 +11,14 @@ interface Props {
   bets: TrackedBet[];
   onInit: (bankroll: number) => Promise<boolean>;
   onUpdate: (updates: Partial<Pick<BankrollSettings, 'max_units_per_day' | 'max_units_per_bet' | 'risk_override'>>) => Promise<boolean>;
+  onAdjust?: (delta: number) => Promise<boolean>;
 }
 
-export function BankrollDashboard({ settings, bets, onInit, onUpdate }: Props) {
+export function BankrollDashboard({ settings, bets, onInit, onUpdate, onAdjust }: Props) {
   const [bankrollInput, setBankrollInput] = useState('1000');
   const [showSettings, setShowSettings] = useState(false);
+  const [editingBankroll, setEditingBankroll] = useState(false);
+  const [newBankroll, setNewBankroll] = useState('');
 
   if (!settings) {
     return (
@@ -80,15 +83,59 @@ export function BankrollDashboard({ settings, bets, onInit, onUpdate }: Props) {
     <div className="space-y-3">
       {/* Bankroll cards */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        {cards.map(({ label, value, icon: Icon, positive }) => (
+        {cards.map(({ label, value, icon: Icon, positive }, idx) => (
           <div key={label} className="bg-card border border-border rounded-lg px-4 py-3">
             <div className="flex items-center gap-2 mb-1">
               <Icon className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</span>
+              {idx === 0 && !editingBankroll && (
+                <button
+                  onClick={() => { setEditingBankroll(true); setNewBankroll(String(settings.current_bankroll)); }}
+                  className="ml-auto p-0.5 rounded hover:bg-muted transition-colors"
+                  title="Edit bankroll"
+                >
+                  <Pencil className="h-3 w-3 text-muted-foreground" />
+                </button>
+              )}
             </div>
-            <span className={`text-lg font-bold tabular-nums ${positive === true ? 'text-positive' : positive === false ? 'text-negative' : 'text-foreground'}`}>
-              {value}
-            </span>
+            {idx === 0 && editingBankroll ? (
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm text-muted-foreground">$</span>
+                <Input
+                  type="number"
+                  value={newBankroll}
+                  onChange={(e) => setNewBankroll(e.target.value)}
+                  className="h-7 text-sm w-24"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const val = Number(newBankroll);
+                      if (val > 0 && onAdjust) {
+                        onAdjust(val - settings.current_bankroll);
+                      }
+                      setEditingBankroll(false);
+                    }
+                    if (e.key === 'Escape') setEditingBankroll(false);
+                  }}
+                />
+                <button
+                  onClick={() => {
+                    const val = Number(newBankroll);
+                    if (val > 0 && onAdjust) {
+                      onAdjust(val - settings.current_bankroll);
+                    }
+                    setEditingBankroll(false);
+                  }}
+                  className="p-1 rounded bg-primary/10 hover:bg-primary/20 transition-colors"
+                >
+                  <Check className="h-3.5 w-3.5 text-primary" />
+                </button>
+              </div>
+            ) : (
+              <span className={`text-lg font-bold tabular-nums ${positive === true ? 'text-positive' : positive === false ? 'text-negative' : 'text-foreground'}`}>
+                {value}
+              </span>
+            )}
           </div>
         ))}
       </div>

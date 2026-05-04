@@ -17,7 +17,7 @@ import { CompareBets } from '@/components/CompareBets';
 import { quickSize } from '@/lib/bet-sizing';
 import { SizingBadge, SizingDisplay, SizingTooltip } from '@/components/BetSizing';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useGames, usePlays, useUserBets, useLineDiscrepancies, usePerformanceSnapshots } from '@/hooks/use-supabase-data';
+import { useGames, usePlays, useAlerts, usePlayerProps, useUserBets, useLineDiscrepancies, usePerformanceSnapshots } from '@/hooks/use-supabase-data';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
@@ -98,18 +98,48 @@ export default function Dashboard() {
   // ─── Supabase queries ───
   const { data: gamesRaw, isLoading: gamesLoading } = useGames();
   const { data: playsRaw, isLoading: playsLoading } = usePlays();
+  const { data: alertsRaw, isLoading: alertsLoading } = useAlerts();
+  const { data: propsRaw } = usePlayerProps();
   const { data: userBetsRaw, isLoading: betsLoading } = useUserBets();
   const { data: lineDiscRaw, isLoading: linesLoading } = useLineDiscrepancies();
   const { data: perfRaw, isLoading: perfLoading } = usePerformanceSnapshots();
 
-  // ─── Transform data ───
+  // ─── Transform data: merge alerts (real pipeline) + plays ───
   const sortedProps = useMemo(() => {
-    if (!playsRaw?.length) return [];
-    return playsRaw
+    // Map alerts (from pull-odds pipeline) into PropOpportunity format
+    const alertProps = (alertsRaw ?? []).map((a: any): PropOpportunity => {
+      const edge = a.edge_pct ?? 0;
+      const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;
+      const risk = edge >= 5 && confidence >= 70 ? 'low' as const : edge >= 3 ? 'medium' as const : 'high' as const;
+      const rec = edge >= 5 ? 'strong' as const : edge >= 3 ? 'lean' as const : 'pass' as const;
+      const sportKey = a.sport_key ?? '';
+      const sport = sportKey.includes('mlb') ? 'mlb' : sportKey.includes('nba') ? 'nba' : sportKey.includes('nfl') ? 'nfl' : sportKey.includes('nhl') ? 'nhl' : 'mlb';
+      return {
+        id: a.alert_key ?? String(a.id ?? Math.random()),
+        sport: sport as any,
+        game: `${a.away_team ?? '???'} @ ${a.home_team ?? '???'}`,
+        player: a.away_team ?? 'Unknown',
+        team: a.home_team ?? '',
+        propType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
+        side: 'over' as any,
+        sportsbook: (a.best_book ?? 'FanDuel') as any,
+        line: a.moneyline ?? 0,
+        odds: a.moneyline ?? -110,
+        consensus: 0,
+        modelProjection: a.model_pct ?? 0,
+        edge,
+        confidence,
+        riskTier: risk,
+        recommendation: rec,
+        rationale: `${a.recommendation ?? 'Edge detected'}. Model: ${a.model_pct ?? '—'}% vs implied ${a.implied_pct ?? '—'}%.`,
+      };
+    });
+    // Also include plays if any
+    const playProps = (playsRaw ?? [])
       .filter((p: any) => p.is_active !== false)
-      .map(mapPlayToProps)
-      .sort((a, b) => b.edge - a.edge);
-  }, [playsRaw]);
+      .map(mapPlayToProps);
+    return [...alertProps, ...playProps].sort((a, b) => b.edge - a.edge);
+  }, [alertsRaw, playsRaw]);
 
   const focusPlays = useMemo(() =>
     sortedProps.filter(p => p.recommendation === 'strong').slice(0, 4),
@@ -157,7 +187,7 @@ export default function Dashboard() {
   const avgConfidence = totalEdges > 0 ? Math.round(sortedProps.reduce((s, p) => s + p.confidence, 0) / totalEdges) : 0;
   const highVolCount = sortedProps.filter(p => p.riskTier === 'high').length;
   const recommendedBets = strongPlays >= 4 ? '3–5' : strongPlays >= 2 ? '2–4' : '1–2';
-  const bankroll = (perfRaw?.length ? (perfRaw[perfRaw.length - 1] as any).bankroll : null) ?? 5000;
+  const bankroll = (perfRaw?.length ? (perfRaw[perfRaw.length - 1] as any).bankroll : null) ?? 0;
   const totalRecommendedRisk = focusPlays.length * 50;
   const riskPct = ((totalRecommendedRisk / bankroll) * 100).toFixed(1);
 
@@ -230,13 +260,15 @@ export default function Dashboard() {
   const handleRefresh = () => {
     queryClient.invalidateQueries({ queryKey: ['games'] });
     queryClient.invalidateQueries({ queryKey: ['plays'] });
+    queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    queryClient.invalidateQueries({ queryKey: ['player_props'] });
     queryClient.invalidateQueries({ queryKey: ['user_bets'] });
     queryClient.invalidateQueries({ queryKey: ['line_discrepancies'] });
     queryClient.invalidateQueries({ queryKey: ['performance_snapshots'] });
     toast.success('Data refreshed', { description: 'All data reloaded from Supabase' });
   };
 
-  const isLoading = gamesLoading || playsLoading || betsLoading || linesLoading || perfLoading;
+  const isLoading = gamesLoading || playsLoading || alertsLoading || betsLoading || linesLoading || perfLoading;
 
   return (
     <div className="space-y-4 max-w-[1440px]">
@@ -607,8 +639,8 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        {playsLoading ? <LoadingSkeleton rows={5} /> : sortedProps.length === 0 ? (
-          <EmptyState message="No active plays found — add plays to your Supabase 'plays' table" />
+        {(playsLoading && alertsLoading) ? <LoadingSkeleton rows={5} /> : sortedProps.length === 0 ? (
+          <EmptyState message="No edges detected — run the odds pipeline to fetch fresh data" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-[12px] sm:text-[13px]">

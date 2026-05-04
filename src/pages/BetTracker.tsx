@@ -100,6 +100,7 @@ export default function BetTracker() {
         bets={bets}
         onInit={initBankroll}
         onUpdate={updateSettings}
+        onAdjust={adjustBankroll}
       />
 
       {/* Performance Dashboard */}

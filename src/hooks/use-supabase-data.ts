@@ -36,6 +36,38 @@ export function useLineDiscrepancies() {
   });
 }
 
+/** Live edge alerts from the pull-odds pipeline (has real team names) */
+export function useAlerts() {
+  return useQuery({
+    queryKey: ['alerts'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('alerts')
+        .select('*')
+        .order('edge_pct', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 min
+  });
+}
+
+/** Player props from the pull-odds pipeline */
+export function usePlayerProps() {
+  return useQuery({
+    queryKey: ['player_props'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('player_props')
+        .select('*')
+        .order('captured_at', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    refetchInterval: 5 * 60 * 1000,
+  });
+}
+
 // Private tables — require authenticated user
 export function useUserBets() {
   const { user } = useAuth();
