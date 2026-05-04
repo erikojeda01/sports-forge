@@ -6,18 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-
-const SPORTS_LIST = [
-  { id: 'mlb', label: 'MLB', active: true },
-  { id: 'nba', label: 'NBA', active: true },
-  { id: 'nfl', label: 'NFL', active: false },
-  { id: 'nhl', label: 'NHL', active: true },
-  { id: 'soccer', label: 'Soccer', active: false },
-  { id: 'pga', label: 'PGA', active: false },
-  { id: 'ncaaf', label: 'NCAAF', active: false },
-  { id: 'ncaab', label: 'NCAAB', active: false },
-  { id: 'college-baseball', label: 'College Baseball', active: false },
-];
+import { useSportsVisibility } from '@/hooks/use-sports-visibility';
 
 function Section({ icon: Icon, title, description, defaultOpen = true, children }: { icon: React.ElementType; title: string; description: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -98,6 +87,7 @@ function ImpactNote({ text }: { text: string }) {
 }
 
 export default function SettingsPage() {
+  const { sports: allSports, toggleSport } = useSportsVisibility();
   const [defaultSport, setDefaultSport] = useState('mlb');
   const [landingPage, setLandingPage] = useState('dashboard');
   const [minEdge, setMinEdge] = useState(4);
@@ -152,7 +142,7 @@ export default function SettingsPage() {
       {/* SECTION 1: Profile & App Behavior */}
       <Section icon={Monitor} title="Profile & App Behavior" description="Control default sport, active seasons, and navigation preferences.">
         <ControlRow label="Default Sport" description="Primary sport shown on login">
-          <SelectControl value={defaultSport} onChange={setDefaultSport} options={SPORTS_LIST.map(s => ({ value: s.id, label: s.label }))} />
+          <SelectControl value={defaultSport} onChange={setDefaultSport} options={allSports.filter(s => s.enabled).map(s => ({ value: s.id, label: s.label }))} />
         </ControlRow>
         <ControlRow label="Default Landing Page">
           <SelectControl value={landingPage} onChange={setLandingPage} options={[
@@ -164,12 +154,30 @@ export default function SettingsPage() {
         </ControlRow>
         <div className="pt-2">
           <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Sports</span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
-            {SPORTS_LIST.map(sport => (
-              <label key={sport.id} className="flex items-center gap-2 px-2 sm:px-3 py-2 sm:py-2.5 rounded-md border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer">
-                <Switch defaultChecked={sport.active} className="scale-90" />
-                <span className="text-xs sm:text-sm font-medium truncate">{sport.label}</span>
-              </label>
+          <p className="text-[10px] text-muted-foreground/60 mt-0.5 mb-2">Toggle sports on or off. Disabled sports won't appear in your sidebar or edge feed.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+            {allSports.map(sport => (
+              <button
+                key={sport.id}
+                onClick={() => toggleSport(sport.id)}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg border transition-colors ${
+                  sport.enabled
+                    ? 'border-primary/40 bg-primary/5 hover:bg-primary/10'
+                    : 'border-border bg-muted/20 hover:bg-muted/40 opacity-60'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Switch checked={sport.enabled} className="scale-90 pointer-events-none" />
+                  <span className="text-xs sm:text-sm font-medium">{sport.label}</span>
+                </div>
+                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  sport.isInSeason
+                    ? 'bg-primary/15 text-primary'
+                    : 'bg-muted text-muted-foreground'
+                }`}>
+                  {sport.season}
+                </span>
+              </button>
             ))}
           </div>
         </div>

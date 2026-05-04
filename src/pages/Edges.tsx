@@ -6,21 +6,11 @@ import {
 import { EVGauge } from '@/components/EVGauge';
 import { usePlays } from '@/hooks/use-supabase-data';
 import { useAuth } from '@/hooks/use-auth';
+import { useSportsVisibility } from '@/hooks/use-sports-visibility';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from 'react-router-dom';
 import type { Recommendation } from '@/lib/types';
-
-/* ─── Sport config ─── */
-const SPORTS = [
-  { value: 'all', label: 'All Sports' },
-  { value: 'mlb', label: 'MLB' },
-  { value: 'nba', label: 'NBA' },
-  { value: 'nfl', label: 'NFL' },
-  { value: 'nhl', label: 'NHL' },
-  { value: 'soccer', label: 'Soccer' },
-  { value: 'pga', label: 'PGA' },
-];
 
 /* ─── Map play data ─── */
 interface EdgeData {
@@ -331,9 +321,16 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
 export default function Edges() {
   const { user } = useAuth();
   const { data: playsRaw, isLoading } = usePlays();
+  const { enabledSports } = useSportsVisibility();
   const [sportFilter, setSportFilter] = useState('all');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedEdge, setSelectedEdge] = useState<EdgeData | null>(null);
+
+  // Build sport options from user's enabled sports
+  const SPORTS = useMemo(() => [
+    { value: 'all', label: 'All Sports' },
+    ...enabledSports.map(s => ({ value: s.id, label: s.label })),
+  ], [enabledSports]);
 
   const edges = useMemo(() => {
     if (!playsRaw) return [];

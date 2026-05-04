@@ -27,6 +27,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Pricing from "./pages/Pricing";
 import Welcome from "./pages/Welcome";
 import Edges from "./pages/Edges";
+import Tools from "./pages/Tools";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -99,6 +100,7 @@ function AuthGatedRoutes() {
         <Route path="/college/football" element={<RequireSubscription><NCAAFDashboard /></RequireSubscription>} />
         <Route path="/college/basketball" element={<RequireSubscription><NCAABDashboard /></RequireSubscription>} />
         <Route path="/college/baseball" element={<RequireSubscription><CollegeBaseballDashboard /></RequireSubscription>} />
+        <Route path="/tools" element={<RequireSubscription><Tools /></RequireSubscription>} />
         <Route path="/tracker" element={<RequireSubscription><BetTracker /></RequireSubscription>} />
         <Route path="/simulation" element={<RequireSubscription><SimulationLab /></RequireSubscription>} />
         <Route path="/film" element={<RequireSubscription><FilmRoom /></RequireSubscription>} />

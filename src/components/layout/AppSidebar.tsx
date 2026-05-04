@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useAuth } from '@/hooks/use-auth';
+import { useSportsVisibility } from '@/hooks/use-sports-visibility';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
@@ -94,7 +95,8 @@ function NavGroup({ label, items, showSeason }: { label: string; items: Array<{ 
   );
 }
 
-function CollegeNavGroup() {
+function CollegeNavGroup({ items }: { items?: typeof collegeNav }) {
+  const navItems = items || collegeNav;
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
@@ -122,7 +124,7 @@ function CollegeNavGroup() {
       {(open || collapsed) && (
         <SidebarGroupContent>
           <SidebarMenu>
-            {collegeNav.map((item) => {
+            {navItems.map((item) => {
               const inSeason = item.season;
               return (
                 <SidebarMenuItem key={item.title}>
@@ -161,6 +163,11 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { enabledSports } = useSportsVisibility();
+
+  // Filter sport nav items based on user settings
+  const visibleSportNav = sportNav.filter(s => enabledSports.some(es => es.path === s.url));
+  const visibleCollegeNav = collegeNav.filter(s => enabledSports.some(es => es.path === s.url));
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -190,8 +197,8 @@ export function AppSidebar() {
       </div>
       <SidebarContent className="pt-2">
         <NavGroup label="Overview" items={mainNav} />
-        <NavGroup label="Sports" items={sportNav} showSeason />
-        <CollegeNavGroup />
+        {visibleSportNav.length > 0 && <NavGroup label="Sports" items={visibleSportNav} showSeason />}
+        {visibleCollegeNav.length > 0 && <CollegeNavGroup items={visibleCollegeNav} />}
         <NavGroup label="Tools" items={toolNav} />
       </SidebarContent>
 
