@@ -349,7 +349,7 @@ export default function NBADashboard() {
                       <span className="text-sm font-semibold">{p.player}</span>
                       <span className="text-[10px] text-muted-foreground ml-1.5">{p.prop}</span>
                     </div>
-                    onClick={() => toggleWatch(p.id)} className="text-[10px] text-negative hover:text-negative/80">Remove</button>
+                    <button onClick={() => toggleWatch(p.id)} className="text-[10px] text-negative hover:text-negative/80">Remove</button>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 text-[11px] mb-2">
                     <div className="bg-card rounded p-1.5 text-center">

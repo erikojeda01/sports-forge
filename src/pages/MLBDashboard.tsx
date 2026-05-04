@@ -790,7 +790,8 @@ export default function MLBDashboard() {
             ))}
           </div>
           <div className="p-3 border-t border-border">
-            onClick={() => toast.info('Select a player prop from the boards above to add to your watchlist')}
+            <button
+              onClick={() => toast.info('Select a player prop from the boards above to add to your watchlist')}
               className="w-full py-2 text-[11px] font-medium text-muted-foreground rounded border border-dashed border-border hover:border-primary/40 hover:text-primary transition-colors"
             >
               + Add to Watchlist
