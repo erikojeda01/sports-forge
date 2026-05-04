@@ -366,12 +366,14 @@ export default function NBADashboard() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
+                    <button
+                      onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
                       className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                     >
                       <BarChart3 className="h-3 w-3" /> Analyze
                     </button>
-                    onClick={() => handleAddBetFromProp(p)}
+                    <button
+                      onClick={() => handleAddBetFromProp(p)}
                       className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors"
                     >
                       <Plus className="h-3 w-3" /> Add Bet
@@ -446,7 +448,8 @@ export default function NBADashboard() {
                   <td className="p-3 text-xs text-muted-foreground">{p.bestBook}</td>
                   <td className="p-3"><WhyButton onClick={() => openWhy(p)} quickReason={p.reasonsFor[0]} /></td>
                   <td className="p-3 text-center">
-                    onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
+                    <button
+                      onClick={() => setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } })}
                       className="p-1 rounded hover:bg-primary/10 transition-colors"
                       title="Full Analysis"
                     >
@@ -566,7 +569,8 @@ export default function NBADashboard() {
                       <WhyButton onClick={(e) => { e?.stopPropagation?.(); openWhy(p); }} quickReason={p.reasonsFor[0]} />
                     </td>
                     <td className="p-3 text-center">
-                      onClick={e => { e.stopPropagation(); setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } }); }}
+                      <button
+                        onClick={e => { e.stopPropagation(); setActiveDrawer({ player: p.player, propType: p.prop, data: { ...p, game: `${p.team} vs ${p.opp}`, modelProjection: p.model, recommendation: p.recommendation, riskTier: p.risk, sportsbook: p.bestBook } }); }}
                         className="p-1 rounded hover:bg-primary/10 transition-colors"
                         title="Full Analysis"
                       >

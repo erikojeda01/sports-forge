@@ -302,7 +302,8 @@ export default function MLBDashboard() {
                       <WhyButton onClick={() => openWhyFromProp(p)} quickReason={p.rationale.split('.')[0]} />
                     </td>
                     <td className="p-2.5 text-center">
-                      onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
+                      <button
+                        onClick={() => setActiveDrawer({ player: p.player, propType: p.propType, data: p })}
                         className="p-1 rounded hover:bg-primary/10 transition-colors"
                         title="Full Analysis"
                       >
@@ -460,7 +461,8 @@ export default function MLBDashboard() {
                                 reasonsFor: [pm.matchupSummary, `Opp K rate: ${pm.oppKRate}%`],
                                 reasonsAgainst: [pm.pitchCountNotes || 'Pitch count could limit upside'],
                               })} />
-                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
+                              <button
+                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: pm.pitcher, propType: 'Strikeouts', data: { ...pm, edge: kEdge, modelProjection: pm.modelK, line: pm.kLine, recommendation: rec, riskTier: pm.confidence >= 70 ? 'low' : 'medium', side: 'over', sportsbook: 'FanDuel', game: `${pm.team} vs ${pm.opponent}` } }); }}
                                 className="p-1 rounded hover:bg-primary/10 transition-colors"
                               >
                                 <ExternalLink className="h-3 w-3 text-primary" />
@@ -583,7 +585,8 @@ export default function MLBDashboard() {
                           <td className="p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1">
                               <WhyButton onClick={() => openWhyFromBatter(bp)} quickReason={`${bp.hand === 'R' ? 'RHB' : 'LHB'} vs ${bp.oppPitcher} · ${bp.recentTrend}`} />
-                              onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
+                              <button
+                                onClick={e => { e.stopPropagation(); setActiveDrawer({ player: bp.player, propType: bp.propType, data: { ...bp, recommendation: rec, riskTier: bp.confidence >= 70 ? 'low' : bp.confidence >= 55 ? 'medium' : 'high', side: 'over', game: `${bp.team}`, odds: -110 } }); }}
                                 className="p-1 rounded hover:bg-primary/10 transition-colors"
                               >
                                 <ExternalLink className="h-3 w-3 text-primary" />
@@ -770,12 +773,14 @@ export default function MLBDashboard() {
                   </div>
                 </div>
                 <div className="flex flex-col xs:flex-row gap-2 mt-2">
-                  onClick={() => setActiveDrawer({ player: w.player, propType: w.propType })}
+                  <button
+                    onClick={() => setActiveDrawer({ player: w.player, propType: w.propType })}
                     className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                   >
                     <BarChart3 className="h-3 w-3" /> Analyze
                   </button>
-                  onClick={() => handleAddBetFromWatchlist(w)}
+                  <button
+                    onClick={() => handleAddBetFromWatchlist(w)}
                     className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium rounded bg-secondary hover:bg-secondary/80 transition-colors"
                   >
                     <Plus className="h-3 w-3" /> Add Bet
