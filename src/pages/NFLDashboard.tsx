@@ -330,8 +330,8 @@ export default function NFLDashboard() {
           <div className="flex items-center gap-2">
             <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
             <div className="flex gap-2">
-              onClick={() => setTab('skill')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'skill' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Skill Positions</button>
-              onClick={() => setTab('qb')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'qb' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Quarterbacks</button>
+              <button onClick={() => setTab('skill')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'skill' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Skill Positions</button>
+              <button onClick={() => setTab('qb')} className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${tab === 'qb' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}>Quarterbacks</button>
             </div>
           </div>
           <span className="text-[10px] tabular-nums text-muted-foreground">{tab === 'skill' ? skillProps.length : qbProps.length} props</span>

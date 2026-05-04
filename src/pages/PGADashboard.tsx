@@ -131,7 +131,8 @@ export default function PGADashboard() {
                   <td className={`p-3 text-right tabular-nums text-xs ${g.sgPutt > 1 ? 'text-positive' : g.sgPutt < -0.5 ? 'text-negative' : 'text-muted-foreground'}`}>{g.sgPutt > 0 ? '+' : ''}{g.sgPutt.toFixed(1)}</td>
                   <td className="p-3"><StatusBadge type={g.form} /></td>
                   <td className="p-3 text-center">
-                    onClick={() => setWatchlist(prev => prev.includes(g.player) ? prev.filter(p => p !== g.player) : [...prev, g.player])}
+                    <button
+                      onClick={() => setWatchlist(prev => prev.includes(g.player) ? prev.filter(p => p !== g.player) : [...prev, g.player])}
                       className={`transition-colors ${watchlist.includes(g.player) ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
                     >
                       <Eye className="h-3.5 w-3.5" />
