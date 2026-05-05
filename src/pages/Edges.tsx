@@ -455,7 +455,13 @@ export default function Edges() {
   const edges = useMemo(() => {
     // Prefer alerts (from pull-odds pipeline — has real team names)
     // Fall back to plays table if no alerts
-    const alertEdges = (alertsRaw ?? []).map((a: any): EdgeData => {
+    const alertEdges = (alertsRaw ?? [])
+      .filter((a: any) => {
+        // Filter out old n8n template entries with {$json...} placeholders
+        const t = `${a.team ?? ''}${a.home_team ?? ''}${a.away_team ?? ''}`;
+        return !t.includes('json') && !t.includes('{') && !t.includes('}');
+      })
+      .map((a: any): EdgeData => {
       const sportKey = a.sport_key ?? '';
       const sportLabel = a.sport ?? (
         sportKey.includes('mlb') || sportKey.includes('baseball') ? 'MLB'

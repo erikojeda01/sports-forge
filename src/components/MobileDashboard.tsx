@@ -73,7 +73,15 @@ function DisciplineGauge({ score }: { score: number }) {
 export function MobileDashboard() {
   const { data: betsRaw, isLoading: betsLoading } = useUserBets();
   const { data: perfRaw, isLoading: perfLoading } = usePerformanceSnapshots();
-  const { data: alertsRaw } = useAlerts();
+  const { data: alertsRawUnfiltered } = useAlerts();
+  // Filter out old n8n template entries with {$json...} placeholders
+  const alertsRaw = useMemo(() =>
+    (alertsRawUnfiltered ?? []).filter((a: any) => {
+      const t = `${a.team ?? ''}${a.home_team ?? ''}${a.away_team ?? ''}`;
+      return !t.includes('json') && !t.includes('{') && !t.includes('}');
+    }),
+    [alertsRawUnfiltered]
+  );
   const { data: propsRaw } = usePlayerProps();
   const { data: recordsRaw } = useDailyRecords();
   const { data: yesterdayRaw } = useYesterdayResults();

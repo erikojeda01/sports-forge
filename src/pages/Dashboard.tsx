@@ -107,7 +107,13 @@ export default function Dashboard() {
   // ─── Transform data: merge alerts (real pipeline) + plays ───
   const sortedProps = useMemo(() => {
     // Map alerts (from pull-odds pipeline) into PropOpportunity format
-    const alertProps = (alertsRaw ?? []).map((a: any): PropOpportunity => {
+    const alertProps = (alertsRaw ?? [])
+      .filter((a: any) => {
+        // Filter out old n8n template entries with {$json...} placeholders
+        const t = `${a.team ?? ''}${a.home_team ?? ''}${a.away_team ?? ''}`;
+        return !t.includes('json') && !t.includes('{') && !t.includes('}');
+      })
+      .map((a: any): PropOpportunity => {
       const edge = a.edge_pct ?? 0;
       const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;
       const risk = edge >= 5 && confidence >= 70 ? 'low' as const : edge >= 3 ? 'medium' as const : 'high' as const;
