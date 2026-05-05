@@ -23,6 +23,17 @@ const MovementIcon = ({ dir }: { dir: string }) => {
   return <Minus className="h-3 w-3 text-muted-foreground" />;
 };
 
+function confToNum(c: any): number {
+  if (typeof c === 'number') return c;
+  if (typeof c === 'string') {
+    const n = parseFloat(c);
+    if (!isNaN(n)) return n;
+    const map: Record<string, number> = { high: 85, medium: 65, low: 40 };
+    return map[c.toLowerCase()] ?? 50;
+  }
+  return 50;
+}
+
 /* ─── MAIN PAGE ─── */
 
 export default function MLBDashboard() {
@@ -56,7 +67,7 @@ export default function MLBDashboard() {
   const bestEdges = useMemo(
     () => mlbAlerts
       .filter(a => a.edge_pct && a.edge_pct > 0)
-      .sort((a, b) => (b.edge_pct || 0) * (b.confidence || 1) - (a.edge_pct || 0) * (a.confidence || 1))
+      .sort((a, b) => Number(b.edge_pct || 0) * confToNum(b.confidence) - Number(a.edge_pct || 0) * confToNum(a.confidence))
       .slice(0, 6),
     [mlbAlerts]
   );
@@ -207,7 +218,7 @@ export default function MLBDashboard() {
                     <td className="p-3"><span className={a.moneyline ? 'text-positive font-medium' : 'text-muted-foreground'}>{a.moneyline ? 'Moneyline' : 'Spread'}</span></td>
                     <td className="p-3 text-right"><EdgeDisplay value={Number(a.edge_pct || 0)} /></td>
                     <td className="p-3 text-xs text-muted-foreground">{a.best_book || a.market}</td>
-                    <td className="p-3"><ConfidenceBar value={Number(a.confidence || 0)} /></td>
+                    <td className="p-3"><ConfidenceBar value={confToNum(a.confidence)} /></td>
                   </tr>
                 ))}
               </tbody>
