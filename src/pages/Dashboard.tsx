@@ -113,7 +113,13 @@ export default function Dashboard() {
       const risk = edge >= 5 && confidence >= 70 ? 'low' as const : edge >= 3 ? 'medium' as const : 'high' as const;
       const rec = edge >= 5 ? 'strong' as const : edge >= 3 ? 'lean' as const : 'pass' as const;
       const sportKey = a.sport_key ?? '';
-      const sport = sportKey.includes('mlb') ? 'mlb' : sportKey.includes('nba') ? 'nba' : sportKey.includes('nfl') ? 'nfl' : sportKey.includes('nhl') ? 'nhl' : 'mlb';
+      const sport = sportKey.includes('mlb') || sportKey.includes('baseball') ? 'mlb'
+        : sportKey.includes('nba') || sportKey.includes('basketball') ? 'nba'
+        : sportKey.includes('nfl') || sportKey.includes('football') ? 'nfl'
+        : sportKey.includes('nhl') || sportKey.includes('hockey') ? 'nhl'
+        : sportKey.includes('soccer') || sportKey.includes('epl') || sportKey.includes('liga') ? 'soccer'
+        : sportKey.includes('golf') || sportKey.includes('pga') ? 'pga'
+        : 'mlb';
       return {
         id: a.alert_key ?? String(a.id ?? Math.random()),
         sport: sport as any,
@@ -134,11 +140,20 @@ export default function Dashboard() {
         rationale: `${a.recommendation ?? 'Edge detected'}. Model: ${a.model_pct ?? '—'}% vs implied ${a.implied_pct ?? '—'}%.`,
       };
     });
-    // Also include plays if any
+    // Also include plays if any — but filter out old template/junk data
     const playProps = (playsRaw ?? [])
-      .filter((p: any) => p.is_active !== false)
+      .filter((p: any) => {
+        if (p.is_active === false) return false;
+        // Skip entries with n8n template placeholders or empty team names
+        const team = p.team ?? '';
+        if (team.includes('json') || team.includes('{') || team.includes('}') || !team.trim()) return false;
+        return true;
+      })
       .map(mapPlayToProps);
-    return [...alertProps, ...playProps].sort((a, b) => b.edge - a.edge);
+    // Prefer alerts (from real pipeline) — only add plays that aren't duplicates
+    const alertIds = new Set(alertProps.map(a => a.id));
+    const uniquePlays = playProps.filter(p => !alertIds.has(p.id));
+    return [...alertProps, ...uniquePlays].sort((a, b) => b.edge - a.edge);
   }, [alertsRaw, playsRaw]);
 
   const focusPlays = useMemo(() =>
