@@ -13,7 +13,7 @@ import { useTrackedBets } from '@/hooks/use-tracked-bets';
 import { useAuth } from '@/hooks/use-auth';
 import { useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
-import Skeleton from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle, Search, ExternalLink, Plus } from 'lucide-react';
 
