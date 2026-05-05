@@ -115,11 +115,6 @@ export default function NCAAFDashboard() {
     );
   }
 
-  // Show no data state
-  if (ncaafAlerts.length === 0 && ncaafProps.length === 0) {
-    return <NoDataState message="No College Football data available yet. Check back soon." />;
-  }
-
   return (
     <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
       {/* Drawer */}

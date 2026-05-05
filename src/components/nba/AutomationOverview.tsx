@@ -58,7 +58,7 @@ export function AutomationOverview({ lastRefresh, gameCount, alertCount, officia
           {isStale ? 'Awaiting Refresh' : 'Live'}
         </span>
       </div>
-      <div className="grid grid-cols-4 divide-x divide-border/50">
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border/50">
         {cards.map(({ label, value, sub, icon: Icon, status }) => (
           <div key={label} className="px-4 py-3">
             <div className="flex items-center gap-1.5 mb-1">

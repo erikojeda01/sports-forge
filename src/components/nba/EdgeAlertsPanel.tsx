@@ -72,7 +72,7 @@ export function EdgeAlertsPanel({
                   a.isStrong ? 'text-positive' : 'text-primary'
                 }`}
               >
-                +{a.edge.toFixed(1)}%
+                +{Number(a.edge).toFixed(1)}%
               </span>
             </div>
 
@@ -86,13 +86,13 @@ export function EdgeAlertsPanel({
               <div>
                 <span className="text-muted-foreground block">Model</span>
                 <span className="font-semibold tabular-nums">
-                  {a.modelPct.toFixed(1)}%
+                  {Number(a.modelPct).toFixed(1)}%
                 </span>
               </div>
               <div>
                 <span className="text-muted-foreground block">Implied</span>
                 <span className="font-semibold tabular-nums">
-                  {a.impliedPct.toFixed(1)}%
+                  {Number(a.impliedPct).toFixed(1)}%
                 </span>
               </div>
             </div>

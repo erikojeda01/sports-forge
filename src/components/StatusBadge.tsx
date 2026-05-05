@@ -37,18 +37,20 @@ export function StatusBadge({ type, label, className }: { type: BadgeType; label
 }
 
 export function ConfidenceBar({ value, className }: { value: number; className?: string }) {
-  const color = value >= 75 ? 'bg-positive' : value >= 60 ? 'bg-caution' : value >= 50 ? 'bg-muted-foreground' : 'bg-negative';
+  const v = Number(value) || 0;
+  const color = v >= 75 ? 'bg-positive' : v >= 60 ? 'bg-caution' : v >= 50 ? 'bg-muted-foreground' : 'bg-negative';
   return (
     <div className={cn('flex items-center gap-2', className)}>
       <div className="h-1.5 w-16 rounded-full bg-muted">
-        <div className={cn('h-full rounded-full transition-all', color)} style={{ width: `${Math.min(value, 100)}%` }} />
+        <div className={cn('h-full rounded-full transition-all', color)} style={{ width: `${Math.min(v, 100)}%` }} />
       </div>
-      <span className="text-xs tabular-nums text-muted-foreground">{value}</span>
+      <span className="text-xs tabular-nums text-muted-foreground">{v}</span>
     </div>
   );
 }
 
 export function EdgeDisplay({ value }: { value: number }) {
-  const color = value >= 7 ? 'text-positive' : value >= 4 ? 'text-caution' : value > 0 ? 'text-muted-foreground' : 'text-negative';
-  return <span className={cn('tabular-nums text-sm font-medium', color)}>{value > 0 ? '+' : ''}{value.toFixed(1)}%</span>;
+  const v = Number(value) || 0;
+  const color = v >= 7 ? 'text-positive' : v >= 4 ? 'text-caution' : v > 0 ? 'text-muted-foreground' : 'text-negative';
+  return <span className={cn('tabular-nums text-sm font-medium', color)}>{v > 0 ? '+' : ''}{v.toFixed(1)}%</span>;
 }

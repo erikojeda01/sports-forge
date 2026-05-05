@@ -10,7 +10,7 @@ import { GradeDrawer } from '@/components/tracker/GradeDrawer';
 
 function formatPct(val: number | null | undefined) {
   if (val == null) return '—';
-  return `${val.toFixed(1)}%`;
+  return `${Number(val).toFixed(1)}%`;
 }
 
 function formatOdds(val: number | null | undefined) {
@@ -206,7 +206,7 @@ export default function BetTracker() {
                         <div>
                           <span className="font-semibold text-[11px] sm:text-xs">{formatStake(bet.unit_amount ?? bet.rec_stake ?? 0)}</span>
                           {bet.dollar_amount != null && (
-                            <span className="block text-[9px] text-muted-foreground">${bet.dollar_amount.toFixed(2)}</span>
+                            <span className="block text-[9px] text-muted-foreground">${Number(bet.dollar_amount).toFixed(2)}</span>
                           )}
                         </div>
                       </td>
@@ -218,8 +218,8 @@ export default function BetTracker() {
                       <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5">{resultBadge(bet.result)}</td>
                       <td className="text-center px-2 sm:px-3 py-2 sm:py-2.5 tabular-nums">
                         {bet.profit != null ? (
-                          <span className={`font-semibold text-[11px] sm:text-xs ${bet.profit >= 0 ? 'text-positive' : 'text-negative'}`}>
-                            {bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}
+                          <span className={`font-semibold text-[11px] sm:text-xs ${Number(bet.profit) >= 0 ? 'text-positive' : 'text-negative'}`}>
+                            {Number(bet.profit) >= 0 ? '+' : ''}${Number(bet.profit).toFixed(2)}
                           </span>
                         ) : '—'}
                       </td>
@@ -280,7 +280,7 @@ export default function BetTracker() {
                             </div>
                             <div>
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Dollar Amt</span>
-                              <span className="font-semibold">{bet.dollar_amount != null ? `$${bet.dollar_amount.toFixed(2)}` : '—'}</span>
+                              <span className="font-semibold">{bet.dollar_amount != null ? `$${Number(bet.dollar_amount).toFixed(2)}` : '—'}</span>
                             </div>
                             <div>
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">Edge</span>
@@ -294,8 +294,8 @@ export default function BetTracker() {
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">CLV Result</span>
                               {bet.clv != null ? (
                                 <div>
-                                  <span className={`font-semibold ${bet.clv >= 0 ? 'text-positive' : 'text-negative'}`}>
-                                    {bet.clv >= 0 ? '+' : ''}{bet.clv.toFixed(1)}%
+                                  <span className={`font-semibold ${Number(bet.clv) >= 0 ? 'text-positive' : 'text-negative'}`}>
+                                    {Number(bet.clv) >= 0 ? '+' : ''}{Number(bet.clv).toFixed(1)}%
                                   </span>
                                   <span className={`ml-1 text-[10px] ${clvQ.className}`}>{clvQ.label}</span>
                                 </div>
@@ -304,8 +304,8 @@ export default function BetTracker() {
                             <div>
                               <span className="text-muted-foreground block text-[10px] uppercase tracking-wide mb-0.5">P&L</span>
                               {bet.profit != null ? (
-                                <span className={`font-semibold ${bet.profit >= 0 ? 'text-positive' : 'text-negative'}`}>
-                                  {bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}
+                                <span className={`font-semibold ${Number(bet.profit) >= 0 ? 'text-positive' : 'text-negative'}`}>
+                                  {Number(bet.profit) >= 0 ? '+' : ''}${Number(bet.profit).toFixed(2)}
                                 </span>
                               ) : <span className="text-muted-foreground">—</span>}
                             </div>

@@ -193,7 +193,7 @@ function formatOdds(val: number | undefined) {
 
 function formatPct(val: number | undefined) {
   if (val == null) return '—';
-  return `${val.toFixed(1)}%`;
+  return `${Number(val).toFixed(1)}%`;
 }
 
 interface LiveOddsPanelProps {

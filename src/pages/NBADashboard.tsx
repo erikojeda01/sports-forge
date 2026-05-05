@@ -115,11 +115,6 @@ export default function NBADashboard() {
     );
   }
 
-  // Show no data state
-  if (nbaAlerts.length === 0 && nbaProps.length === 0) {
-    return <NoDataState message="No NBA data available yet. Check back soon." />;
-  }
-
   return (
     <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
       {/* Drawer */}

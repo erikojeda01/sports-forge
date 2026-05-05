@@ -115,11 +115,6 @@ export default function MLBDashboard() {
     );
   }
 
-  // Show no data state
-  if (mlbAlerts.length === 0 && mlbProps.length === 0) {
-    return <NoDataState message="No MLB data available yet. Check back soon." />;
-  }
-
   return (
     <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
       {/* Drawer */}

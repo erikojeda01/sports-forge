@@ -115,11 +115,6 @@ export default function NHLDashboard() {
     );
   }
 
-  // Show no data state
-  if (nhlAlerts.length === 0 && nhlProps.length === 0) {
-    return <NoDataState message="No NHL data available yet. Check back soon." />;
-  }
-
   return (
     <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
       {/* Drawer */}
