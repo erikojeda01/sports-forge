@@ -1,119 +1,263 @@
-import { useMemo } from 'react';
-import { TrendingUp, Zap } from 'lucide-react';
-import { useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
+import { useState, Fragment, useMemo } from 'react';
+import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { SeasonBadge } from '@/components/SeasonBadge';
+import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
+import { useTrackedBets } from '@/hooks/use-tracked-bets';
 import { useAuth } from '@/hooks/use-auth';
+import { useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
+import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle, Search, ExternalLink, Plus } from 'lucide-react';
+
+const MovementIcon = ({ dir }: { dir: string }) => {
+  if (dir === 'up') return <TrendingUp className="h-3 w-3 text-positive" />;
+  if (dir === 'down') return <TrendingDown className="h-3 w-3 text-negative" />;
+  return <Minus className="h-3 w-3 text-muted-foreground" />;
+};
+
+/* ─── MAIN PAGE ─── */
 
 export default function PGADashboard() {
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [propFilter, setPropFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showWatchlist, setShowWatchlist] = useState(false);
+  const [watchedPlayers, setWatchedPlayers] = useState<string[]>([]);
+  const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
   const { user } = useAuth();
-  const { data: alertsRaw, isLoading: alertsLoading } = useAlerts();
-  const { data: propsRaw, isLoading: propsLoading } = usePlayerProps();
+  const { addBet } = useTrackedBets();
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  const edges = useMemo(() =>
-    (alertsRaw ?? []).filter((a: any) => {
-      const k = (a.sport_key ?? '').toLowerCase();
-      const t = `${a.team ?? ''}${a.home_team ?? ''}${a.away_team ?? ''}`;
-      if (t.includes('json') || t.includes('{')) return false;
-      return k.includes('golf') || k.includes('pga');
-    }),
-    [alertsRaw]
+  // Real data from Supabase
+  const { data: allAlerts = [], isLoading: alertsLoading } = useAlerts();
+  const { data: allPlayerProps = [], isLoading: propsLoading } = usePlayerProps();
+
+  // Filter for PGA data (sport_key contains 'golf' or 'pga')
+  const pgaAlerts = useMemo(
+    () => allAlerts.filter(a => a.sport_key?.toLowerCase().includes('golf') || a.sport_key?.toLowerCase().includes('pga')),
+    [allAlerts]
   );
 
-  const props = useMemo(() =>
-    (propsRaw ?? []).filter((p: any) => {
-      const k = (p.sport_key ?? '').toLowerCase();
-      return k.includes('golf') || k.includes('pga');
-    }),
-    [propsRaw]
+  const pgaProps = useMemo(
+    () => allPlayerProps.filter(p => p.sport_key?.toLowerCase().includes('golf') || p.sport_key?.toLowerCase().includes('pga')),
+    [allPlayerProps]
   );
 
-  if (!user) return <SignedOutState />;
+  const bestEdges = useMemo(
+    () => pgaAlerts
+      .filter(a => a.edge_pct && a.edge_pct > 0)
+      .sort((a, b) => (b.edge_pct || 0) * (b.confidence || 1) - (a.edge_pct || 0) * (a.confidence || 1))
+      .slice(0, 6),
+    [pgaAlerts]
+  );
 
-  const isLoading = alertsLoading && propsLoading;
-  const formatMarket = (m: string) => m.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const filteredProps = useMemo(
+    () => pgaProps
+      .filter(p => !searchQuery || p.player?.toLowerCase().includes(searchQuery.toLowerCase()) || p.home_team?.toLowerCase().includes(searchQuery.toLowerCase()) || p.away_team?.toLowerCase().includes(searchQuery.toLowerCase()))
+      .slice(0, 50), // Limit to 50 for performance
+    [pgaProps, searchQuery]
+  );
+
+  const toggleWatch = (propId: string) => {
+    setWatchedPlayers(prev =>
+      prev.includes(propId) ? prev.filter(id => id !== propId) : [...prev, propId]
+    );
+  };
+
+  const handleAddBetFromProp = async (prop: any) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    const result = await addBet({
+      game: `${prop.home_team} vs ${prop.away_team}`,
+      team: prop.player,
+      odds: prop.odds || -110,
+      implied_pct: prop.implied_pct || 50,
+      model_pct: prop.model_pct || 50,
+      edge_pct: prop.edge_pct || 0,
+      tier: (prop.confidence || 0) >= 75 ? 'A' : (prop.confidence || 0) >= 60 ? 'B' : 'C',
+      side: prop.side || 'over',
+      sportsbook: prop.bookmaker || 'FanDuel',
+      market: prop.market || 'Strokes',
+      player_name: prop.player || 'Unknown',
+      line: prop.line || 0,
+    });
+    if (result) {
+      toast.success(`Bet added: ${prop.player} ${prop.market}`);
+    } else {
+      toast.error('Failed to add bet');
+    }
+  };
+
+  // Show loading skeletons
+  if (alertsLoading || propsLoading) {
+    return (
+      <div className="space-y-4 max-w-[1600px]">
+        <div className="h-12 bg-muted rounded-lg animate-pulse" />
+        <div className="grid grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+        <Skeleton className="h-96" />
+      </div>
+    );
+  }
+
+  // Show no data state
+  if (pgaAlerts.length === 0 && pgaProps.length === 0) {
+    return <NoDataState message="No PGA data available yet. Check back soon." />;
+  }
 
   return (
-    <div className="space-y-4 max-w-[1400px]">
-      <div>
-        <h1 className="text-lg sm:text-2xl font-bold tracking-tight">PGA Dashboard</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">Real-time edges and player props</p>
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
+      {/* Drawer */}
+      {activeDrawer && (
+        <PropDetailDrawer
+          player={activeDrawer.player}
+          propType={activeDrawer.propType}
+          data={activeDrawer.data}
+          onClose={() => setActiveDrawer(null)}
+          onAddBet={() => {}}
+          onWatch={() => {}}
+        />
+      )}
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">PGA Dashboard</h1>
+            <SeasonBadge sport="pga" />
+          </div>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 tabular-nums">
+            {pgaProps.length} props · {bestEdges.length} edges · {watchedPlayers.length} watched
+          </p>
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
+            <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search players, teams..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-full sm:w-56"
+            />
+          </div>
+          <button
+            onClick={() => setShowWatchlist(!showWatchlist)}
+            className={`px-3 py-1.5 text-xs rounded transition-colors ${showWatchlist ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}
+          >
+            <Eye className="h-3 w-3 inline mr-1" />Watchlist{watchedPlayers.length > 0 && ` (${watchedPlayers.length})`}
+          </button>
+        </div>
       </div>
 
-      {/* Edges */}
-      <section className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border/50">
-          <TrendingUp className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-bold">Today's Edges</h2>
-          <span className="text-xs text-muted-foreground ml-auto">{edges.length} found</span>
+      {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
+      <AutomationOverview
+        lastRefresh={lastRefresh}
+        gameCount={gameCount}
+        alertCount={pgaAlerts.length}
+        officialPlays={officialPlaysToday}
+        aPlays={aPlays}
+        bPlays={bPlays}
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+          <DbAlertsPanel sportKey="golf_pga" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
-        {isLoading ? (
-          <div className="p-4 space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-12 w-full" />)}</div>
-        ) : edges.length === 0 ? (
-          <div className="p-8 text-center"><NoDataState message="No edges detected — check back closer to game time." /></div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead><tr className="border-b border-border/50 text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="px-4 py-2 text-left">Matchup</th>
-                <th className="px-3 py-2 text-left">Side</th>
-                <th className="px-3 py-2 text-left">Market</th>
-                <th className="px-3 py-2 text-right">Line</th>
-                <th className="px-3 py-2 text-right">Edge</th>
-                <th className="px-3 py-2 text-right">Model</th>
-                <th className="px-3 py-2 text-left">Book</th>
-              </tr></thead>
-              <tbody className="divide-y divide-border/30">
-                {edges.map((a: any, i: number) => (
-                  <tr key={i} className="hover:bg-muted/20">
-                    <td className="px-4 py-3 font-medium">{a.away_team ?? 'TBD'} @ {a.home_team ?? 'TBD'}</td>
-                    <td className="px-3 py-3 capitalize">{a.side}</td>
-                    <td className="px-3 py-3">{a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread'}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{a.moneyline ? (a.moneyline > 0 ? `+${a.moneyline}` : a.moneyline) : '—'}</td>
-                    <td className="px-3 py-3 text-right font-bold text-primary tabular-nums">+{Number(a.edge_pct ?? 0).toFixed(1)}%</td>
-                    <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">{a.model_pct ?? '—'}%</td>
-                    <td className="px-3 py-3 text-muted-foreground">{a.best_book ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="golf_pga" />
+      </div>
 
-      {/* Props */}
-      {props.length > 0 && (
-        <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-border/50">
-            <Zap className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-bold">Player Props</h2>
-            <span className="text-xs text-muted-foreground ml-auto">{props.length} lines</span>
+      {/* Best Edges */}
+      {bestEdges.length > 0 && (
+        <div className="bg-card border border-border rounded-lg">
+          <div className="px-4 py-3 border-b border-border flex items-center gap-2">
+            <Zap className="h-3.5 w-3.5 text-positive" />
+            <h2 className="text-xs sm:text-sm font-semibold">Today's PGA Edges</h2>
+            <HelpTip term="edge" />
+            <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="border-b border-border/50 text-[10px] text-muted-foreground uppercase tracking-wider">
-                <th className="px-4 py-2 text-left">Player</th>
-                <th className="px-3 py-2 text-left">Market</th>
-                <th className="px-3 py-2 text-center">Side</th>
-                <th className="px-3 py-2 text-right">Line</th>
-                <th className="px-3 py-2 text-right">Odds</th>
-                <th className="px-3 py-2 text-left">Book</th>
-              </tr></thead>
-              <tbody className="divide-y divide-border/30">
-                {props.map((p: any, i: number) => (
-                  <tr key={i} className="hover:bg-muted/20">
-                    <td className="px-4 py-3 font-medium">{p.player}</td>
-                    <td className="px-3 py-3">{formatMarket(p.market)}</td>
-                    <td className={`px-3 py-3 text-center font-bold ${p.side === 'Over' ? 'text-primary' : 'text-negative'}`}>{p.side}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{p.line}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{p.odds > 0 ? `+${p.odds}` : p.odds}</td>
-                    <td className="px-3 py-3 text-muted-foreground">{p.bookmaker}</td>
+              <thead>
+                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="text-left p-3 font-medium">Player</th>
+                  <th className="text-left p-3 font-medium">Market</th>
+                  <th className="text-left p-3 font-medium">Side</th>
+                  <th className="text-right p-3 font-medium">Edge</th>
+                  <th className="text-left p-3 font-medium">Book</th>
+                  <th className="text-left p-3 font-medium">Confidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bestEdges.map((a) => (
+                  <tr key={a.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                    <td className="p-3"><span className="font-medium">{a.team}</span></td>
+                    <td className="p-3 text-muted-foreground">{a.market}</td>
+                    <td className="p-3"><span className={a.moneyline ? 'text-positive font-medium' : 'text-muted-foreground'}>{a.moneyline ? 'Moneyline' : 'Spread'}</span></td>
+                    <td className="p-3 text-right"><EdgeDisplay value={a.edge_pct || 0} /></td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.best_book || a.market}</td>
+                    <td className="p-3"><ConfidenceBar value={a.confidence || 0} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </section>
+        </div>
+      )}
+
+      {/* Player Props Table */}
+      {pgaProps.length > 0 && (
+        <div className="bg-card border border-border rounded-lg">
+          <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
+              <h2 className="text-xs sm:text-sm font-semibold">Player Props</h2>
+              <span className="text-[10px] tabular-nums text-muted-foreground">{filteredProps.length} props</span>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="text-left p-3 font-medium">Player</th>
+                  <th className="text-left p-3 font-medium">Market</th>
+                  <th className="text-left p-3 font-medium">Side</th>
+                  <th className="text-right p-3 font-medium">Line</th>
+                  <th className="text-right p-3 font-medium">Odds</th>
+                  <th className="text-left p-3 font-medium">Bookmaker</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProps.map((p) => (
+                  <tr key={p.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                    <td className="p-3"><span className="font-medium">{p.player}</span></td>
+                    <td className="p-3 text-muted-foreground">{p.market}</td>
+                    <td className="p-3"><span className={p.side === 'over' ? 'text-positive font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
+                    <td className="p-3 text-right tabular-nums">{Number(p.line).toFixed(2)}</td>
+                    <td className="p-3 text-right tabular-nums">{Number(p.odds).toFixed(0)}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{p.bookmaker}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </div>
   );

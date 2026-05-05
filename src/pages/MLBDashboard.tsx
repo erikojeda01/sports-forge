@@ -1,199 +1,264 @@
-import { useState, useMemo } from 'react';
-import { useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
+import { useState, Fragment, useMemo } from 'react';
+import { StatusBadge, ConfidenceBar, EdgeDisplay } from '@/components/StatusBadge';
+import { HelpTip } from '@/components/HelpTip';
+import { WhyThisBet, WhyButton, type WhyBetData } from '@/components/WhyThisBet';
+import { LiveOddsPanel } from '@/components/nba/LiveOddsPanel';
+import { EdgeAlertsPanel } from '@/components/nba/EdgeAlertsPanel';
+import { AutomationOverview } from '@/components/nba/AutomationOverview';
+import { DbAlertsPanel } from '@/components/nba/DbAlertsPanel';
+import { SeasonBadge } from '@/components/SeasonBadge';
+import { PropDetailDrawer } from '@/components/mlb/PropDetailDrawer';
+import { useEdgeAlerts } from '@/hooks/use-edge-alerts';
+import { useTrackedBets } from '@/hooks/use-tracked-bets';
 import { useAuth } from '@/hooks/use-auth';
+import { useAlerts, usePlayerProps } from '@/hooks/use-supabase-data';
 import { SignedOutState, NoDataState } from '@/components/AuthStates';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Zap, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
+import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight, AlertTriangle, Clock, Zap, Shield, Eye, BarChart3, Target, CheckCircle, XCircle, Search, ExternalLink, Plus } from 'lucide-react';
+
+const MovementIcon = ({ dir }: { dir: string }) => {
+  if (dir === 'up') return <TrendingUp className="h-3 w-3 text-positive" />;
+  if (dir === 'down') return <TrendingDown className="h-3 w-3 text-negative" />;
+  return <Minus className="h-3 w-3 text-muted-foreground" />;
+};
+
+/* ─── MAIN PAGE ─── */
 
 export default function MLBDashboard() {
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [propFilter, setPropFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showWatchlist, setShowWatchlist] = useState(false);
+  const [watchedPlayers, setWatchedPlayers] = useState<string[]>([]);
+  const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
+  const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+
   const { user } = useAuth();
-  const { data: alertsRaw, isLoading: alertsLoading } = useAlerts();
-  const { data: propsRaw, isLoading: propsLoading } = usePlayerProps();
+  const { addBet } = useTrackedBets();
+  const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
-  // Filter to MLB only (sport_key contains 'baseball' or 'mlb')
-  const mlbAlerts = useMemo(() => {
-    return (alertsRaw ?? []).filter((a: any) => {
-      const sportKey = a.sport_key ?? '';
-      return sportKey.toLowerCase().includes('baseball') || sportKey.toLowerCase().includes('mlb');
+  // Real data from Supabase
+  const { data: allAlerts = [], isLoading: alertsLoading } = useAlerts();
+  const { data: allPlayerProps = [], isLoading: propsLoading } = usePlayerProps();
+
+  // Filter for MLB data (sport_key contains 'baseball' or 'mlb')
+  const mlbAlerts = useMemo(
+    () => allAlerts.filter(a => a.sport_key?.toLowerCase().includes('mlb') || a.sport_key?.toLowerCase().includes('baseball')),
+    [allAlerts]
+  );
+
+  const mlbProps = useMemo(
+    () => allPlayerProps.filter(p => p.sport_key?.toLowerCase().includes('mlb') || p.sport_key?.toLowerCase().includes('baseball')),
+    [allPlayerProps]
+  );
+
+  const bestEdges = useMemo(
+    () => mlbAlerts
+      .filter(a => a.edge_pct && a.edge_pct > 0)
+      .sort((a, b) => (b.edge_pct || 0) * (b.confidence || 1) - (a.edge_pct || 0) * (a.confidence || 1))
+      .slice(0, 6),
+    [mlbAlerts]
+  );
+
+  const filteredProps = useMemo(
+    () => mlbProps
+      .filter(p => !searchQuery || p.player?.toLowerCase().includes(searchQuery.toLowerCase()) || p.home_team?.toLowerCase().includes(searchQuery.toLowerCase()) || p.away_team?.toLowerCase().includes(searchQuery.toLowerCase()))
+      .slice(0, 50), // Limit to 50 for performance
+    [mlbProps, searchQuery]
+  );
+
+  const toggleWatch = (propId: string) => {
+    setWatchedPlayers(prev =>
+      prev.includes(propId) ? prev.filter(id => id !== propId) : [...prev, propId]
+    );
+  };
+
+  const handleAddBetFromProp = async (prop: any) => {
+    if (!user) {
+      toast.error('Sign in to place bets');
+      return;
+    }
+    const result = await addBet({
+      game: `${prop.home_team} vs ${prop.away_team}`,
+      team: prop.player,
+      odds: prop.odds || -110,
+      implied_pct: prop.implied_pct || 50,
+      model_pct: prop.model_pct || 50,
+      edge_pct: prop.edge_pct || 0,
+      tier: (prop.confidence || 0) >= 75 ? 'A' : (prop.confidence || 0) >= 60 ? 'B' : 'C',
+      side: prop.side || 'over',
+      sportsbook: prop.bookmaker || 'FanDuel',
+      market: prop.market || 'Points',
+      player_name: prop.player || 'Unknown',
+      line: prop.line || 0,
     });
-  }, [alertsRaw]);
+    if (result) {
+      toast.success(`Bet added: ${prop.player} ${prop.market}`);
+    } else {
+      toast.error('Failed to add bet');
+    }
+  };
 
-  const mlbProps = useMemo(() => {
-    return (propsRaw ?? []).filter((p: any) => {
-      const sportKey = p.sport_key ?? '';
-      return sportKey.toLowerCase().includes('baseball') || sportKey.toLowerCase().includes('mlb');
-    });
-  }, [propsRaw]);
+  // Show loading skeletons
+  if (alertsLoading || propsLoading) {
+    return (
+      <div className="space-y-4 max-w-[1600px]">
+        <div className="h-12 bg-muted rounded-lg animate-pulse" />
+        <div className="grid grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+        <Skeleton className="h-96" />
+      </div>
+    );
+  }
 
-  const isLoading = alertsLoading || propsLoading;
-
-  if (!user) return <SignedOutState />;
-
-  // Sort alerts by edge percentage
-  const sortedAlerts = [...mlbAlerts].sort((a, b) => (b.edge_pct ?? 0) - (a.edge_pct ?? 0));
+  // Show no data state
+  if (mlbAlerts.length === 0 && mlbProps.length === 0) {
+    return <NoDataState message="No MLB data available yet. Check back soon." />;
+  }
 
   return (
-    <div className="space-y-4 sm:space-y-6 max-w-[1200px] mx-auto">
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 max-w-[1600px]">
+      {/* Drawer */}
+      {activeDrawer && (
+        <PropDetailDrawer
+          player={activeDrawer.player}
+          propType={activeDrawer.propType}
+          data={activeDrawer.data}
+          onClose={() => setActiveDrawer(null)}
+          onAddBet={() => {}}
+          onWatch={() => {}}
+        />
+      )}
+      {whyData && <WhyThisBet data={whyData} onClose={() => setWhyData(null)} />}
+
       {/* Header */}
-      <div>
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">MLB Dashboard</h1>
-          <span className="text-xs font-semibold px-2 py-1 rounded-full bg-primary/10 text-primary">Baseball</span>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-0">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight">MLB Dashboard</h1>
+            <SeasonBadge sport="mlb" />
+          </div>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 tabular-nums">
+            {mlbProps.length} props · {bestEdges.length} edges · {watchedPlayers.length} watched
+          </p>
         </div>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-          {sortedAlerts.length} edges detected · {mlbProps.length} player props tracked
-        </p>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-initial">
+            <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search players, teams..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="h-8 pl-8 pr-3 text-xs bg-secondary border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 w-full sm:w-56"
+            />
+          </div>
+          <button
+            onClick={() => setShowWatchlist(!showWatchlist)}
+            className={`px-3 py-1.5 text-xs rounded transition-colors ${showWatchlist ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-muted'}`}
+          >
+            <Eye className="h-3 w-3 inline mr-1" />Watchlist{watchedPlayers.length > 0 && ` (${watchedPlayers.length})`}
+          </button>
+        </div>
       </div>
 
-      {/* Today's MLB Edges Section */}
-      <section className="bg-card border border-border rounded-lg">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-          <Zap className="h-4 w-4 text-caution" />
-          <h2 className="text-sm font-semibold">Today's MLB Edges</h2>
-          <span className="ml-auto text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-            {sortedAlerts.length}
-          </span>
+      {/* ─── LIVE SYSTEM: Automation + Alerts + Odds ─── */}
+      <AutomationOverview
+        lastRefresh={lastRefresh}
+        gameCount={gameCount}
+        alertCount={mlbAlerts.length}
+        officialPlays={officialPlaysToday}
+        aPlays={aPlays}
+        bPlays={bPlays}
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+          <DbAlertsPanel sportKey="baseball_mlb" />
+          <EdgeAlertsPanel alerts={alerts} onClear={clearAlerts} />
         </div>
+        <LiveOddsPanel onGamesLoaded={processGames} sportKey="baseball_mlb" />
+      </div>
 
-        {isLoading ? (
-          <div className="p-4 space-y-3">
-            {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded" />)}
+      {/* Best Edges */}
+      {bestEdges.length > 0 && (
+        <div className="bg-card border border-border rounded-lg">
+          <div className="px-4 py-3 border-b border-border flex items-center gap-2">
+            <Zap className="h-3.5 w-3.5 text-positive" />
+            <h2 className="text-xs sm:text-sm font-semibold">Today's MLB Edges</h2>
+            <HelpTip term="edge" />
+            <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
           </div>
-        ) : sortedAlerts.length === 0 ? (
-          <div className="p-8">
-            <NoDataState message="No MLB edges detected yet. Check back when games approach start time." />
-          </div>
-        ) : (
-          <div className="divide-y divide-border/40">
-            {sortedAlerts.map((alert: any) => (
-              <div
-                key={alert.id}
-                className="p-4 hover:bg-muted/20 transition-colors border-l-2 border-l-primary/0 hover:border-l-primary/40"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-sm sm:text-base truncate">
-                      {alert.away_team ?? 'TBD'} @ {alert.home_team ?? 'TBD'}
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {alert.market ?? 'Moneyline'} · {alert.recommendation ?? 'Neutral'}
-                    </p>
-                  </div>
-                  <div className="text-right ml-4 shrink-0">
-                    <div className={`text-base sm:text-lg font-black tabular-nums ${
-                      (alert.edge_pct ?? 0) >= 7 ? 'text-positive' :
-                      (alert.edge_pct ?? 0) >= 4 ? 'text-caution' :
-                      'text-muted-foreground'
-                    }`}>
-                      +{Number(alert.edge_pct ?? 0).toFixed(1)}%
-                    </div>
-                    <p className="text-[10px] text-muted-foreground">Edge</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="bg-muted/40 rounded p-2">
-                    <p className="text-[10px] text-muted-foreground uppercase">Model</p>
-                    <p className="font-semibold text-sm">{Number(alert.model_pct ?? 50).toFixed(0)}%</p>
-                  </div>
-                  <div className="bg-muted/40 rounded p-2">
-                    <p className="text-[10px] text-muted-foreground uppercase">Implied</p>
-                    <p className="font-semibold text-sm">{Number(alert.implied_pct ?? 50).toFixed(0)}%</p>
-                  </div>
-                  <div className="bg-muted/40 rounded p-2">
-                    <p className="text-[10px] text-muted-foreground uppercase">Confidence</p>
-                    <p className={`font-semibold text-sm ${
-                      (alert.confidence ?? 50) >= 75 ? 'text-positive' :
-                      (alert.confidence ?? 50) >= 60 ? 'text-foreground' :
-                      'text-muted-foreground'
-                    }`}>
-                      {Number(alert.confidence ?? 50).toFixed(0)}
-                    </p>
-                  </div>
-                  <div className="bg-muted/40 rounded p-2">
-                    <p className="text-[10px] text-muted-foreground uppercase">Best Book</p>
-                    <p className="font-semibold text-sm text-primary truncate">
-                      {alert.best_book ?? 'N/A'}
-                    </p>
-                  </div>
-                </div>
-
-                {alert.moneyline && (
-                  <div className="mt-2 text-xs text-muted-foreground">
-                    Moneyline: {alert.moneyline > 0 ? '+' : ''}{alert.moneyline}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Player Props Section */}
-      <section className="bg-card border border-border rounded-lg">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-          <TrendingUp className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold">Player Props</h2>
-          <span className="ml-auto text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-            {mlbProps.length}
-          </span>
-        </div>
-
-        {isLoading ? (
-          <div className="p-4 space-y-3">
-            {[1, 2, 3].map(i => <Skeleton key={i} className="h-16 w-full rounded" />)}
-          </div>
-        ) : mlbProps.length === 0 ? (
-          <div className="p-8">
-            <NoDataState message="No MLB player props available yet." />
-          </div>
-        ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs sm:text-sm">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/40 text-[10px] text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left p-3 sm:p-4 font-medium">Player</th>
-                  <th className="text-left p-3 sm:p-4 font-medium">Market</th>
-                  <th className="text-center p-3 sm:p-4 font-medium">Side</th>
-                  <th className="text-center p-3 sm:p-4 font-medium">Line</th>
-                  <th className="text-center p-3 sm:p-4 font-medium">Odds</th>
-                  <th className="text-left p-3 sm:p-4 font-medium">Bookmaker</th>
+                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="text-left p-3 font-medium">Team</th>
+                  <th className="text-left p-3 font-medium">Market</th>
+                  <th className="text-left p-3 font-medium">Side</th>
+                  <th className="text-right p-3 font-medium">Edge</th>
+                  <th className="text-left p-3 font-medium">Book</th>
+                  <th className="text-left p-3 font-medium">Confidence</th>
                 </tr>
               </thead>
               <tbody>
-                {mlbProps.map((prop: any, idx: number) => (
-                  <tr
-                    key={`${prop.id}-${idx}`}
-                    className="border-b border-border/20 hover:bg-muted/20 transition-colors"
-                  >
-                    <td className="p-3 sm:p-4 font-semibold">{prop.player ?? 'Unknown'}</td>
-                    <td className="p-3 sm:p-4 text-muted-foreground text-xs">
-                      {prop.market ?? 'Unknown'}
-                    </td>
-                    <td className="p-3 sm:p-4 text-center">
-                      <span className={`text-xs font-bold ${
-                        prop.side === 'OVER' ? 'text-positive' : 'text-negative'
-                      }`}>
-                        {prop.side === 'OVER' ? 'O' : 'U'}
-                      </span>
-                    </td>
-                    <td className="p-3 sm:p-4 text-center font-mono text-xs">
-                      {prop.line ?? '—'}
-                    </td>
-                    <td className="p-3 sm:p-4 text-center font-mono text-xs">
-                      {prop.odds ?? '—'}
-                    </td>
-                    <td className="p-3 sm:p-4 text-xs text-primary font-medium">
-                      {prop.bookmaker ?? 'N/A'}
-                    </td>
+                {bestEdges.map((a) => (
+                  <tr key={a.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                    <td className="p-3"><span className="font-medium">{a.team}</span></td>
+                    <td className="p-3 text-muted-foreground">{a.market}</td>
+                    <td className="p-3"><span className={a.moneyline ? 'text-positive font-medium' : 'text-muted-foreground'}>{a.moneyline ? 'Moneyline' : 'Spread'}</span></td>
+                    <td className="p-3 text-right"><EdgeDisplay value={Number(a.edge_pct || 0)} /></td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.best_book || a.market}</td>
+                    <td className="p-3"><ConfidenceBar value={Number(a.confidence || 0)} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </div>
+      )}
+
+      {/* Player Props Table */}
+      {mlbProps.length > 0 && (
+        <div className="bg-card border border-border rounded-lg">
+          <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
+              <h2 className="text-xs sm:text-sm font-semibold">Player Props</h2>
+              <span className="text-[10px] tabular-nums text-muted-foreground">{filteredProps.length} props</span>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="text-left p-3 font-medium">Player</th>
+                  <th className="text-left p-3 font-medium">Market</th>
+                  <th className="text-left p-3 font-medium">Side</th>
+                  <th className="text-right p-3 font-medium">Line</th>
+                  <th className="text-right p-3 font-medium">Odds</th>
+                  <th className="text-left p-3 font-medium">Bookmaker</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProps.map((p) => (
+                  <tr key={p.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                    <td className="p-3"><span className="font-medium">{p.player}</span></td>
+                    <td className="p-3 text-muted-foreground">{p.market}</td>
+                    <td className="p-3"><span className={p.side === 'over' ? 'text-positive font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
+                    <td className="p-3 text-right tabular-nums">{Number(p.line || 0).toFixed(1)}</td>
+                    <td className="p-3 text-right tabular-nums">{Number(p.odds || 0).toFixed(0)}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{p.bookmaker}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

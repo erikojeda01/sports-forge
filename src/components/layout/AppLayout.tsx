@@ -36,13 +36,26 @@ function MobileHeader() {
 }
 
 function DesktopHeader() {
+  const [showFeedback, setShowFeedback] = useState(false);
   return (
-    <header className="h-12 flex items-center border-b border-border px-4 shrink-0 bg-background/80 backdrop-blur-sm sticky top-0 z-30">
-      <SidebarTrigger className="mr-4 h-7 w-7" />
-      <span className="text-xs text-muted-foreground tabular-nums">
-        {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
-      </span>
-    </header>
+    <>
+      <header className="h-12 flex items-center justify-between border-b border-border px-4 shrink-0 bg-background/80 backdrop-blur-sm sticky top-0 z-30">
+        <div className="flex items-center">
+          <SidebarTrigger className="mr-4 h-7 w-7" />
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
+          </span>
+        </div>
+        <button
+          onClick={() => setShowFeedback(true)}
+          className="h-7 w-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center hover:bg-primary/20 transition-colors"
+          title="Send Feedback"
+        >
+          <HelpCircle className="h-3.5 w-3.5 text-primary" />
+        </button>
+      </header>
+      {showFeedback && <FeedbackModal onClose={() => setShowFeedback(false)} />}
+    </>
   );
 }
 
