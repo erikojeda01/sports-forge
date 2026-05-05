@@ -117,9 +117,9 @@ export default function Dashboard() {
       return {
         id: a.alert_key ?? String(a.id ?? Math.random()),
         sport: sport as any,
-        game: `${a.away_team ?? '???'} @ ${a.home_team ?? '???'}`,
-        player: a.away_team ?? 'Unknown',
-        team: a.home_team ?? '',
+        game: (a.away_team && a.home_team) ? `${a.away_team} @ ${a.home_team}` : a.team ?? 'TBD',
+        player: a.away_team ?? a.team ?? 'TBD',
+        team: a.home_team ?? a.team ?? '',
         propType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
         side: 'over' as any,
         sportsbook: (a.best_book ?? 'FanDuel') as any,

@@ -87,8 +87,8 @@ function mapPlayToEdge(p: any): EdgeData {
     id: String(p.id),
     sport,
     sportLabel,
-    awayTeam: p.away_team ?? '???',
-    homeTeam: p.home_team ?? '???',
+    awayTeam: p.away_team ?? 'TBD',
+    homeTeam: p.home_team ?? 'TBD',
     betType: p.market ?? 'Spread',
     line: p.pick_label ?? '—',
     edge,
@@ -411,7 +411,7 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
           )}
 
           {/* ─── Action buttons ─── */}
-          <div className="grid grid-cols-2 gap-2.5 pb-4">
+          <div className="grid grid-cols-2 gap-2.5 pb-8">
             <Link
               to="/tracker"
               className="flex items-center justify-center gap-2 py-3 text-sm font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
@@ -473,8 +473,8 @@ export default function Edges() {
         id: a.alert_key ?? String(a.id ?? Math.random()),
         sport: sportKey,
         sportLabel,
-        awayTeam: a.away_team ?? '???',
-        homeTeam: a.home_team ?? '???',
+        awayTeam: a.away_team ?? 'TBD',
+        homeTeam: a.home_team ?? 'TBD',
         betType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
         line: a.moneyline ? (a.moneyline > 0 ? `+${a.moneyline}` : String(a.moneyline)) : '—',
         edge,

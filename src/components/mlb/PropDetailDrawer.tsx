@@ -168,7 +168,7 @@ function getOrBuildPropDetail(player: string, propType: string, data?: Partial<P
   if (propDetailDb[key]) return propDetailDb[key];
   // Generic fallback
   return {
-    player, team: data?.team || '???', game: data?.game || '', propType, side: data?.side || 'over',
+    player, team: data?.team || 'TBD', game: data?.game || '', propType, side: data?.side || 'over',
     line: data?.line || 0, odds: data?.odds || -110, recommendation: data?.recommendation || 'lean',
     confidence: data?.confidence || 60, riskTier: data?.riskTier || 'medium', edge: data?.edge || 4.0,
     modelProjection: data?.modelProjection || 0, consensus: data?.line || 0, fairProb: 55, impliedProb: 50,

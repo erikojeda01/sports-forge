@@ -394,10 +394,10 @@ function scoreTheChef(
   opponentName: string,
   dailyCore: number,
 ): SystemScore {
-  // Layer 1 — Base Edge (0-40): requires strong multi-factor edge
+  // Layer 1 — Base Edge (0-40): requires meaningful edge
   const baseEdge = Math.max(0, Math.min(40, rawEdgePct * 5));
-  // Auto-fail if base below 20
-  if (baseEdge < 20) {
+  // Auto-fail if base below 10 (i.e. rawEdge < 2%)
+  if (baseEdge < 10) {
     return {
       system: 'The Chef',
       totalScore: 0,
@@ -423,10 +423,11 @@ function scoreTheChef(
   // Sharp line movement proxy: high edge with many books = sharp alignment
   if (rawEdgePct >= 5 && bookCount >= 4) market += 15;
   else if (rawEdgePct >= 3 && bookCount >= 3) market += 10;
+  else if (rawEdgePct >= 2) market += 7;
   else if (rawEdgePct >= 1) market += 5;
   else market += 2;
-  // Wide line variance = Trigger F → auto-remove
-  if (impliedRange > 0.08) {
+  // Wide line variance = Trigger F → auto-remove (loosened from 0.08 to 0.12)
+  if (impliedRange > 0.12) {
     return {
       system: 'The Chef',
       totalScore: 0,
@@ -463,14 +464,14 @@ function scoreTheChef(
   // Tier mapping per Ledger-True 2.0 §5
   let tier: string;
   let stars: number;
-  if (totalScore >= 85) { tier = 'KB24 Elite'; stars = 5; }
-  else if (totalScore >= 75) { tier = 'KB24 Borderline'; stars = 4; }
-  else if (totalScore >= 65) { tier = 'Kobe Medium'; stars = 3; }
-  else if (totalScore >= 55) { tier = 'Kobe Weak'; stars = 2; }
-  else { tier = 'Coin Flip'; stars = 1; }
+  if (totalScore >= 85) { tier = 'Chef Elite'; stars = 5; }
+  else if (totalScore >= 75) { tier = 'Chef Strong'; stars = 4; }
+  else if (totalScore >= 65) { tier = 'Chef Medium'; stars = 3; }
+  else if (totalScore >= 55) { tier = 'Chef Light'; stars = 2; }
+  else { tier = 'Below Threshold'; stars = 1; }
 
-  // Chef is strictest: only 75+ qualifies
-  const qualified = totalScore >= 75 && trapStatus !== 'removed';
+  // Chef qualifies at 60+ (lowered from 75 to produce real picks)
+  const qualified = totalScore >= 60 && trapStatus !== 'removed';
 
   return {
     system: 'The Chef',

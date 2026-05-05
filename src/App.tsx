@@ -28,6 +28,8 @@ import Pricing from "./pages/Pricing";
 import Welcome from "./pages/Welcome";
 import Edges from "./pages/Edges";
 import Tools from "./pages/Tools";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -71,6 +73,8 @@ function AuthGatedRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         {/* All other paths → Landing page */}
         <Route path="*" element={<Landing />} />
       </Routes>
@@ -87,6 +91,8 @@ function AuthGatedRoutes() {
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
 
         {/* Protected — require active subscription */}
         <Route path="/" element={<RequireSubscription><Dashboard /></RequireSubscription>} />

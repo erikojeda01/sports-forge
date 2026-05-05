@@ -105,7 +105,7 @@ export function MobileDashboard() {
     const l = yesterdayRaw.filter((a: any) => a.result === 'loss').length;
     const p = yesterdayRaw.filter((a: any) => a.result === 'push').length;
     const picks = yesterdayRaw.slice(0, 5).map((a: any) => ({
-      team: a.team ?? '???',
+      team: a.team ?? 'TBD',
       edge: a.edge_pct ?? 0,
       result: a.result,
       score: a.final_score,
@@ -152,7 +152,7 @@ export function MobileDashboard() {
       .slice(0, 5)
       .map((b: any) => ({
         id: b.id,
-        matchup: b.matchup ?? `${b.away_team ?? '???'} @ ${b.home_team ?? '???'}`,
+        matchup: b.game ?? b.team ?? b.player_name ?? '—',
         sport: (b.sport ?? 'MLB').toUpperCase(),
         date: b.created_at ? new Date(b.created_at).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }) : '',
         line: b.pick_label ?? b.line ?? '—',

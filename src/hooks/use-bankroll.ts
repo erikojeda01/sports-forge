@@ -61,27 +61,39 @@ export function useBankroll() {
   }, [fetchSettings]);
 
   const initBankroll = async (startingBankroll: number): Promise<boolean> => {
-    if (!user) return false;
-    const unitSize = Math.round(startingBankroll * 0.01 * 100) / 100;
-    const { error } = await supabase.from('bankroll_settings').upsert(
-      {
-        user_id: user.id,
-        starting_bankroll: startingBankroll,
-        current_bankroll: startingBankroll,
-        unit_size: unitSize,
-        max_units_per_day: 5,
-        max_units_per_bet: 1,
-        risk_override: false,
-      } as any,
-      { onConflict: 'user_id' }
-    );
-    if (error) {
-      console.error('[useBankroll] init error', error);
-      toast.error('Failed to initialize bankroll');
+    if (!user) {
+      toast.error('You must be signed in to set up bankroll');
       return false;
     }
-    await fetchSettings();
-    return true;
+    const unitSize = Math.round(startingBankroll * 0.01 * 100) / 100;
+    try {
+      // Try insert first, then update on conflict
+      const { data, error } = await supabase.from('bankroll_settings').upsert(
+        {
+          user_id: user.id,
+          starting_bankroll: startingBankroll,
+          current_bankroll: startingBankroll,
+          unit_size: unitSize,
+          max_units_per_day: 5,
+          max_units_per_bet: 1,
+          risk_override: false,
+        } as any,
+        { onConflict: 'user_id' }
+      ).select();
+      if (error) {
+        console.error('[useBankroll] init error', error);
+        toast.error(`Bankroll setup failed: ${error.message}`);
+        return false;
+      }
+      console.log('[useBankroll] init success', data);
+      toast.success(`Bankroll set to $${startingBankroll.toLocaleString()} — 1 unit = $${unitSize.toFixed(2)}`);
+      await fetchSettings();
+      return true;
+    } catch (err: any) {
+      console.error('[useBankroll] init exception', err);
+      toast.error('Unexpected error setting bankroll');
+      return false;
+    }
   };
 
   const updateSettings = async (updates: Partial<Pick<BankrollSettings, 'max_units_per_day' | 'max_units_per_bet' | 'risk_override'>>): Promise<boolean> => {
