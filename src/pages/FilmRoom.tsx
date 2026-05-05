@@ -388,6 +388,12 @@ export default function FilmRoom() {
 
   return (
     <div className="space-y-5 max-w-[1800px]">
+      {/* Demo Mode Banner */}
+      <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-2.5 text-xs text-amber-400 flex items-center gap-2">
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+        <span>Demo Mode — Sample data shown for illustration. Real film room data coming soon.</span>
+      </div>
+
       {/* Coming Soon Banner */}
       <div className="bg-primary/5 border border-primary/20 rounded-lg px-4 py-3 flex items-center gap-3">
         <Film className="h-4 w-4 text-primary shrink-0" />
