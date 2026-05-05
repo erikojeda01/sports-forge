@@ -171,7 +171,7 @@ function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
           <div className="flex items-center gap-3 mt-1">
             <span className="text-xs text-muted-foreground">{edge.betType}</span>
             <span className="text-xs font-semibold">{edge.line}</span>
-            <span className="text-xs font-bold text-primary">+{edge.edge.toFixed(1)}%</span>
+            <span className="text-xs font-bold text-primary">+{Number(edge.edge).toFixed(1)}%</span>
           </div>
         </div>
         <EVGauge value={edge.edge} size={56} strokeWidth={3.5} />
@@ -226,7 +226,7 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
                   <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Edge</span>
-                  <span className="text-lg font-black text-primary tabular-nums">+{edge.edge.toFixed(1)}%</span>
+                  <span className="text-lg font-black text-primary tabular-nums">+{Number(edge.edge).toFixed(1)}%</span>
                 </div>
                 <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
                   <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Confidence</span>

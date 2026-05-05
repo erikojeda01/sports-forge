@@ -229,7 +229,7 @@ export function MobileDashboard() {
           {stats.roi > 0 && (
             <span className="text-[10px] font-bold text-primary flex items-center gap-0.5">
               <ArrowUpRight className="h-3 w-3" />
-              +{stats.roi.toFixed(1)}%
+              +{Number(stats.roi).toFixed(1)}%
             </span>
           )}
         </div>
@@ -252,10 +252,10 @@ export function MobileDashboard() {
       {/* ─── Stat Grid (2x2) ─── */}
       <div className="grid grid-cols-2 gap-2.5">
         {[
-          { label: 'ROI (30D)', value: `+${stats.roi.toFixed(1)}%`, positive: stats.roi > 0 },
-          { label: 'Win Rate', value: `${stats.winRate.toFixed(1)}%`, positive: stats.winRate > 50 },
-          { label: 'Avg Edge', value: `+${stats.avgEdge.toFixed(1)}%`, positive: true },
-          { label: 'Units Won', value: `+${stats.unitsWon.toFixed(1)}`, positive: stats.unitsWon > 0 },
+          { label: 'ROI (30D)', value: `+${Number(stats.roi).toFixed(1)}%`, positive: stats.roi > 0 },
+          { label: 'Win Rate', value: `${Number(stats.winRate).toFixed(1)}%`, positive: stats.winRate > 50 },
+          { label: 'Avg Edge', value: `+${Number(stats.avgEdge).toFixed(1)}%`, positive: true },
+          { label: 'Units Won', value: `+${Number(stats.unitsWon).toFixed(1)}`, positive: stats.unitsWon > 0 },
         ].map((stat, i) => (
           <div key={i} className="bg-card border border-border/60 rounded-xl p-3.5">
             <span className="text-[9px] font-semibold text-muted-foreground/50 uppercase tracking-wider block mb-1">
@@ -456,7 +456,7 @@ export function MobileDashboard() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="text-[10px] text-muted-foreground tabular-nums">{pick.score}</span>
-                  <span className="text-[10px] font-bold text-primary tabular-nums">+{pick.edge.toFixed(1)}%</span>
+                  <span className="text-[10px] font-bold text-primary tabular-nums">+{Number(pick.edge).toFixed(1)}%</span>
                 </div>
               </div>
             ))}

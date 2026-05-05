@@ -70,7 +70,7 @@ export default function PGADashboard() {
                     <td className="px-3 py-3 capitalize">{a.side}</td>
                     <td className="px-3 py-3">{a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread'}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{a.moneyline ? (a.moneyline > 0 ? `+${a.moneyline}` : a.moneyline) : '—'}</td>
-                    <td className="px-3 py-3 text-right font-bold text-primary tabular-nums">+{(a.edge_pct ?? 0).toFixed(1)}%</td>
+                    <td className="px-3 py-3 text-right font-bold text-primary tabular-nums">+{Number(a.edge_pct ?? 0).toFixed(1)}%</td>
                     <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">{a.model_pct ?? '—'}%</td>
                     <td className="px-3 py-3 text-muted-foreground">{a.best_book ?? '—'}</td>
                   </tr>

@@ -86,7 +86,7 @@ export default function MLBDashboard() {
                       (alert.edge_pct ?? 0) >= 4 ? 'text-caution' :
                       'text-muted-foreground'
                     }`}>
-                      +{((alert.edge_pct ?? 0).toFixed(1))}%
+                      +{Number(alert.edge_pct ?? 0).toFixed(1)}%
                     </div>
                     <p className="text-[10px] text-muted-foreground">Edge</p>
                   </div>
@@ -95,11 +95,11 @@ export default function MLBDashboard() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div className="bg-muted/40 rounded p-2">
                     <p className="text-[10px] text-muted-foreground uppercase">Model</p>
-                    <p className="font-semibold text-sm">{(alert.model_pct ?? 50).toFixed(0)}%</p>
+                    <p className="font-semibold text-sm">{Number(alert.model_pct ?? 50).toFixed(0)}%</p>
                   </div>
                   <div className="bg-muted/40 rounded p-2">
                     <p className="text-[10px] text-muted-foreground uppercase">Implied</p>
-                    <p className="font-semibold text-sm">{(alert.implied_pct ?? 50).toFixed(0)}%</p>
+                    <p className="font-semibold text-sm">{Number(alert.implied_pct ?? 50).toFixed(0)}%</p>
                   </div>
                   <div className="bg-muted/40 rounded p-2">
                     <p className="text-[10px] text-muted-foreground uppercase">Confidence</p>
@@ -108,7 +108,7 @@ export default function MLBDashboard() {
                       (alert.confidence ?? 50) >= 60 ? 'text-foreground' :
                       'text-muted-foreground'
                     }`}>
-                      {(alert.confidence ?? 50).toFixed(0)}
+                      {Number(alert.confidence ?? 50).toFixed(0)}
                     </p>
                   </div>
                   <div className="bg-muted/40 rounded p-2">
