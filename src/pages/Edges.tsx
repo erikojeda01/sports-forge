@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import {
   ChevronDown, Zap, X, Shield, TrendingUp, BarChart3, Target,
-  CheckCircle2, AlertTriangle, Crosshair, BookOpen, ArrowRight,
+  CheckCircle2, AlertTriangle, Crosshair, BookOpen, ArrowRight, Lightbulb,
 } from 'lucide-react';
 import { EVGauge } from '@/components/EVGauge';
 import { useAlerts, usePlays } from '@/hooks/use-supabase-data';
@@ -199,6 +199,113 @@ function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
   );
 }
 
+/* ─── Why-this-pick explanation builder ─── */
+type WhyPoint = { icon: any; title: string; description: string; color: string };
+
+function generateWhyExplanation(edge: EdgeData): WhyPoint[] {
+  const points: WhyPoint[] = [];
+
+  // 1. Edge explanation — WHY there's a mathematical edge
+  const edgeVal = Number(edge.edge);
+  if (edge.modelProjection && edge.impliedProb) {
+    points.push({
+      icon: TrendingUp,
+      title: 'Model vs Market Gap',
+      description: `Our model projects ${edge.pickTeam} at ${edge.modelProjection}% win probability, but the sportsbook implies only ${edge.impliedProb}%. That ${edgeVal.toFixed(1)}% gap is your edge — the market is undervaluing this team.`,
+      color: 'bg-primary/15 text-primary',
+    });
+  } else {
+    points.push({
+      icon: TrendingUp,
+      title: `+${edgeVal.toFixed(1)}% Edge Detected`,
+      description: `The model found a ${edgeVal.toFixed(1)}% gap between fair value and the best available line. ${
+        edgeVal >= 8 ? 'This is an unusually large edge — the market is significantly mispricing this outcome.' :
+        edgeVal >= 5 ? 'This is a strong edge — well above the typical 2-3% threshold for a quality bet.' :
+        edgeVal >= 3 ? 'This is a solid edge with clear value above the break-even point.' :
+        'This is a moderate edge worth monitoring.'
+      }`,
+      color: 'bg-primary/15 text-primary',
+    });
+  }
+
+  // 2. System consensus — WHY multiple systems agree
+  if (edge.systemCount >= 3) {
+    points.push({
+      icon: Shield,
+      title: `${edge.systemCount} of 4 Systems Agree`,
+      description: `${edge.systems.join(', ')} all independently flagged this as a qualified play. When multiple scoring models with different methodologies converge on the same pick, it significantly increases confidence.`,
+      color: 'bg-blue-500/15 text-blue-400',
+    });
+  } else if (edge.systemCount === 2) {
+    points.push({
+      icon: Shield,
+      title: `${edge.systems.join(' + ')} Confirmed`,
+      description: `Two independent systems identified value here. Each system uses different criteria — ${
+        edge.systems.includes('The King') ? 'The King weights market depth and home advantage heavily' :
+        edge.systems.includes('The Magic') ? 'The Magic focuses on matchup analysis and market disagreement' :
+        edge.systems.includes('The Chef') ? 'The Chef is the most conservative, requiring strong market data' :
+        'SE24 provides the baseline edge calculation'
+      }, adding a second layer of validation.`,
+      color: 'bg-blue-500/15 text-blue-400',
+    });
+  }
+
+  // 3. Line value — WHY this specific line/book
+  if (edge.moneyline !== null) {
+    const ml = edge.moneyline;
+    points.push({
+      icon: Target,
+      title: `Best Line: ${edge.pickTeam} ${ml > 0 ? '+' : ''}${ml}`,
+      description: `${edge.sportsbook} is offering the most favorable line. ${
+        ml > 0
+          ? `At +${ml}, you're getting plus-money on a team our model says should be closer to even or favored. The payout exceeds the actual risk.`
+          : `At ${ml}, the juice is lower than it should be based on this team's true win probability. You're paying less than fair price.`
+      }`,
+      color: 'bg-amber-500/15 text-amber-400',
+    });
+  }
+
+  // 4. Risk assessment
+  points.push({
+    icon: edge.riskTier === 'low' ? CheckCircle2 : edge.riskTier === 'medium' ? BarChart3 : AlertTriangle,
+    title: `Risk: ${edge.riskTier.charAt(0).toUpperCase() + edge.riskTier.slice(1)}`,
+    description: edge.riskTier === 'low'
+      ? 'Strong edge with high confidence across multiple systems. This is the type of spot our model performs best on historically.'
+      : edge.riskTier === 'medium'
+        ? 'Solid value spot with moderate confidence. The edge is real but book movement or late-breaking news could narrow it.'
+        : 'The edge exists but confidence is lower. Consider a smaller position size or wait for line movement to confirm.',
+    color: edge.riskTier === 'low' ? 'bg-primary/15 text-primary' : edge.riskTier === 'medium' ? 'bg-amber-500/15 text-amber-400' : 'bg-red-500/15 text-red-400',
+  });
+
+  // 5. System-specific insight (pick the best scoring system and explain its logic)
+  if (edge.systemScores) {
+    const bestSystem = Object.entries(edge.systemScores)
+      .sort(([, a]: any, [, b]: any) => (b.score ?? 0) - (a.score ?? 0))[0];
+    if (bestSystem) {
+      const [sysName, data] = bestSystem as [string, any];
+      const sysColors = SYSTEM_COLORS[sysName];
+      let sysExplanation = '';
+      if (sysName === 'SE24') {
+        sysExplanation = `SE24 scored this ${Math.round(data.score)}/100 based on raw edge magnitude (${Math.round(data.baseEdge)}/40) and market coverage (${Math.round(data.market)} pts). ${data.baseEdge >= 30 ? 'The edge is exceptionally strong.' : 'Solid base edge with decent market support.'}`;
+      } else if (sysName === 'The King') {
+        sysExplanation = `The King scored ${Math.round(data.score)}/100. Edge strength (${Math.round(data.baseEdge)}/40) + market depth (${Math.round(data.market)}/20) + situational factors (${Math.round(data.situational)}/20)${data.numerology > 0 ? ` + alignment bonus (+${Math.round(data.numerology)})` : ''}. ${data.score >= 75 ? 'Kobe-level conviction.' : 'Qualified play by King standards.'}`;
+      } else if (sysName === 'The Magic') {
+        sysExplanation = `The Magic scored ${Math.round(data.score)}/100 using 9-layer analysis. Stricter thresholds than other systems — when Magic qualifies a pick, it means the edge survived conservative filters including matchup memory and volume checks.`;
+      } else if (sysName === 'The Chef') {
+        sysExplanation = `The Chef scored ${Math.round(data.score)}/100 — our most conservative system. Chef requires verified market data from 2+ books, passes a trap detection gate, and needs strong base edge. This passing Chef's filter is a high-confidence signal.`;
+      }
+      points.push({
+        icon: Crosshair,
+        title: `${sysName} Breakdown`,
+        description: sysExplanation,
+        color: `${sysColors?.bg ?? 'bg-muted/15'} ${sysColors?.text ?? 'text-muted-foreground'}`,
+      });
+    }
+  }
+
+  return points;
+}
+
 /* ─── Full Detail Drawer ─── */
 function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => void }) {
   const riskColor = edge.riskTier === 'low' ? 'text-primary' : edge.riskTier === 'medium' ? 'text-caution' : 'text-negative';
@@ -284,6 +391,27 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
             <p className="text-[10px] text-muted-foreground/60 mt-2">
               Best available at <span className="text-foreground font-medium">{edge.sportsbook}</span>
             </p>
+          </section>
+
+          {/* ─── Why This Pick ─── */}
+          <section className="bg-card border border-border/60 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Lightbulb className="h-4 w-4 text-primary" />
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Why This Pick</span>
+            </div>
+            <div className="space-y-3">
+              {generateWhyExplanation(edge).map((point, i) => (
+                <div key={i} className="flex items-start gap-2.5">
+                  <div className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${point.color}`}>
+                    <point.icon className="h-3 w-3" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold block">{point.title}</span>
+                    <span className="text-[11px] text-muted-foreground leading-relaxed">{point.description}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
 
           {/* ─── System Scores ─── */}
