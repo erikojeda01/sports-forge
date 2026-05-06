@@ -225,10 +225,12 @@ export function MobileDashboard() {
   const topProps = useMemo(() => {
     if (!isAfter8amEST) return []; // Don't show props before 8am EST
     if (!propsRaw || propsRaw.length === 0) return [];
-    const today = new Date().toISOString().slice(0, 10);
+    // 18h rolling window — UTC-date string compare drops US evening props
+    // captured after midnight UTC.
+    const cutoff = new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString();
     const todayProps = propsRaw.filter((p: any) => {
       if (!p.captured_at) return true;
-      return p.captured_at.slice(0, 10) === today;
+      return p.captured_at >= cutoff;
     });
     // Deduplicate: keep one entry per player+market (best odds)
     const seen = new Map<string, any>();
@@ -239,7 +241,7 @@ export function MobileDashboard() {
       }
     }
     return Array.from(seen.values()).slice(0, 8);
-  }, [propsRaw]);
+  }, [propsRaw, isAfter8amEST]);
 
   // Discipline score from real data
   const disciplineScore = useMemo(() => {
@@ -539,6 +541,14 @@ export function MobileDashboard() {
           <Link to="/edges" className="block px-4 py-2.5 text-center text-[10px] text-primary font-medium border-t border-border/40 hover:bg-primary/5 transition-colors">
             View All Edges
           </Link>
+        </section>
+      )}
+
+      {/* Props empty state — only when 8am EST gate has opened but no data yet */}
+      {isAfter8amEST && topProps.length === 0 && (
+        <section className="bg-card border border-border/60 rounded-xl p-4 text-center">
+          <Zap className="h-4 w-4 text-muted-foreground/40 mx-auto mb-2" />
+          <p className="text-[11px] text-muted-foreground/50">No props available yet — data refreshes hourly</p>
         </section>
       )}
 
