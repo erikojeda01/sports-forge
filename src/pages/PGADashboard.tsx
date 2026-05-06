@@ -24,14 +24,26 @@ const MovementIcon = ({ dir }: { dir: string }) => {
 };
 
 function confToNum(c: any): number {
-  if (typeof c === 'number') return c;
+  if (typeof c === 'number') return c > 0 ? c : 50;
   if (typeof c === 'string') {
     const n = parseFloat(c);
-    if (!isNaN(n)) return n;
+    if (!isNaN(n) && n > 0) return n;
     const map: Record<string, number> = { high: 85, medium: 65, low: 40 };
     return map[c.toLowerCase()] ?? 50;
   }
   return 50;
+}
+
+function formatMarketName(m: string): string {
+  const map: Record<string, string> = {
+    'h2h': 'Moneyline',
+    'spreads': 'Spread',
+    'totals': 'Totals',
+    'draw_no_bet': 'Draw No Bet',
+    'btts': 'Both Teams to Score',
+    'double_chance': 'Double Chance',
+  };
+  return map[m?.toLowerCase()] ?? m?.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) ?? '—';
 }
 
 /* ─── MAIN PAGE ─── */
@@ -204,7 +216,7 @@ export default function PGADashboard() {
                 <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
                   <th className="text-left p-3 font-medium">Player</th>
                   <th className="text-left p-3 font-medium">Market</th>
-                  <th className="text-left p-3 font-medium">Side</th>
+                  <th className="text-left p-3 font-medium">Pick</th>
                   <th className="text-right p-3 font-medium">Edge</th>
                   <th className="text-left p-3 font-medium">Book</th>
                   <th className="text-left p-3 font-medium">Confidence</th>
@@ -214,10 +226,10 @@ export default function PGADashboard() {
                 {bestEdges.map((a) => (
                   <tr key={a.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                     <td className="p-3"><span className="font-medium">{a.team}</span></td>
-                    <td className="p-3 text-muted-foreground">{a.market}</td>
-                    <td className="p-3"><span className={a.moneyline ? 'text-positive font-medium' : 'text-muted-foreground'}>{a.moneyline ? 'Moneyline' : 'Spread'}</span></td>
+                    <td className="p-3 text-muted-foreground">{formatMarketName(a.market)}</td>
+                    <td className="p-3"><span className="text-positive font-medium">{formatMarketName(a.market)}{a.moneyline ? ` ${Number(a.moneyline) > 0 ? '+' : ''}${a.moneyline}` : ''}</span></td>
                     <td className="p-3 text-right"><EdgeDisplay value={Number(a.edge_pct || 0)} /></td>
-                    <td className="p-3 text-xs text-muted-foreground">{a.best_book || a.market}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.best_book || '—'}</td>
                     <td className="p-3"><ConfidenceBar value={confToNum(a.confidence)} /></td>
                   </tr>
                 ))}
