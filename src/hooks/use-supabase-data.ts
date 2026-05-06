@@ -41,9 +41,14 @@ export function useAlerts() {
   return useQuery({
     queryKey: ['alerts'],
     queryFn: async () => {
+      // Only fetch today's alerts — drops stale rows that lingered through
+      // pipeline cleanup gaps.
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
       const { data, error } = await supabase
         .from('alerts')
         .select('*')
+        .gte('created_at', today.toISOString())
         .order('edge_pct', { ascending: false });
       if (error) throw error;
       return data ?? [];

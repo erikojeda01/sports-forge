@@ -663,7 +663,17 @@ function processOddsToEdges(
     }
   }
 
-  return edges;
+  // Dedupe by game_id+market — keep best edge per game.
+  // game_id is the API's stable key, more reliable than team-name comparison.
+  const dedupMap = new Map<string, ProcessedEdge>();
+  for (const edge of edges) {
+    const key = `${edge.game_id}|${edge.market}`;
+    const existing = dedupMap.get(key);
+    if (!existing || edge.edge_pct > existing.edge_pct) {
+      dedupMap.set(key, edge);
+    }
+  }
+  return Array.from(dedupMap.values());
 }
 
 /* ─── Stage 3: Generate Alerts from Edges (4-System Engine) ─── */
@@ -807,6 +817,19 @@ Deno.serve(async (req) => {
 
     console.log(`Pipeline starting for ${sportsToFetch.length} sports: ${sportsToFetch.map(s => s.name).join(', ')}`);
 
+    // Global cleanup: drop any ungraded alerts older than 24h regardless of sport.
+    // Catches stale rows for sports that no longer have games (off-season, etc.)
+    {
+      const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { error: purgeErr } = await supabase
+        .from('alerts')
+        .delete()
+        .is('result', null)
+        .lt('created_at', yesterday);
+      if (purgeErr) console.warn('24h purge error:', purgeErr.message);
+      else console.log('Cleaned stale ungraded alerts older than 24h');
+    }
+
     const results: Record<string, { rows: number; edges: number; alerts: number; error?: string }> = {};
     let totalRows = 0;
     let totalEdges = 0;
@@ -814,6 +837,15 @@ Deno.serve(async (req) => {
 
     for (const sport of sportsToFetch) {
       try {
+        // Always clear old ungraded alerts for this sport up front, BEFORE
+        // any early-exit (API failure, 0 games). Otherwise stale rows leak
+        // into the UI for sports that no longer have games today.
+        await supabase
+          .from('alerts')
+          .delete()
+          .eq('sport_key', sport.key)
+          .is('result', null);
+
         // ═══════════════════════════════════════════
         // STAGE 1: Fetch from The Odds API
         // ═══════════════════════════════════════════
@@ -954,18 +986,11 @@ Deno.serve(async (req) => {
         // ═══════════════════════════════════════════
         // STAGE 3: Generate Alerts (4-System Engine)
         // ═══════════════════════════════════════════
+        // (Old ungraded alerts were already cleared at the top of this sport's loop.)
         console.log(`[Stage 3] Generating alerts for ${sport.name} (4-system engine)...`);
         const alerts = generateAlerts(edges, sport.name, bookCountMap, impliedRangeMap);
 
         if (alerts.length > 0) {
-          // Delete ALL old ungraded alerts for this sport (not just 'new')
-          // This ensures stale alerts with null team names get replaced
-          await supabase
-            .from('alerts')
-            .delete()
-            .eq('sport_key', sport.key)
-            .is('result', null);  // Only delete ungraded — keep graded history
-
           // Upsert alerts (use alert_key for dedup)
           const { error: alertErr } = await supabase
             .from('alerts')

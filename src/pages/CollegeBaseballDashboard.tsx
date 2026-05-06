@@ -28,7 +28,13 @@ function confToNum(c: any): number {
   if (typeof c === 'string') {
     const n = parseFloat(c);
     if (!isNaN(n) && n > 0) return n;
-    const map: Record<string, number> = { high: 85, medium: 65, low: 40 };
+    const map: Record<string, number> = {
+      'high': 85,
+      'medium-high': 78,
+      'medium': 65,
+      'low-medium': 52,
+      'low': 40,
+    };
     return map[c.toLowerCase()] ?? 50;
   }
   return 50;

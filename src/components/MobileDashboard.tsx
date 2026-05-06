@@ -408,7 +408,10 @@ export function MobileDashboard() {
           <div className="divide-y divide-border/30">
             {topAlerts.slice(0, 5).map((alert: any, i: number) => {
               const opponent = getOpponent(alert);
-              const showSide = alert.side && alert.side !== alert.team;
+              // For h2h/moneyline, side is "home"/"away" — already implied by
+              // the team name, so don't render it as a duplicate label.
+              const isH2H = alert.market === 'h2h' || alert.market === 'Moneyline';
+              const showSide = !isH2H && alert.side && alert.side !== alert.team;
               return (
                 <div key={alert.id ?? i} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
@@ -558,7 +561,8 @@ export function MobileDashboard() {
           </div>
           <div className="divide-y divide-border/30">
             {yesterdayResults.picks.map((pick: any, i: number) => {
-              const showSide = pick.side && pick.side !== pick.team;
+              const isH2H = pick.market === 'h2h' || pick.market === 'Moneyline';
+              const showSide = !isH2H && pick.side && pick.side !== pick.team;
               return (
                 <div key={i} className="flex items-center justify-between px-4 py-2.5 gap-2">
                   <div className="flex items-center gap-2 min-w-0 flex-1">

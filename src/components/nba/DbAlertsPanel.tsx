@@ -234,9 +234,11 @@ export function DbAlertsPanel({ sportKey }: DbAlertsPanelProps = {}) {
                       <Shield className="h-3.5 w-3.5 text-warning" />
                     )}
                     <span className="text-xs font-semibold">{a.team}</span>
-                    <span className="text-[10px] text-muted-foreground capitalize">
-                      ({a.side})
-                    </span>
+                    {a.market !== 'h2h' && a.market !== 'Moneyline' && (
+                      <span className="text-[10px] text-muted-foreground capitalize">
+                        ({a.side})
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     {status && (
