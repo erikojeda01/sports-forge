@@ -75,13 +75,23 @@ export function MobileDashboard() {
   const { data: perfRaw, isLoading: perfLoading } = usePerformanceSnapshots();
   const { data: alertsRawUnfiltered } = useAlerts();
   // Filter out old n8n template entries with {$json...} placeholders
-  const alertsRaw = useMemo(() =>
-    (alertsRawUnfiltered ?? []).filter((a: any) => {
+  const alertsRaw = useMemo(() => {
+    const filtered = (alertsRawUnfiltered ?? []).filter((a: any) => {
       const t = `${a.team ?? ''}${a.home_team ?? ''}${a.away_team ?? ''}`;
       return !t.includes('json') && !t.includes('{') && !t.includes('}');
-    }),
-    [alertsRawUnfiltered]
-  );
+    });
+    // Dedupe both sides of same game+market — keep highest edge.
+    // Pipeline already dedupes; this is a safety net for stale rows.
+    const sorted = [...filtered].sort((a: any, b: any) => Math.abs(b.edge_pct ?? 0) - Math.abs(a.edge_pct ?? 0));
+    const seen = new Set<string>();
+    return sorted.filter((a: any) => {
+      const teams = [a.home_team ?? '', a.away_team ?? ''].sort().join('|');
+      const key = `${teams}|${a.market ?? ''}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [alertsRawUnfiltered]);
   const { data: propsRaw } = usePlayerProps();
   const { data: recordsRaw } = useDailyRecords();
   const { data: yesterdayRaw } = useYesterdayResults();

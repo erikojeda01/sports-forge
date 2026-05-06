@@ -80,6 +80,7 @@ export default function NCAABDashboard() {
     () => ncaabAlerts
       .filter(a => a.edge_pct && a.edge_pct > 0)
       .sort((a, b) => Number(b.edge_pct || 0) * confToNum(b.confidence) - Number(a.edge_pct || 0) * confToNum(a.confidence))
+      .filter((a, _i, arr) => arr.findIndex(x => x.home_team === a.home_team && x.away_team === a.away_team && x.market === a.market) === _i)
       .slice(0, 6),
     [ncaabAlerts]
   );

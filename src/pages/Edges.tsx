@@ -19,6 +19,9 @@ interface EdgeData {
   sportLabel: string;
   awayTeam: string;
   homeTeam: string;
+  pickTeam: string;
+  isHome: boolean;
+  moneyline: number | null;
   betType: string;
   line: string;
   edge: number;
@@ -83,12 +86,21 @@ function mapPlayToEdge(p: any): EdgeData {
     p.books.forEach((b: any) => books.push({ name: b.name, line: b.line ?? '—', odds: b.odds ?? '—' }));
   }
 
+  const homeTeam = p.home_team ?? 'TBD';
+  const awayTeam = p.away_team ?? 'TBD';
+  const pickTeam = p.team ?? p.pick_team ?? homeTeam;
+  const isHome = pickTeam === homeTeam;
+  const moneyline: number | null = typeof p.moneyline === 'number' ? p.moneyline : null;
+
   return {
     id: String(p.id),
     sport,
     sportLabel,
-    awayTeam: p.away_team ?? 'TBD',
-    homeTeam: p.home_team ?? 'TBD',
+    awayTeam,
+    homeTeam,
+    pickTeam,
+    isHome,
+    moneyline,
     betType: p.market ?? 'Spread',
     line: p.pick_label ?? '—',
     edge,
@@ -156,7 +168,7 @@ function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
           {edge.systems.map(s => <SystemBadge key={s} name={s} />)}
           {edge.bestSystemScore && (
             <span className="text-[9px] font-bold text-muted-foreground/60 ml-1 tabular-nums">
-              {edge.bestSystemScore}/100
+              {Math.round(Number(edge.bestSystemScore))}/100
             </span>
           )}
         </div>
@@ -166,11 +178,18 @@ function EdgeCard({ edge, onTap }: { edge: EdgeData; onTap: () => void }) {
       <div className="flex items-center justify-between">
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-black tracking-tight truncate">
-            {edge.awayTeam} <span className="text-muted-foreground/40 font-normal">@</span> {edge.homeTeam}
+            <span className="text-foreground">{edge.pickTeam}</span>
+            <span className="text-sm text-muted-foreground/60 font-normal">
+              {' '}{edge.isHome ? 'vs' : '@'} {edge.isHome ? edge.awayTeam : edge.homeTeam}
+            </span>
           </h3>
           <div className="flex items-center gap-3 mt-1">
-            <span className="text-xs text-muted-foreground">{edge.betType}</span>
-            <span className="text-xs font-semibold">{edge.line}</span>
+            <span className="text-xs font-semibold">
+              {edge.pickTeam} {edge.betType === 'Moneyline' ? 'ML' : edge.betType}{' '}
+              {edge.moneyline !== null
+                ? (edge.moneyline > 0 ? `+${edge.moneyline}` : edge.moneyline)
+                : edge.line}
+            </span>
             <span className="text-xs font-bold text-primary">+{Number(edge.edge).toFixed(1)}%</span>
           </div>
         </div>
@@ -206,7 +225,10 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
                 )}
               </div>
               <h2 className="text-xl font-black tracking-tight">
-                {edge.awayTeam} <span className="text-muted-foreground/40 font-normal">@</span> {edge.homeTeam}
+                <span className="text-foreground">{edge.pickTeam}</span>
+                <span className="text-base text-muted-foreground/60 font-normal">
+                  {' '}{edge.isHome ? 'vs' : '@'} {edge.isHome ? edge.awayTeam : edge.homeTeam}
+                </span>
               </h2>
             </div>
             <button
@@ -230,7 +252,7 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
                 </div>
                 <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
                   <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Confidence</span>
-                  <span className={`text-lg font-black tabular-nums ${confColor}`}>{edge.confidence}</span>
+                  <span className={`text-lg font-black tabular-nums ${confColor}`}>{Math.round(Number(edge.confidence))}</span>
                 </div>
                 <div className="bg-card border border-border/60 rounded-lg p-3 text-center">
                   <span className="text-[9px] text-muted-foreground/60 uppercase tracking-wider block mb-1">Risk</span>
@@ -248,8 +270,14 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold">{edge.betType}</p>
-                <p className="text-xl font-black">{edge.line}</p>
+                <p className="text-sm font-bold">
+                  {edge.pickTeam} {edge.betType === 'Moneyline' ? 'ML' : edge.betType}
+                </p>
+                <p className="text-xl font-black">
+                  {edge.moneyline !== null
+                    ? (edge.moneyline > 0 ? `+${edge.moneyline}` : edge.moneyline)
+                    : edge.line}
+                </p>
               </div>
               <EVGauge value={edge.edge} size={72} strokeWidth={4} />
             </div>
@@ -275,7 +303,7 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
               {edge.bestSystemScore && (
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <span className="text-2xl font-black tabular-nums">{edge.bestSystemScore}</span>
+                    <span className="text-2xl font-black tabular-nums">{Math.round(Number(edge.bestSystemScore))}</span>
                     <span className="text-xs text-muted-foreground/60 ml-1">/ 100</span>
                   </div>
                   <div className="text-right">
@@ -302,13 +330,13 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
                       <div key={sysName} className={`p-2.5 rounded-lg border ${colors.border} ${colors.bg}`}>
                         <div className="flex items-center justify-between mb-1">
                           <span className={`text-[10px] font-bold uppercase ${colors.text}`}>{sysName}</span>
-                          <span className="text-xs font-bold tabular-nums">{data.score}/100</span>
+                          <span className="text-xs font-bold tabular-nums">{Math.round(Number(data.score))}/100</span>
                         </div>
                         <div className="flex items-center gap-2 text-[9px] text-muted-foreground/60">
-                          <span>Base:{data.baseEdge}</span>
-                          <span>Mkt:{data.market}</span>
-                          <span>Sit:{data.situational}</span>
-                          {data.numerology > 0 && <span>Num:+{data.numerology}</span>}
+                          <span>Base:{Math.round(Number(data.baseEdge))}</span>
+                          <span>Mkt:{Math.round(Number(data.market))}</span>
+                          <span>Sit:{Math.round(Number(data.situational))}</span>
+                          {Number(data.numerology) > 0 && <span>Num:+{Math.round(Number(data.numerology))}</span>}
                           {data.trapStatus !== 'clean' && (
                             <span className="text-caution">Trap:{data.trapStatus}</span>
                           )}
@@ -331,7 +359,7 @@ function EdgeDetailDrawer({ edge, onClose }: { edge: EdgeData; onClose: () => vo
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-2xl font-black tabular-nums">{edge.se24Score}</span>
+                  <span className="text-2xl font-black tabular-nums">{Math.round(Number(edge.se24Score))}</span>
                   <span className="text-xs text-muted-foreground/60 ml-1">/ 100</span>
                 </div>
                 <span className={`text-xs font-bold uppercase px-2 py-1 rounded ${
@@ -475,14 +503,22 @@ export default function Edges() {
       const edge = a.edge_pct ?? 0;
       const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;
       const rec: Recommendation = edge >= 5 ? 'strong' : edge >= 3 ? 'lean' : 'pass';
+      const homeTeam = a.home_team ?? 'TBD';
+      const awayTeam = a.away_team ?? 'TBD';
+      const pickTeam = a.team ?? (a.side === 'home' ? homeTeam : awayTeam);
+      const isHome = pickTeam === homeTeam;
+      const ml: number | null = typeof a.moneyline === 'number' ? a.moneyline : null;
       return {
         id: a.alert_key ?? String(a.id ?? Math.random()),
         sport: sportKey,
         sportLabel,
-        awayTeam: a.away_team ?? 'TBD',
-        homeTeam: a.home_team ?? 'TBD',
+        awayTeam,
+        homeTeam,
+        pickTeam,
+        isHome,
+        moneyline: ml,
         betType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
-        line: a.moneyline ? (a.moneyline > 0 ? `+${a.moneyline}` : String(a.moneyline)) : '—',
+        line: ml !== null ? (ml > 0 ? `+${ml}` : String(ml)) : '—',
         edge,
         confidence,
         recommendation: rec,
@@ -512,7 +548,7 @@ export default function Edges() {
     // Merge: alerts first, then plays (deduped by rough match)
     const allEdges = [...alertEdges, ...playEdges];
 
-    return allEdges
+    const sorted = allEdges
       .filter(e => {
         // Sport filter
         if (sportFilter !== 'all') {
@@ -530,6 +566,18 @@ export default function Edges() {
         if (b.systemCount !== a.systemCount) return b.systemCount - a.systemCount;
         return b.edge - a.edge;
       });
+
+    // Safety net: dedupe both sides of the same game+market — keep the first
+    // (highest edge after sorting). The pipeline already dedupes, but if old
+    // rows linger we don't want them showing both sides.
+    const seen = new Set<string>();
+    return sorted.filter(e => {
+      const teams = [e.homeTeam, e.awayTeam].sort().join('|');
+      const key = `${teams}|${e.betType}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }, [alertsRaw, playsRaw, sportFilter, systemFilter]);
 
   if (!user) return <SignedOutState />;

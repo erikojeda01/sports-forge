@@ -115,6 +115,11 @@ export default function Dashboard() {
         const t = `${a.team ?? ''}${a.home_team ?? ''}${a.away_team ?? ''}`;
         return !t.includes('json') && !t.includes('{') && !t.includes('}');
       })
+      // Dedupe both sides of same game+market — keep highest edge.
+      .sort((a: any, b: any) => Math.abs(b.edge_pct ?? 0) - Math.abs(a.edge_pct ?? 0))
+      .filter((a: any, _i: number, arr: any[]) =>
+        arr.findIndex((x: any) => x.home_team === a.home_team && x.away_team === a.away_team && x.market === a.market) === _i
+      )
       .map((a: any): PropOpportunity => {
       const edge = Number(a.edge_pct ?? 0);
       const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;

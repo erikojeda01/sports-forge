@@ -752,7 +752,21 @@ function generateAlerts(
     });
   }
 
-  return alerts;
+  // Dedupe: for each game+market, keep only the side with the highest edge.
+  // You can't have an edge on both sides of the same moneyline/spread, so the
+  // model-picked side with the larger edge is the real signal; the other is
+  // bookmaker juice on the opposite outcome.
+  const dedupedByGame = new Map<string, any>();
+  for (const alert of alerts) {
+    const teams = [alert.home_team ?? '', alert.away_team ?? ''].sort().join('|');
+    const key = `${teams}|${alert.market}`;
+    const existing = dedupedByGame.get(key);
+    if (!existing || (alert.edge_pct ?? 0) > (existing.edge_pct ?? 0)) {
+      dedupedByGame.set(key, alert);
+    }
+  }
+
+  return Array.from(dedupedByGame.values());
 }
 
 /* ─── Main handler ─── */
