@@ -166,19 +166,26 @@ const propDetailDb: Record<string, PropDetail> = {
 function getOrBuildPropDetail(player: string, propType: string, data?: Partial<PropDetail>): PropDetail {
   const key = `${player}-${propType}`;
   if (propDetailDb[key]) return propDetailDb[key];
-  // Generic fallback
+  // Coerce DB-derived numerics — Supabase returns numeric columns as strings.
+  const line = Number(data?.line || 0);
+  const odds = Number(data?.odds || -110);
+  const edge = Number(data?.edge || 4.0);
+  const confidence = Number(data?.confidence || 60);
+  const modelProjection = Number(data?.modelProjection || 0);
+  const fallbackEdge = Number(data?.edge || 3);
+  const projection = modelProjection || line || 1;
   return {
     player, team: data?.team || 'TBD', game: data?.game || '', propType, side: data?.side || 'over',
-    line: data?.line || 0, odds: data?.odds || -110, recommendation: data?.recommendation || 'lean',
-    confidence: data?.confidence || 60, riskTier: data?.riskTier || 'medium', edge: data?.edge || 4.0,
-    modelProjection: data?.modelProjection || 0, consensus: data?.line || 0, fairProb: 55, impliedProb: 50,
+    line, odds, recommendation: data?.recommendation || 'lean',
+    confidence, riskTier: data?.riskTier || 'medium', edge,
+    modelProjection, consensus: line, fairProb: 55, impliedProb: 50,
     books: [
-      { name: 'FanDuel', line: data?.line || 0, odds: -110, edge: data?.edge || 3 },
-      { name: 'DraftKings', line: data?.line || 0, odds: -115, edge: (data?.edge || 3) - 0.5 },
-      { name: 'BetMGM', line: data?.line || 0, odds: -108, edge: (data?.edge || 3) + 0.3 },
+      { name: 'FanDuel', line, odds: -110, edge: fallbackEdge },
+      { name: 'DraftKings', line, odds: -115, edge: fallbackEdge - 0.5 },
+      { name: 'BetMGM', line, odds: -108, edge: fallbackEdge + 0.3 },
     ],
-    simOverRate: 55 + (data?.edge || 3), simUnderRate: 45 - (data?.edge || 3),
-    simMean: (data?.modelProjection || data?.line || 1) + 0.1, simMedian: data?.modelProjection || data?.line || 1,
+    simOverRate: 55 + fallbackEdge, simUnderRate: 45 - fallbackEdge,
+    simMean: projection + 0.1, simMedian: projection,
     simFloor: 0, simCeiling: 5,
     distribution: [
       { value: 0, pct: 12 }, { value: 1, pct: 25 }, { value: 2, pct: 30 }, { value: 3, pct: 20 }, { value: 4, pct: 10 }, { value: 5, pct: 3 },

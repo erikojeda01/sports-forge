@@ -64,18 +64,23 @@ export function BankrollDashboard({ settings, bets, onInit, onUpdate, onAdjust }
     );
   }
 
-  const totalProfit = settings.current_bankroll - settings.starting_bankroll;
-  const roi = settings.starting_bankroll > 0 ? (totalProfit / settings.starting_bankroll) * 100 : 0;
+  const currentBankroll = Number(settings.current_bankroll);
+  const startingBankroll = Number(settings.starting_bankroll);
+  const unitSize = Number(settings.unit_size);
+  const totalProfit = currentBankroll - startingBankroll;
+  const roi = startingBankroll > 0 ? (totalProfit / startingBankroll) * 100 : 0;
 
   const settled = bets.filter((b) => b.result === 'win' || b.result === 'loss' || b.result === 'push');
-  const totalUnitsWon = settled.reduce((s, b) => s + (b.profit ?? 0) / settings.unit_size, 0);
+  const totalUnitsWon = unitSize > 0
+    ? settled.reduce((s, b) => s + Number(b.profit ?? 0) / unitSize, 0)
+    : 0;
 
   const cards = [
-    { label: 'Current Bankroll', value: `$${settings.current_bankroll.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, icon: Wallet, positive: settings.current_bankroll >= settings.starting_bankroll },
-    { label: 'Starting Bankroll', value: `$${settings.starting_bankroll.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, icon: DollarSign },
+    { label: 'Current Bankroll', value: `$${currentBankroll.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, icon: Wallet, positive: currentBankroll >= startingBankroll },
+    { label: 'Starting Bankroll', value: `$${startingBankroll.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, icon: DollarSign },
     { label: 'Total Profit', value: `${totalProfit >= 0 ? '+' : ''}$${totalProfit.toFixed(2)}`, icon: TrendingUp, positive: totalProfit >= 0 },
     { label: 'ROI', value: `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`, icon: BarChart3, positive: roi >= 0 },
-    { label: 'Unit Size', value: `$${settings.unit_size.toFixed(2)}`, icon: DollarSign },
+    { label: 'Unit Size', value: `$${unitSize.toFixed(2)}`, icon: DollarSign },
     { label: 'Units Won/Lost', value: `${totalUnitsWon >= 0 ? '+' : ''}${totalUnitsWon.toFixed(2)}u`, icon: TrendingUp, positive: totalUnitsWon >= 0 },
   ];
 

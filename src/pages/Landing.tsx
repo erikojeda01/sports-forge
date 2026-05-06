@@ -129,7 +129,7 @@ function AnimCounter({ end, suffix = '', prefix = '', decimals = 1 }: { end: num
     return () => obs.disconnect();
   }, [end]);
 
-  const display = val % 1 === 0 ? Math.round(val) : val.toFixed(decimals);
+  const display = val % 1 === 0 ? Math.round(val) : Number(val).toFixed(decimals);
   return <span ref={ref}>{prefix}{display}{suffix}</span>;
 }
 

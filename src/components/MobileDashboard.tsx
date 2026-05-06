@@ -114,6 +114,8 @@ export function MobileDashboard() {
     const p = yesterdayRaw.filter((a: any) => a.result === 'push').length;
     const picks = yesterdayRaw.slice(0, 5).map((a: any) => ({
       team: a.team ?? 'TBD',
+      market: a.market ?? '',
+      side: a.side ?? '',
       edge: a.edge_pct ?? 0,
       result: a.result,
       score: a.final_score,
@@ -166,12 +168,48 @@ export function MobileDashboard() {
         line: b.pick_label ?? b.line ?? '—',
         profit: b.profit ?? 0,
         result: b.result,
-        units: b.units ?? (b.profit ? (b.profit / 10).toFixed(2) : '0'),
+        units: b.units ?? (b.profit ? (Number(b.profit) / 10).toFixed(2) : '0'),
       }));
   }, [betsRaw]);
 
   // Top edges count
   const edgeCount = alertsRaw?.length ?? 0;
+
+  // Top alerts sorted by edge_pct (highest first) for actionable pick cards
+  const topAlerts = useMemo(() => {
+    if (!alertsRaw) return [];
+    return [...alertsRaw].sort((a: any, b: any) => (b.edge_pct ?? 0) - (a.edge_pct ?? 0));
+  }, [alertsRaw]);
+
+  // Map raw market keys (h2h, spreads, totals, …) to readable labels
+  const formatMarketLabel = (m: string) => {
+    if (!m) return 'Pick';
+    const lower = m.toLowerCase();
+    if (lower === 'h2h' || lower.includes('moneyline')) return 'Moneyline';
+    if (lower.includes('spread') || lower.includes('runline') || lower.includes('puckline')) return 'Spread';
+    if (lower.includes('total')) return 'Total';
+    return m.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  };
+
+  const confidenceColor = (c: string) => {
+    if (!c) return 'text-muted-foreground';
+    const lower = c.toLowerCase();
+    if (lower === 'high') return 'text-primary';
+    if (lower === 'medium') return 'text-amber-400';
+    return 'text-muted-foreground';
+  };
+
+  const getOpponent = (alert: any) => {
+    if (!alert?.home_team || !alert?.away_team || !alert?.team) return '';
+    return alert.team === alert.home_team ? alert.away_team : alert.home_team;
+  };
+
+  const systemBadgeColors: Record<string, string> = {
+    'SE24': 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+    'The King': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+    'The Magic': 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+    'The Chef': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  };
 
   // Today's top props (group by player, pick best line) — gated to 8am EST
   const topProps = useMemo(() => {
@@ -297,7 +335,7 @@ export function MobileDashboard() {
         </section>
       )}
 
-      {/* ─── Edges Alert with System Badges ─── */}
+      {/* ─── Edges Alert with System Badges + Top Picks Preview ─── */}
       {edgeCount > 0 && (
         <Link to="/edges" className="block bg-primary/8 border border-primary/20 rounded-xl p-3.5 hover:bg-primary/12 transition-colors">
           <div className="flex items-center justify-between">
@@ -315,29 +353,96 @@ export function MobileDashboard() {
           {/* System summary badges */}
           <div className="flex items-center gap-1.5 mt-2.5 ml-[42px]">
             {(() => {
-              // Count how many alerts each system flagged
               const counts: Record<string, number> = {};
               for (const a of (alertsRaw ?? [])) {
                 for (const sys of (a.systems ?? ['SE24'])) {
                   counts[sys] = (counts[sys] ?? 0) + 1;
                 }
               }
-              return Object.entries(counts).map(([sys, count]) => {
-                const colors: Record<string, string> = {
-                  'SE24': 'bg-blue-500/10 text-blue-400 border-blue-500/30',
-                  'The King': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-                  'The Magic': 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-                  'The Chef': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-                };
-                return (
-                  <span key={sys} className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${colors[sys] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>
-                    {sys} ({count})
-                  </span>
-                );
-              });
+              return Object.entries(counts).map(([sys, count]) => (
+                <span key={sys} className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${systemBadgeColors[sys] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>
+                  {sys} ({count})
+                </span>
+              ));
             })()}
           </div>
+          {/* Top pick preview — surfaces the recommended side, not just the count */}
+          {topAlerts.length > 0 && (
+            <div className="mt-3 ml-[42px] space-y-1">
+              {topAlerts.slice(0, 3).map((a: any, i: number) => (
+                <div key={a.id ?? i} className="flex items-center justify-between gap-2 text-[10px]">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-bold truncate">{a.team}</span>
+                    <span className="text-muted-foreground/60 shrink-0">· {formatMarketLabel(a.market)}</span>
+                  </div>
+                  <span className="text-primary font-bold tabular-nums shrink-0">+{Number(a.edge_pct ?? 0).toFixed(1)}%</span>
+                </div>
+              ))}
+            </div>
+          )}
         </Link>
+      )}
+
+      {/* ─── Today's Top Picks (actionable cards) ─── */}
+      {topAlerts.length > 0 && (
+        <section className="bg-card border border-border/60 rounded-xl overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
+            <div className="flex items-center gap-2">
+              <Zap className="h-3.5 w-3.5 text-primary" />
+              <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Today's Top Picks</span>
+            </div>
+            <span className="text-[10px] text-muted-foreground/40 tabular-nums">
+              {Math.min(topAlerts.length, 5)} of {topAlerts.length}
+            </span>
+          </div>
+          <div className="divide-y divide-border/30">
+            {topAlerts.slice(0, 5).map((alert: any, i: number) => {
+              const opponent = getOpponent(alert);
+              const showSide = alert.side && alert.side !== alert.team;
+              return (
+                <div key={alert.id ?? i} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-bold truncate">{alert.team}</span>
+                        {opponent && (
+                          <span className="text-[10px] text-muted-foreground/50 shrink-0">vs {opponent}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span className="text-[10px] font-medium text-muted-foreground">{formatMarketLabel(alert.market)}</span>
+                        {showSide && (
+                          <span className="text-[10px] text-muted-foreground/50">· {alert.side}</span>
+                        )}
+                        {alert.confidence && (
+                          <span className={`text-[10px] font-bold ${confidenceColor(alert.confidence)}`}>· {alert.confidence}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-sm font-black tabular-nums text-primary">+{Number(alert.edge_pct ?? 0).toFixed(1)}%</div>
+                      {alert.best_book && (
+                        <div className="text-[9px] text-muted-foreground/50 mt-0.5 truncate max-w-[80px]">{alert.best_book}</div>
+                      )}
+                    </div>
+                  </div>
+                  {alert.systems && alert.systems.length > 0 && (
+                    <div className="flex items-center gap-1 mt-2 flex-wrap">
+                      {alert.systems.map((sys: string) => (
+                        <span key={sys} className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${systemBadgeColors[sys] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>
+                          {sys}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <Link to="/edges" className="block px-4 py-2.5 text-center text-[10px] text-primary font-medium border-t border-border/40 hover:bg-primary/5 transition-colors">
+            View All {edgeCount} Edges
+          </Link>
+        </section>
       )}
 
       {/* ─── Recent Activity ─── */}
@@ -442,24 +547,34 @@ export function MobileDashboard() {
             </span>
           </div>
           <div className="divide-y divide-border/30">
-            {yesterdayResults.picks.map((pick: any, i: number) => (
-              <div key={i} className="flex items-center justify-between px-4 py-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  {pick.result === 'win' ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
-                  ) : pick.result === 'loss' ? (
-                    <XCircle className="h-3.5 w-3.5 text-negative shrink-0" />
-                  ) : (
-                    <div className="h-3.5 w-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
-                  )}
-                  <span className="text-xs font-bold truncate">{pick.team}</span>
+            {yesterdayResults.picks.map((pick: any, i: number) => {
+              const showSide = pick.side && pick.side !== pick.team;
+              return (
+                <div key={i} className="flex items-center justify-between px-4 py-2.5 gap-2">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {pick.result === 'win' ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                    ) : pick.result === 'loss' ? (
+                      <XCircle className="h-3.5 w-3.5 text-negative shrink-0" />
+                    ) : (
+                      <div className="h-3.5 w-3.5 rounded-full border border-muted-foreground/30 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold truncate block">{pick.team}</span>
+                      {(pick.market || showSide) && (
+                        <span className="text-[10px] text-muted-foreground/50 truncate block">
+                          {formatMarketLabel(pick.market)}{showSide ? ` · ${pick.side}` : ''}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] text-muted-foreground tabular-nums">{pick.score}</span>
+                    <span className="text-[10px] font-bold text-primary tabular-nums">+{Number(pick.edge).toFixed(1)}%</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] text-muted-foreground tabular-nums">{pick.score}</span>
-                  <span className="text-[10px] font-bold text-primary tabular-nums">+{Number(pick.edge).toFixed(1)}%</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

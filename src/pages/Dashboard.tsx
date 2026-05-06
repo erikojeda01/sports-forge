@@ -28,8 +28,10 @@ import { MobileDashboard } from '@/components/MobileDashboard';
 // ─── Map Supabase rows to app types ───
 
 function mapPlayToProps(p: any): PropOpportunity {
-  const edge = p.edge_percent ?? 0;
-  const confidence = p.confidence_score ?? 50;
+  const edge = Number(p.edge_percent ?? 0);
+  const confidence = Number(p.confidence_score ?? 50);
+  const line = Number(p.line ?? 0);
+  const odds = Number(p.odds ?? -110);
   const risk: RiskTier = edge >= 7 && confidence >= 70 ? 'low' : edge >= 4 ? 'medium' : 'high';
   const rec: Recommendation = edge >= 7 && confidence >= 70 ? 'strong' : edge >= 4 ? 'lean' : 'pass';
   return {
@@ -41,10 +43,10 @@ function mapPlayToProps(p: any): PropOpportunity {
     propType: p.market ?? '',
     side: (p.side ?? 'over') as Side,
     sportsbook: (p.book ?? 'FanDuel') as Sportsbook,
-    line: p.line ?? 0,
-    odds: p.odds ?? -110,
-    consensus: p.line ?? 0,
-    modelProjection: (p.line ?? 0) + edge * 0.1,
+    line,
+    odds,
+    consensus: line,
+    modelProjection: line + edge * 0.1,
     edge,
     confidence,
     riskTier: risk,
@@ -114,8 +116,10 @@ export default function Dashboard() {
         return !t.includes('json') && !t.includes('{') && !t.includes('}');
       })
       .map((a: any): PropOpportunity => {
-      const edge = a.edge_pct ?? 0;
+      const edge = Number(a.edge_pct ?? 0);
       const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;
+      const moneyline = Number(a.moneyline ?? -110);
+      const modelPct = Number(a.model_pct ?? 0);
       const risk = edge >= 5 && confidence >= 70 ? 'low' as const : edge >= 3 ? 'medium' as const : 'high' as const;
       const rec = edge >= 5 ? 'strong' as const : edge >= 3 ? 'lean' as const : 'pass' as const;
       const sportKey = a.sport_key ?? '';
@@ -135,10 +139,10 @@ export default function Dashboard() {
         propType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
         side: 'over' as any,
         sportsbook: (a.best_book ?? 'FanDuel') as any,
-        line: a.moneyline ?? 0,
-        odds: a.moneyline ?? -110,
+        line: moneyline,
+        odds: moneyline,
         consensus: 0,
-        modelProjection: a.model_pct ?? 0,
+        modelProjection: modelPct,
         edge,
         confidence,
         riskTier: risk,
@@ -181,10 +185,12 @@ export default function Dashboard() {
   const losses = settledBets.filter((b: any) => b.result === 'loss').length;
   const pushes = settledBets.filter((b: any) => b.result === 'push').length;
   const totalPnl = settledBets.reduce((s: number, b: any) => {
-    if (b.result === 'win' && b.odds && b.stake) {
-      return s + (b.odds > 0 ? b.stake * (b.odds / 100) : b.stake * (100 / Math.abs(b.odds)));
+    const stake = Number(b.stake ?? 0);
+    const odds = Number(b.odds ?? 0);
+    if (b.result === 'win' && odds && stake) {
+      return s + (odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds)));
     }
-    if (b.result === 'loss') return s - (b.stake ?? 0);
+    if (b.result === 'loss') return s - stake;
     return s;
   }, 0);
 
@@ -208,15 +214,15 @@ export default function Dashboard() {
   const avgConfidence = totalEdges > 0 ? Math.round(sortedProps.reduce((s, p) => s + p.confidence, 0) / totalEdges) : 0;
   const highVolCount = sortedProps.filter(p => p.riskTier === 'high').length;
   const recommendedBets = strongPlays >= 4 ? '3–5' : strongPlays >= 2 ? '2–4' : '1–2';
-  const bankroll = (perfRaw?.length ? (perfRaw[perfRaw.length - 1] as any).bankroll : null) ?? 0;
+  const bankroll = Number((perfRaw?.length ? (perfRaw[perfRaw.length - 1] as any).bankroll : null) ?? 0);
   const totalRecommendedRisk = focusPlays.length * 50;
-  const riskPct = ((totalRecommendedRisk / bankroll) * 100).toFixed(1);
+  const riskPct = bankroll > 0 ? ((totalRecommendedRisk / bankroll) * 100).toFixed(1) : '0';
 
   const winRate = (wins + losses) > 0 ? ((wins / (wins + losses)) * 100).toFixed(1) : '0';
   const roi = totalPnl !== 0 && settledBets.length > 0
-    ? ((totalPnl / settledBets.reduce((s: number, b: any) => s + (b.stake ?? 0), 0)) * 100).toFixed(1)
+    ? ((totalPnl / settledBets.reduce((s: number, b: any) => s + Number(b.stake ?? 0), 0)) * 100).toFixed(1)
     : '0';
-  const avgCLV = perfRaw?.length ? (perfRaw.reduce((s: number, p: any) => s + (p.clv ?? 0), 0) / perfRaw.length).toFixed(1) : '0';
+  const avgCLV = perfRaw?.length ? (perfRaw.reduce((s: number, p: any) => s + Number(p.clv ?? 0), 0) / perfRaw.length).toFixed(1) : '0';
 
   const dailyWarnings: string[] = [];
   if (totalEdges > 0 && avgConfidence < 65) dailyWarnings.push('Limited high-confidence edges today — be selective');
@@ -432,10 +438,10 @@ export default function Dashboard() {
 
       {/* ─── SUMMARY STATS ─── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2">
-        <StatCard label="Open Bets" value={String(openBets.length)} sub={`$${openBets.reduce((s: number, b: any) => s + (b.stake ?? 0), 0)} at risk`} />
+        <StatCard label="Open Bets" value={String(openBets.length)} sub={`$${openBets.reduce((s: number, b: any) => s + Number(b.stake ?? 0), 0)} at risk`} />
         <StatCard label="Win Rate" value={`${winRate}%`} trend={Number(winRate) > 55 ? 'up' : Number(winRate) > 45 ? 'flat' : 'down'} sub="All time" />
         <StatCard label="ROI" value={`${roi}%`} trend={Number(roi) > 0 ? 'up' : 'down'} />
-        <StatCard label="P&L" value={`$${totalPnl.toFixed(0)}`} trend={totalPnl > 0 ? 'up' : totalPnl < 0 ? 'down' : 'flat'} />
+        <StatCard label="P&L" value={`$${Number(totalPnl).toFixed(0)}`} trend={totalPnl > 0 ? 'up' : totalPnl < 0 ? 'down' : 'flat'} />
         <StatCard label="Avg CLV" value={`+${avgCLV}%`} trend="up" />
         <StatCard label="Record" value={`${wins}W–${losses}L–${pushes}P`} />
         {(() => {
@@ -598,7 +604,7 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-3 pt-3 border-t border-border/50">
                     <div>
                       <p className="text-[8px] sm:text-[9px] text-muted-foreground uppercase">Edge</p>
-                      <p className={`text-xs sm:text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{p.edge.toFixed(1)}%</p>
+                      <p className={`text-xs sm:text-sm font-black tabular-nums ${p.edge >= 7 ? 'text-positive' : 'text-caution'}`}>+{Number(p.edge).toFixed(1)}%</p>
                     </div>
                     <div>
                       <p className="text-[8px] sm:text-[9px] text-muted-foreground uppercase">Conf</p>
@@ -716,10 +722,10 @@ export default function Dashboard() {
                         <span className={`text-[11px] sm:text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
                       </td>
                       <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40">{p.line}</td>
-                      <td className="p-2 sm:p-2.5 text-center tabular-nums font-bold">{p.modelProjection.toFixed(1)}</td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums font-bold">{Number(p.modelProjection).toFixed(1)}</td>
                       <td className="p-2 sm:p-2.5 text-center">
                         <span className={`tabular-nums text-xs sm:text-sm font-black ${p.edge >= 7 ? 'text-positive' : p.edge >= 4 ? 'text-caution' : 'text-muted-foreground'}`}>
-                          +{p.edge.toFixed(1)}%
+                          +{Number(p.edge).toFixed(1)}%
                         </span>
                       </td>
                       <td className="p-2 sm:p-2.5 text-center border-l border-border/40">

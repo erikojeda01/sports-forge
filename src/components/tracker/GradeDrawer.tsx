@@ -26,9 +26,9 @@ function formatOdds(val: number | null | undefined) {
   return val > 0 ? `+${val}` : `${val}`;
 }
 
-function formatPct(val: number | null | undefined) {
+function formatPct(val: number | string | null | undefined) {
   if (val == null) return '—';
-  return `${val.toFixed(1)}%`;
+  return `${Number(val).toFixed(1)}%`;
 }
 
 export function GradeDrawer({ bet, open, onOpenChange, onGrade }: Props) {
@@ -104,14 +104,17 @@ export function GradeDrawer({ bet, open, onOpenChange, onGrade }: Props) {
               <span className="text-muted-foreground">Rec. Stake</span>
               <span className="font-bold tabular-nums">{formatStake(bet.rec_stake ?? 0)}</span>
             </div>
-            {bet.clv != null && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">CLV</span>
-                <span className={`font-semibold tabular-nums ${bet.clv >= 0 ? 'text-positive' : 'text-negative'}`}>
-                  {bet.clv >= 0 ? '+' : ''}{bet.clv.toFixed(1)}%
-                </span>
-              </div>
-            )}
+            {bet.clv != null && (() => {
+              const clv = Number(bet.clv);
+              return (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">CLV</span>
+                  <span className={`font-semibold tabular-nums ${clv >= 0 ? 'text-positive' : 'text-negative'}`}>
+                    {clv >= 0 ? '+' : ''}{clv.toFixed(1)}%
+                  </span>
+                </div>
+              );
+            })()}
             {bet.clv_quality && (
               <div className="flex justify-between">
                 <span className="text-muted-foreground">CLV Quality</span>

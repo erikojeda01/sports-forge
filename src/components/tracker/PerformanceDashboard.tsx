@@ -22,13 +22,13 @@ export function PerformanceDashboard({ bets }: Props) {
     const wins = settled.filter((b) => b.result === 'win').length;
     const losses = settled.filter((b) => b.result === 'loss').length;
     const winRate = settled.length > 0 ? (wins / settled.length) * 100 : 0;
-    const avgEdge = bets.length > 0 ? bets.reduce((s, b) => s + (b.edge_pct ?? 0), 0) / bets.length : 0;
+    const avgEdge = bets.length > 0 ? bets.reduce((s, b) => s + Number(b.edge_pct ?? 0), 0) / bets.length : 0;
     const clvBets = settled.filter((b) => b.clv != null);
-    const avgCLV = clvBets.length > 0 ? clvBets.reduce((s, b) => s + (b.clv ?? 0), 0) / clvBets.length : 0;
+    const avgCLV = clvBets.length > 0 ? clvBets.reduce((s, b) => s + Number(b.clv ?? 0), 0) / clvBets.length : 0;
     const officialCount = bets.filter((b) => isOfficialPlay(b.tier)).length;
     // ROI = totalProfit / totalStaked * 100 (using real dollar amounts)
-    const totalProfit = settled.reduce((s, b) => s + (b.profit ?? 0), 0);
-    const totalStaked = settled.reduce((s, b) => s + (b.dollar_amount ?? b.unit_amount ?? 0), 0);
+    const totalProfit = settled.reduce((s, b) => s + Number(b.profit ?? 0), 0);
+    const totalStaked = settled.reduce((s, b) => s + Number(b.dollar_amount ?? b.unit_amount ?? 0), 0);
     const roi = totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0;
     const systemFollowed = bets.filter((b) => b.followed_system === true).length;
     const systemRate = bets.length > 0 ? (systemFollowed / bets.length) * 100 : 0;

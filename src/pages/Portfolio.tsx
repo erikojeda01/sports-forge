@@ -137,11 +137,15 @@ export default function Portfolio() {
   // Filter to open bets only
   const trackedOpenBets = allBets.filter(b => b.result === 'open');
 
-  // Transform TrackedBet to OpenBet for display
+  // Transform TrackedBet to OpenBet for display.
+  // Supabase returns numeric columns as strings — coerce here so downstream
+  // arithmetic and .toFixed() calls are safe.
   const openBets: OpenBet[] = trackedOpenBets.map(b => {
-    const stake = b.dollar_amount ?? 0;
-    const units = b.unit_amount ?? (stake > 0 ? stake / 10 : 0); // default unit size = 10
-    const odds = b.odds ?? 0;
+    const stake = Number(b.dollar_amount ?? 0);
+    const units = Number(b.unit_amount ?? (stake > 0 ? stake / 10 : 0));
+    const odds = Number(b.odds ?? 0);
+    const line = Number(b.line ?? 0);
+    const edge = Number(b.edge_pct ?? 0);
     let potentialPayout = 0;
     if (odds > 0 && stake > 0) {
       potentialPayout = stake + (stake * (odds / 100));
@@ -149,9 +153,7 @@ export default function Portfolio() {
       potentialPayout = stake + (stake * (100 / Math.abs(odds)));
     }
 
-    // Extract sport from game string if possible (e.g., "NYY @ BOS" -> "MLB")
-    // For now, we'll use a simple heuristic based on team
-    const sport = 'N/A'; // Will be inferred or use market type
+    const sport = 'N/A';
 
     return {
       id: String(b.id ?? ''),
@@ -161,25 +163,25 @@ export default function Portfolio() {
       sport,
       propType: b.market ?? 'N/A',
       side: (b.side ?? 'N/A') as any,
-      line: b.line ?? 0,
-      currentLine: b.line ?? 0, // We don't track line movement in live data
+      line,
+      currentLine: line,
       odds,
       stake,
       units,
       sportsbook: b.sportsbook ?? 'Unknown',
-      edge: b.edge_pct ?? 0,
-      confidence: Math.round((b.edge_pct ?? 0) + 50), // Simple confidence estimate
+      edge,
+      confidence: Math.round(edge + 50),
       potentialPayout: Math.round(potentialPayout * 100) / 100,
     };
   });
 
   // Bankroll calculation
-  const currentBankroll = settings?.current_bankroll ?? 5000;
+  const currentBankroll = Number(settings?.current_bankroll ?? 5000);
   const sessionMaxExposure = currentBankroll * 0.15; // 15% of bankroll
 
   const totalStake = sumStake(openBets);
   const totalPayout = openBets.reduce((s, b) => s + b.potentialPayout, 0);
-  const bankrollPct = (totalStake / currentBankroll) * 100;
+  const bankrollPct = currentBankroll > 0 ? (totalStake / currentBankroll) * 100 : 0;
   const sessionRemaining = sessionMaxExposure - totalStake;
   const correlations = detectCorrelations(openBets);
 

@@ -124,6 +124,7 @@ export function useUserBets() {
       if (error) throw error;
       return data ?? [];
     },
+    refetchInterval: 5 * 60 * 1000,
   });
 }
 
@@ -140,5 +141,6 @@ export function usePerformanceSnapshots() {
       if (error) throw error;
       return data ?? [];
     },
+    refetchInterval: 5 * 60 * 1000,
   });
 }

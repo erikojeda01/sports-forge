@@ -28,24 +28,24 @@ export default function Analytics() {
     const openBets = bets.filter(b => !b.result || b.result === 'open');
 
     const winRate = graded.length > 0 ? (wins.length / graded.length) * 100 : 0;
-    const totalProfit = graded.reduce((sum, b) => sum + (b.profit ?? 0), 0);
-    const totalStaked = graded.reduce((sum, b) => sum + (b.dollar_amount ?? 0), 0);
+    const totalProfit = graded.reduce((sum, b) => sum + Number(b.profit ?? 0), 0);
+    const totalStaked = graded.reduce((sum, b) => sum + Number(b.dollar_amount ?? 0), 0);
     const roi = totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0;
 
     const avgEdge = bets.length > 0
-      ? bets.reduce((sum, b) => sum + (b.edge_pct ?? 0), 0) / bets.length
+      ? bets.reduce((sum, b) => sum + Number(b.edge_pct ?? 0), 0) / bets.length
       : 0;
 
     const clvBets = graded.filter(b => b.clv != null);
     const avgCLV = clvBets.length > 0
-      ? clvBets.reduce((sum, b) => sum + (b.clv ?? 0), 0) / clvBets.length
+      ? clvBets.reduce((sum, b) => sum + Number(b.clv ?? 0), 0) / clvBets.length
       : 0;
     const positiveCLVRate = clvBets.length > 0
-      ? (clvBets.filter(b => (b.clv ?? 0) > 0).length / clvBets.length) * 100
+      ? (clvBets.filter(b => Number(b.clv ?? 0) > 0).length / clvBets.length) * 100
       : 0;
 
-    const bankroll = settings?.current_bankroll ?? 0;
-    const startingBankroll = settings?.starting_bankroll ?? 0;
+    const bankroll = Number(settings?.current_bankroll ?? 0);
+    const startingBankroll = Number(settings?.starting_bankroll ?? 0);
     const bankrollChange = startingBankroll > 0
       ? ((bankroll - startingBankroll) / startingBankroll) * 100
       : 0;
@@ -55,8 +55,8 @@ export default function Analytics() {
       const tierBets = bets.filter(b => b.tier?.toUpperCase().startsWith(tier));
       const tierGraded = tierBets.filter(b => b.result && b.result !== 'open');
       const tierWins = tierGraded.filter(b => b.result === 'win');
-      const tierProfit = tierGraded.reduce((s, b) => s + (b.profit ?? 0), 0);
-      const tierStaked = tierGraded.reduce((s, b) => s + (b.dollar_amount ?? 0), 0);
+      const tierProfit = tierGraded.reduce((s, b) => s + Number(b.profit ?? 0), 0);
+      const tierStaked = tierGraded.reduce((s, b) => s + Number(b.dollar_amount ?? 0), 0);
       return {
         tier: `Tier ${tier}`,
         bets: tierBets.length,
@@ -77,8 +77,8 @@ export default function Analytics() {
     const byMarket = Array.from(marketMap.entries()).map(([market, mBets]) => {
       const mGraded = mBets.filter(b => b.result && b.result !== 'open');
       const mWins = mGraded.filter(b => b.result === 'win');
-      const mProfit = mGraded.reduce((s, b) => s + (b.profit ?? 0), 0);
-      const mStaked = mGraded.reduce((s, b) => s + (b.dollar_amount ?? 0), 0);
+      const mProfit = mGraded.reduce((s, b) => s + Number(b.profit ?? 0), 0);
+      const mStaked = mGraded.reduce((s, b) => s + Number(b.dollar_amount ?? 0), 0);
       return {
         market,
         bets: mBets.length,
@@ -98,8 +98,8 @@ export default function Analytics() {
     const bySide = Array.from(sideMap.entries()).map(([side, sBets]) => {
       const sGraded = sBets.filter(b => b.result && b.result !== 'open');
       const sWins = sGraded.filter(b => b.result === 'win');
-      const sProfit = sGraded.reduce((s, b) => s + (b.profit ?? 0), 0);
-      const sStaked = sGraded.reduce((s, b) => s + (b.dollar_amount ?? 0), 0);
+      const sProfit = sGraded.reduce((s, b) => s + Number(b.profit ?? 0), 0);
+      const sStaked = sGraded.reduce((s, b) => s + Number(b.dollar_amount ?? 0), 0);
       return {
         side,
         bets: sBets.length,
@@ -115,7 +115,7 @@ export default function Analytics() {
     );
     let cumProfit = startingBankroll;
     const bankrollCurve = sortedGraded.map((b, i) => {
-      cumProfit += b.profit ?? 0;
+      cumProfit += Number(b.profit ?? 0);
       return {
         bet: i + 1,
         date: b.created_at ? new Date(b.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : `#${i + 1}`,
