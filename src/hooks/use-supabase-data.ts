@@ -41,14 +41,13 @@ export function useAlerts() {
   return useQuery({
     queryKey: ['alerts'],
     queryFn: async () => {
-      // Only fetch today's alerts — drops stale rows that lingered through
-      // pipeline cleanup gaps.
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      // 18h rolling window: catches US evening games whose UTC `created_at`
+      // already rolled past local midnight, without leaking 2-day-old rows.
+      const cutoff = new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('alerts')
         .select('*')
-        .gte('created_at', today.toISOString())
+        .gte('created_at', cutoff)
         .order('edge_pct', { ascending: false });
       if (error) throw error;
       return data ?? [];
@@ -62,9 +61,12 @@ export function usePlayerProps() {
   return useQuery({
     queryKey: ['player_props'],
     queryFn: async () => {
+      // Same 18h rolling cutoff as alerts — keeps tonight's lines, drops yesterday's.
+      const cutoff = new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('player_props')
         .select('*')
+        .gte('captured_at', cutoff)
         .order('captured_at', { ascending: false });
       if (error) throw error;
       return data ?? [];

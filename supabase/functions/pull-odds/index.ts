@@ -798,9 +798,11 @@ Deno.serve(async (req) => {
     );
 
     // Allow filtering to specific sports via POST body
-    // Options: { sports: ["baseball_mlb"], includeProps: true, maxPropsGames: 6 }
+    // Options: { sports: ["baseball_mlb"], includeProps: false, maxPropsGames: 6 }
     let sportsToFetch = ALL_SPORTS;
-    let includeProps = false;
+    // Default to true so cron-triggered runs always populate player props.
+    // Caller can opt out with `{ includeProps: false }`.
+    let includeProps = true;
     let maxPropsGames = 6; // Conservative: max games to fetch props for per sport
     try {
       if (req.method === 'POST') {
@@ -808,11 +810,11 @@ Deno.serve(async (req) => {
         if (body.sports && Array.isArray(body.sports)) {
           sportsToFetch = ALL_SPORTS.filter(s => body.sports.includes(s.key));
         }
-        if (body.includeProps === true) includeProps = true;
+        if (body.includeProps === false) includeProps = false;
         if (typeof body.maxPropsGames === 'number') maxPropsGames = Math.min(body.maxPropsGames, 12);
       }
     } catch {
-      // No body or invalid JSON — fetch all sports
+      // No body or invalid JSON — fetch all sports with props on
     }
 
     console.log(`Pipeline starting for ${sportsToFetch.length} sports: ${sportsToFetch.map(s => s.name).join(', ')}`);
