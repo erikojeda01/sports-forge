@@ -48,6 +48,41 @@ function formatMarketName(m: string): string {
     'draw_no_bet': 'Draw No Bet',
     'btts': 'Both Teams to Score',
     'double_chance': 'Double Chance',
+    // NBA props
+    'player_points': 'Points',
+    'player_rebounds': 'Rebounds',
+    'player_assists': 'Assists',
+    'player_threes': 'Three Pointers',
+    'player_blocks': 'Blocks',
+    'player_steals': 'Steals',
+    'player_turnovers': 'Turnovers',
+    'player_points_rebounds_assists': 'PRA',
+    'player_points_rebounds': 'Pts+Reb',
+    'player_points_assists': 'Pts+Ast',
+    'player_rebounds_assists': 'Reb+Ast',
+    'player_double_double': 'Double-Double',
+    // MLB props
+    'batter_hits': 'Hits',
+    'batter_home_runs': 'Home Runs',
+    'batter_rbis': 'RBIs',
+    'batter_runs_scored': 'Runs',
+    'batter_stolen_bases': 'Stolen Bases',
+    'batter_total_bases': 'Total Bases',
+    'batter_strikeouts': 'Batter Ks',
+    'pitcher_strikeouts': 'Strikeouts',
+    'pitcher_hits_allowed': 'Hits Allowed',
+    'pitcher_earned_runs': 'Earned Runs',
+    'pitcher_outs': 'Outs',
+    // NHL props
+    'player_shots_on_goal': 'Shots on Goal',
+    'player_goals': 'Goals',
+    // NFL props
+    'player_pass_tds': 'Pass TDs',
+    'player_pass_yds': 'Pass Yards',
+    'player_rush_yds': 'Rush Yards',
+    'player_reception_yds': 'Rec Yards',
+    'player_receptions': 'Receptions',
+    'player_anytime_td': 'Anytime TD',
   };
   return map[m?.toLowerCase()] ?? m?.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) ?? '—';
 }
@@ -94,6 +129,17 @@ export default function NCAAFDashboard() {
   const filteredProps = useMemo(
     () => ncaafProps
       .filter(p => !searchQuery || p.player?.toLowerCase().includes(searchQuery.toLowerCase()) || p.home_team?.toLowerCase().includes(searchQuery.toLowerCase()) || p.away_team?.toLowerCase().includes(searchQuery.toLowerCase()))
+      .reduce((acc: any[], p: any) => {
+        // Dedup: keep best-odds row per player+market
+        const key = `${p.player}|${p.market}`;
+        const existing = acc.find(x => `${x.player}|${x.market}` === key);
+        if (!existing) acc.push(p);
+        else if (Number(p.odds || 0) > Number(existing.odds || 0)) {
+          const idx = acc.indexOf(existing);
+          acc[idx] = p;
+        }
+        return acc;
+      }, [])
       .slice(0, 50), // Limit to 50 for performance
     [ncaafProps, searchQuery]
   );
@@ -128,6 +174,31 @@ export default function NCAAFDashboard() {
     } else {
       toast.error('Failed to add bet');
     }
+  };
+
+  const openWhyForEdge = (a: any) => {
+    const edge = Number(a.edge_pct || 0);
+    const conf = confToNum(a.confidence);
+    const rec: 'strong' | 'lean' | 'pass' = edge >= 5 ? 'strong' : edge >= 3 ? 'lean' : 'pass';
+    const risk: 'low' | 'medium' | 'high' = edge >= 5 ? 'low' : edge >= 3 ? 'medium' : 'high';
+    setWhyData({
+      player: a.team ?? 'TBD',
+      team: a.team ?? '',
+      prop: formatMarketName(a.market),
+      side: 'over',
+      line: Number(a.moneyline ?? 0),
+      book: a.best_book ?? '—',
+      odds: Number(a.moneyline ?? 0),
+      modelProjection: Number(a.model_pct ?? 0),
+      edge,
+      confidence: conf,
+      risk,
+      recommendation: rec,
+      simHitRate: Math.round(Number(a.model_pct ?? 50)),
+      reasonsFor: [a.recommendation ?? 'Edge detected by model'],
+      reasonsAgainst: ['Line may move before game time'],
+      uncertaintyFlags: a.systems && a.systems.length < 2 ? ['Only 1 system flagged this'] : [],
+    });
   };
 
   // Show loading skeletons
@@ -301,92 +372,98 @@ export default function NCAAFDashboard() {
       </div>
 
       {/* ─── Today's Edges ─── */}
-      <div className="bg-card border border-border rounded-lg">
-        <div className="px-4 py-3 border-b border-border flex items-center gap-2">
-          <Zap className="h-3.5 w-3.5 text-positive" />
-          <h2 className="text-xs sm:text-sm font-semibold">Today's NCAAF Edges</h2>
+      <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-border overflow-x-auto">
+          <Zap className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-primary shrink-0" />
+          <h2 className="text-xs sm:text-sm font-semibold whitespace-nowrap">Today's NCAAF Edges</h2>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{bestEdges.length}</span>
           <HelpTip term="edge" />
-          <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
         </div>
-        {bestEdges.length > 0 ? (
-          <div className="divide-y divide-border/50">
-            {bestEdges.map((a) => {
-              const opponent = a.team === a.home_team ? a.away_team : a.home_team;
-              const marketName = a.market === 'h2h' ? 'Moneyline' : a.market === 'spreads' ? 'Spread' : a.market;
-              return (
-                <div key={a.id} className="px-4 py-3 hover:bg-muted/20 transition-colors">
-                  {/* Top: team + edge */}
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold">{a.team}</span>
-                      <span className="text-xs text-muted-foreground">vs {opponent}</span>
-                    </div>
-                    <span className="text-sm font-bold text-primary tabular-nums">+{Number(a.edge_pct || 0).toFixed(1)}%</span>
-                  </div>
-                  {/* Stats row */}
-                  <div className="grid grid-cols-4 gap-4 mb-1.5">
-                    <div>
-                      <span className="text-[9px] text-muted-foreground/60 block">ML</span>
-                      <span className="text-xs font-semibold tabular-nums">
-                        {a.moneyline ? `${Number(a.moneyline) > 0 ? '+' : ''}${a.moneyline}` : '—'}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-muted-foreground/60 block">Model</span>
-                      <span className="text-xs font-semibold tabular-nums">{Number(a.model_pct || 0).toFixed(1)}%</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-muted-foreground/60 block">Implied</span>
-                      <span className="text-xs font-semibold tabular-nums">{Number(a.implied_pct || 0).toFixed(1)}%</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-muted-foreground/60 block">Confidence</span>
-                      <span className="text-xs font-semibold">{a.confidence ?? '—'}</span>
-                    </div>
-                  </div>
-                  {/* Bottom: recommendation + systems + actions */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[9px] font-bold uppercase tracking-wider ${
-                        a.recommendation?.includes('Strong') ? 'text-primary' :
-                        a.recommendation?.includes('Lean') ? 'text-caution' : 'text-muted-foreground'
-                      }`}>
-                        {a.recommendation ?? 'Edge'}
-                      </span>
-                      <span className="text-[9px] text-muted-foreground">{marketName} · {a.best_book || '—'}</span>
-                      {a.systems && a.systems.length > 0 && (
-                        <div className="flex gap-1">
-                          {a.systems.map((s: string) => {
-                            const colors: Record<string, string> = {
-                              'SE24': 'bg-blue-500/10 text-blue-400 border-blue-500/30',
-                              'The King': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-                              'The Magic': 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-                              'The Chef': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-                            };
-                            return (
-                              <span key={s} className={`text-[7px] font-bold uppercase px-1 py-0.5 rounded border ${colors[s] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>{s}</span>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button className="text-[9px] text-muted-foreground hover:text-foreground flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-muted/30 hover:bg-muted/50 transition-colors">
-                        <Eye className="h-2.5 w-2.5" /> Why?
-                      </button>
-                      <button className="text-[9px] text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary/10 hover:bg-primary/20 transition-colors">
-                        <Plus className="h-2.5 w-2.5" /> Track
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
+        {bestEdges.length === 0 ? (
           <div className="p-8 text-center">
             <Target className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
             <p className="text-xs text-muted-foreground">No edges detected — click "Get Odds" to fetch live lines</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[12px] sm:text-[13px]">
+              <thead>
+                <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                  <th className="text-left p-2 sm:p-2.5 font-medium"><span className="flex items-center gap-1">Signal <HelpTip term="signal" /></span></th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Sport</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Pick</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Prop</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Side</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Line</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Model <HelpTip term="projection" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Edge <HelpTip term="edge" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40"><span className="flex items-center justify-center gap-1">Conf <HelpTip term="confidence" /></span></th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium"><span className="flex items-center justify-center gap-1">Risk <HelpTip term="risk" /></span></th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium border-l border-border/40">Book</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Reason</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Why</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bestEdges.map((a) => {
+                  const edge = Number(a.edge_pct || 0);
+                  const conf = confToNum(a.confidence);
+                  const rec: 'strong' | 'lean' | 'pass' = edge >= 5 ? 'strong' : edge >= 3 ? 'lean' : 'pass';
+                  const risk: 'low' | 'medium' | 'high' = edge >= 5 ? 'low' : edge >= 3 ? 'medium' : 'high';
+                  const opponent = a.team === a.home_team ? a.away_team : a.home_team;
+                  const isH2H = a.market === 'h2h';
+                  const sideLabel = isH2H ? a.team : (a.side ?? '').toUpperCase();
+                  const sideClass = isH2H
+                    ? 'text-foreground'
+                    : (String(a.side).toLowerCase() === 'over' ? 'text-positive' : 'text-negative');
+                  const reason = (a.recommendation ?? '').split('—')[0].trim() || 'Edge detected';
+                  return (
+                    <tr key={a.id ?? a.alert_key} className="border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap">
+                      <td className="p-2 sm:p-2.5"><StatusBadge type={rec} /></td>
+                      <td className="p-2 sm:p-2.5"><span className="text-[9px] sm:text-[10px] font-semibold uppercase text-muted-foreground">NCAAF</span></td>
+                      <td className="p-2 sm:p-2.5">
+                        <div>
+                          <span className="font-semibold text-[12px] sm:text-[13px]">{a.team}</span>
+                          <p className="text-[9px] sm:text-[10px] text-muted-foreground">{a.away_team} @ {a.home_team}</p>
+                        </div>
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-muted-foreground">{formatMarketName(a.market)}</td>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <span className={`text-[11px] sm:text-xs font-bold ${sideClass}`}>{sideLabel}</span>
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40">
+                        {a.moneyline ? `${Number(a.moneyline) > 0 ? '+' : ''}${a.moneyline}` : '—'}
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums font-bold">{Number(a.model_pct || 0).toFixed(1)}</td>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <span className={`tabular-nums text-xs sm:text-sm font-black ${edge >= 7 ? 'text-positive' : edge >= 4 ? 'text-caution' : 'text-muted-foreground'}`}>
+                          +{edge.toFixed(1)}%
+                        </span>
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-center border-l border-border/40">
+                        <div className="flex items-center justify-center gap-1">
+                          <div className="h-1 w-6 sm:w-8 rounded-full bg-muted overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${conf >= 75 ? 'bg-positive' : conf >= 60 ? 'bg-caution' : 'bg-muted-foreground'}`}
+                              style={{ width: `${conf}%` }}
+                            />
+                          </div>
+                          <span className={`tabular-nums text-[10px] sm:text-xs font-bold ${conf >= 75 ? 'text-positive' : conf >= 60 ? 'text-foreground' : 'text-muted-foreground'}`}>
+                            {Math.round(conf)}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-center"><StatusBadge type={risk} className="text-[8px] sm:text-[9px]" /></td>
+                      <td className="p-2 sm:p-2.5 text-[11px] sm:text-xs border-l border-border/40"><span className="text-primary font-medium">{a.best_book ?? '—'}</span></td>
+                      <td className="p-2 sm:p-2.5 text-[10px] sm:text-[11px] text-muted-foreground max-w-xs sm:max-w-[160px] truncate">{reason}</td>
+                      <td className="p-2 sm:p-2.5">
+                        <WhyButton onClick={() => openWhyForEdge(a)} quickReason={reason} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -417,7 +494,7 @@ export default function NCAAFDashboard() {
                 {filteredProps.map((p) => (
                   <tr key={p.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                     <td className="p-3"><span className="font-medium">{p.player}</span></td>
-                    <td className="p-3 text-muted-foreground">{p.market}</td>
+                    <td className="p-3 text-muted-foreground">{formatMarketName(p.market)}</td>
                     <td className="p-3"><span className={p.side?.toLowerCase() === 'over' ? 'text-primary font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
                     <td className="p-3 text-right tabular-nums">{Number(p.line || 0).toFixed(1)}</td>
                     <td className="p-3 text-right tabular-nums">{Number(p.odds || 0).toFixed(0)}</td>

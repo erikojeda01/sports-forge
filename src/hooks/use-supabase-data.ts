@@ -41,21 +41,15 @@ export function useAlerts() {
   return useQuery({
     queryKey: ['alerts'],
     queryFn: async () => {
-      // 18h rolling window: catches US evening games whose UTC `created_at`
-      // already rolled past local midnight, without leaking 2-day-old rows.
-      const cutoff = new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString();
+      // 24h rolling window — drops yesterday's stale rows but keeps tonight's
+      // late games regardless of UTC midnight crossings.
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('alerts')
         .select('*')
         .gte('created_at', cutoff)
         .order('edge_pct', { ascending: false });
       if (error) throw error;
-      console.log('[DEBUG useAlerts]', data?.length ?? 0, 'alerts found, cutoff:', cutoff);
-      if (data && data.length > 0) {
-        const keyCounts: Record<string, number> = {};
-        for (const row of data) keyCounts[row.sport_key ?? 'unknown'] = (keyCounts[row.sport_key ?? 'unknown'] ?? 0) + 1;
-        console.log('[DEBUG useAlerts] sport_key breakdown:', keyCounts);
-      }
       return data ?? [];
     },
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 min
@@ -67,20 +61,13 @@ export function usePlayerProps() {
   return useQuery({
     queryKey: ['player_props'],
     queryFn: async () => {
-      // Same 18h rolling cutoff as alerts — keeps tonight's lines, drops yesterday's.
-      const cutoff = new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString();
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('player_props')
         .select('*')
         .gte('captured_at', cutoff)
         .order('captured_at', { ascending: false });
       if (error) throw error;
-      console.log('[DEBUG usePlayerProps]', data?.length ?? 0, 'props found, cutoff:', cutoff);
-      if (data && data.length > 0) {
-        const keyCounts: Record<string, number> = {};
-        for (const row of data) keyCounts[row.sport_key ?? 'unknown'] = (keyCounts[row.sport_key ?? 'unknown'] ?? 0) + 1;
-        console.log('[DEBUG usePlayerProps] sport_key breakdown:', keyCounts);
-      }
       return data ?? [];
     },
     refetchInterval: 5 * 60 * 1000,

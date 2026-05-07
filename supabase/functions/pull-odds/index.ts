@@ -819,17 +819,25 @@ Deno.serve(async (req) => {
 
     console.log(`Pipeline starting for ${sportsToFetch.length} sports: ${sportsToFetch.map(s => s.name).join(', ')}`);
 
-    // Global cleanup: drop any ungraded alerts older than 24h regardless of sport.
-    // Catches stale rows for sports that no longer have games (off-season, etc.)
+    // Global 24h cleanup: drop stale ungraded alerts AND stale player props
+    // before fetching anything new. Catches off-season sports and prevents
+    // the UI from leaking yesterday's data into today's view.
     {
       const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const { error: purgeErr } = await supabase
+      const { error: alertPurgeErr } = await supabase
         .from('alerts')
         .delete()
         .is('result', null)
         .lt('created_at', yesterday);
-      if (purgeErr) console.warn('24h purge error:', purgeErr.message);
+      if (alertPurgeErr) console.warn('24h alert purge error:', alertPurgeErr.message);
       else console.log('Cleaned stale ungraded alerts older than 24h');
+
+      const { error: propPurgeErr } = await supabase
+        .from('player_props')
+        .delete()
+        .lt('captured_at', yesterday);
+      if (propPurgeErr) console.warn('24h prop purge error:', propPurgeErr.message);
+      else console.log('Cleaned stale player_props older than 24h');
     }
 
     const results: Record<string, { rows: number; edges: number; alerts: number; error?: string }> = {};

@@ -27,6 +27,23 @@ import { MobileDashboard } from '@/components/MobileDashboard';
 
 // ─── Map Supabase rows to app types ───
 
+function confToNum(c: any): number {
+  if (typeof c === 'number') return c > 0 ? c : 50;
+  if (typeof c === 'string') {
+    const n = parseFloat(c);
+    if (!isNaN(n) && n > 0) return n;
+    const map: Record<string, number> = {
+      'high': 85,
+      'medium-high': 78,
+      'medium': 65,
+      'low-medium': 52,
+      'low': 40,
+    };
+    return map[c.toLowerCase()] ?? 50;
+  }
+  return 50;
+}
+
 function mapPlayToProps(p: any): PropOpportunity {
   const edge = Number(p.edge_percent ?? 0);
   const confidence = Number(p.confidence_score ?? 50);
@@ -122,7 +139,7 @@ export default function Dashboard() {
       )
       .map((a: any): PropOpportunity => {
       const edge = Number(a.edge_pct ?? 0);
-      const confidence = edge >= 5 ? 85 : edge >= 3 ? 70 : 55;
+      const confidence = Math.round(confToNum(a.confidence));
       const moneyline = Number(a.moneyline ?? -110);
       const modelPct = Number(a.model_pct ?? 0);
       const risk = edge >= 5 && confidence >= 70 ? 'low' as const : edge >= 3 ? 'medium' as const : 'high' as const;
@@ -135,14 +152,21 @@ export default function Dashboard() {
         : sportKey.includes('soccer') || sportKey.includes('epl') || sportKey.includes('liga') ? 'soccer'
         : sportKey.includes('golf') || sportKey.includes('pga') ? 'pga'
         : 'mlb';
+      // For h2h, "side" carries the picked team name (the only meaningful side label).
+      // For non-h2h prop alerts (rare in the alerts table), fall back to a.side.
+      const isH2H = a.market === 'h2h';
+      const pickedTeam = a.team ?? (a.side === 'home' ? a.home_team : a.away_team) ?? 'TBD';
       return {
         id: a.alert_key ?? String(a.id ?? Math.random()),
         sport: sport as any,
         game: (a.away_team && a.home_team) ? `${a.away_team} @ ${a.home_team}` : a.team ?? 'TBD',
-        player: a.away_team ?? a.team ?? 'TBD',
-        team: a.home_team ?? a.team ?? '',
+        player: pickedTeam,
+        team: pickedTeam,
         propType: a.market === 'h2h' ? 'Moneyline' : a.market ?? 'Spread',
-        side: 'over' as any,
+        // PropOpportunity.side is typed 'over'|'under'. For h2h alerts there's no over/under,
+        // so we keep 'over' as a placeholder — the table renders the picked team via
+        // game/player columns, not via the side column for h2h rows.
+        side: (isH2H ? 'over' : (a.side ?? 'over')) as any,
         sportsbook: (a.best_book ?? 'FanDuel') as any,
         line: moneyline,
         odds: moneyline,
@@ -724,7 +748,11 @@ export default function Dashboard() {
                       </td>
                       <td className="p-2 sm:p-2.5 text-muted-foreground">{p.propType}</td>
                       <td className="p-2 sm:p-2.5 text-center">
-                        <span className={`text-[11px] sm:text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
+                        {p.propType === 'Moneyline' ? (
+                          <span className="text-[11px] sm:text-xs font-bold text-foreground">{p.team || p.player}</span>
+                        ) : (
+                          <span className={`text-[11px] sm:text-xs font-bold ${p.side === 'over' ? 'text-positive' : 'text-negative'}`}>{p.side.toUpperCase()}</span>
+                        )}
                       </td>
                       <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40">{p.line}</td>
                       <td className="p-2 sm:p-2.5 text-center tabular-nums font-bold">{Number(p.modelProjection).toFixed(1)}</td>
