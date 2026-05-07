@@ -208,54 +208,114 @@ export default function NCAABDashboard() {
         <LiveOddsPanel onGamesLoaded={processGames} sportKey="basketball_ncaab" />
       </div>
 
-      {/* Best Edges */}
-      {bestEdges.length > 0 && (
-        <div className="bg-card border border-border rounded-lg">
-          <div className="px-4 py-3 border-b border-border flex items-center gap-2">
-            <Zap className="h-3.5 w-3.5 text-positive" />
-            <h2 className="text-xs sm:text-sm font-semibold">Today's College Basketball Edges</h2>
-            <HelpTip term="edge" />
-            <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
+      {/* ─── Top Edge Hero Card ─── */}
+      <div className="bg-card border border-primary/30 rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-border bg-primary/5 flex items-center gap-2">
+          <Zap className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-bold">Top Edge</h2>
+          <span className="text-[10px] text-muted-foreground ml-auto">Best opportunity right now</span>
+        </div>
+        {bestEdges.length > 0 ? (
+          <div className="p-4 flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-lg font-black">{bestEdges[0].team}</span>
+                <span className="text-sm text-muted-foreground">
+                  vs {bestEdges[0].team === bestEdges[0].home_team ? bestEdges[0].away_team : bestEdges[0].home_team}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-semibold">
+                  {bestEdges[0].market === 'h2h' ? 'Moneyline' : bestEdges[0].market}
+                  {bestEdges[0].moneyline ? ` ${Number(bestEdges[0].moneyline) > 0 ? '+' : ''}${bestEdges[0].moneyline}` : ''}
+                </span>
+                <span className="text-xs text-muted-foreground">{bestEdges[0].best_book || 'Best Book'}</span>
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <ConfidenceBar value={confToNum(bestEdges[0].confidence)} />
+                {bestEdges[0].systems && bestEdges[0].systems.length > 0 && (
+                  <div className="flex gap-1">
+                    {bestEdges[0].systems.map((s: string) => (
+                      <span key={s} className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">{s}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="text-right">
+              <EdgeDisplay value={Number(bestEdges[0].edge_pct || 0)} />
+              <span className="text-[10px] text-muted-foreground block mt-1">EV%</span>
+            </div>
           </div>
+        ) : (
+          <div className="p-6 text-center">
+            <Zap className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">No edges detected yet — click "Get Odds" to scan for value</p>
+          </div>
+        )}
+      </div>
+
+      {/* ─── Best Edges Table ─── */}
+      <div className="bg-card border border-border rounded-lg">
+        <div className="px-4 py-3 border-b border-border flex items-center gap-2">
+          <Zap className="h-3.5 w-3.5 text-positive" />
+          <h2 className="text-xs sm:text-sm font-semibold">Today's College Basketball Edges</h2>
+          <HelpTip term="edge" />
+          <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
+        </div>
+        {bestEdges.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                  <th className="text-left p-3 font-medium">Team</th>
-                  <th className="text-left p-3 font-medium">Market</th>
                   <th className="text-left p-3 font-medium">Pick</th>
+                  <th className="text-left p-3 font-medium">Matchup</th>
+                  <th className="text-left p-3 font-medium">Market</th>
+                  <th className="text-right p-3 font-medium">Line</th>
                   <th className="text-right p-3 font-medium">Edge</th>
                   <th className="text-left p-3 font-medium">Book</th>
                   <th className="text-left p-3 font-medium">Confidence</th>
                 </tr>
               </thead>
               <tbody>
-                {bestEdges.map((a) => (
-                  <tr key={a.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                    <td className="p-3"><span className="font-medium">{a.team}</span></td>
-                    <td className="p-3 text-muted-foreground">{formatMarketName(a.market)}</td>
-                    <td className="p-3"><span className="text-positive font-medium">{formatMarketName(a.market)}{a.moneyline ? ` ${Number(a.moneyline) > 0 ? '+' : ''}${a.moneyline}` : ''}</span></td>
-                    <td className="p-3 text-right"><EdgeDisplay value={Number(a.edge_pct || 0)} /></td>
-                    <td className="p-3 text-xs text-muted-foreground">{a.best_book || '—'}</td>
-                    <td className="p-3"><ConfidenceBar value={confToNum(a.confidence)} /></td>
-                  </tr>
-                ))}
+                {bestEdges.map((a) => {
+                  const opponent = a.team === a.home_team ? a.away_team : a.home_team;
+                  const marketName = a.market === 'h2h' ? 'ML' : a.market === 'spreads' ? 'Spread' : a.market;
+                  return (
+                    <tr key={a.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                      <td className="p-3"><span className="font-bold text-primary">{a.team}</span></td>
+                      <td className="p-3 text-muted-foreground text-xs">vs {opponent}</td>
+                      <td className="p-3 text-muted-foreground">{marketName}</td>
+                      <td className="p-3 text-right tabular-nums font-medium">
+                        {a.moneyline ? `${Number(a.moneyline) > 0 ? '+' : ''}${a.moneyline}` : '—'}
+                      </td>
+                      <td className="p-3 text-right"><EdgeDisplay value={Number(a.edge_pct || 0)} /></td>
+                      <td className="p-3 text-xs text-muted-foreground">{a.best_book || '—'}</td>
+                      <td className="p-3"><ConfidenceBar value={confToNum(a.confidence)} /></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
-      )}
-
-      {/* Player Props Table */}
-      {ncaabProps.length > 0 && (
-        <div className="bg-card border border-border rounded-lg">
-          <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-              <h2 className="text-xs sm:text-sm font-semibold">Player Props</h2>
-              <span className="text-[10px] tabular-nums text-muted-foreground">{filteredProps.length} props</span>
-            </div>
+        ) : (
+          <div className="p-8 text-center">
+            <Target className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">No edges detected — click "Get Odds" above to fetch live lines</p>
           </div>
+        )}
+      </div>
+
+      {/* ─── Player Props Table ─── */}
+      <div className="bg-card border border-border rounded-lg">
+        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
+            <h2 className="text-xs sm:text-sm font-semibold">Player Props</h2>
+            <span className="text-[10px] tabular-nums text-muted-foreground">{filteredProps.length} props</span>
+          </div>
+        </div>
+        {filteredProps.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -274,16 +334,21 @@ export default function NCAABDashboard() {
                     <td className="p-3"><span className="font-medium">{p.player}</span></td>
                     <td className="p-3 text-muted-foreground">{p.market}</td>
                     <td className="p-3"><span className={p.side === 'over' ? 'text-positive font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
-                    <td className="p-3 text-right tabular-nums">{Number(p.line).toFixed(2)}</td>
-                    <td className="p-3 text-right tabular-nums">{Number(p.odds).toFixed(0)}</td>
+                    <td className="p-3 text-right tabular-nums">{Number(p.line || 0).toFixed(1)}</td>
+                    <td className="p-3 text-right tabular-nums">{Number(p.odds || 0).toFixed(0)}</td>
                     <td className="p-3 text-xs text-muted-foreground">{p.bookmaker}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="p-8 text-center">
+            <BarChart3 className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">No props available — data refreshes hourly when games are scheduled</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
