@@ -97,6 +97,7 @@ export default function NFLDashboard() {
   const [watchedPlayers, setWatchedPlayers] = useState<string[]>([]);
   const [activeDrawer, setActiveDrawer] = useState<{ player: string; propType: string; data?: any } | null>(null);
   const [whyData, setWhyData] = useState<WhyBetData | null>(null);
+  const [selectedProps, setSelectedProps] = useState<Set<string>>(new Set());
 
   const { user } = useAuth();
   const { addBet } = useTrackedBets();
@@ -157,30 +158,37 @@ export default function NFLDashboard() {
     );
   };
 
-  const handleAddBetFromProp = async (prop: any) => {
-    if (!user) {
-      toast.error('Sign in to place bets');
-      return;
-    }
-    const result = await addBet({
-      game: `${prop.home_team} vs ${prop.away_team}`,
-      team: prop.player,
-      odds: prop.odds || -110,
-      implied_pct: prop.implied_pct || 50,
-      model_pct: prop.model_pct || 50,
-      edge_pct: prop.edge_pct || 0,
-      tier: (prop.confidence || 0) >= 75 ? 'A' : (prop.confidence || 0) >= 60 ? 'B' : 'C',
-      side: prop.side || 'over',
-      sportsbook: prop.bookmaker || 'FanDuel',
-      market: prop.market || 'Points',
-      player_name: prop.player || 'Unknown',
-      line: prop.line || 0,
+  
+  const togglePropSelection = (propId: string) => {
+    setSelectedProps(prev => {
+      const next = new Set(prev);
+      if (next.has(propId)) next.delete(propId);
+      else next.add(propId);
+      return next;
     });
-    if (result) {
-      toast.success(`Bet added: ${prop.player} ${prop.market}`);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedProps.size === filteredProps.length) {
+      setSelectedProps(new Set());
     } else {
-      toast.error('Failed to add bet');
+      setSelectedProps(new Set(filteredProps.map((p: any) => p.id)));
     }
+  };
+
+  const handleBulkAddToTracker = async () => {
+    if (!user) { toast.error('Sign in to track bets'); return; }
+    if (selectedProps.size === 0) { toast.error('Select props first'); return; }
+    let added = 0;
+    for (const propId of selectedProps) {
+      const prop = filteredProps.find((p: any) => p.id === propId);
+      if (prop) {
+        await handleAddBetFromProp(prop);
+        added++;
+      }
+    }
+    toast.success(`${added} prop${added !== 1 ? 's' : ''} added to tracker`);
+    setSelectedProps(new Set());
   };
 
   const openWhyForEdge = (a: any) => {
@@ -502,10 +510,21 @@ export default function NFLDashboard() {
 
       {/* ─── Player Props Table ─── */}
       <div className="bg-card border border-border rounded-lg overflow-hidden">
-        <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-border overflow-x-auto">
-          <BarChart3 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-muted-foreground shrink-0" />
-          <h2 className="text-xs sm:text-sm font-semibold whitespace-nowrap">Player Props</h2>
-          <span className="text-[9px] sm:text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{filteredProps.length}</span>
+        <div className="flex items-center justify-between p-3 sm:p-4 border-b border-border">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-muted-foreground shrink-0" />
+            <h2 className="text-xs sm:text-sm font-semibold whitespace-nowrap">Player Props</h2>
+            <span className="text-[9px] sm:text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{filteredProps.length}</span>
+          </div>
+          {selectedProps.size > 0 && (
+            <button
+              onClick={handleBulkAddToTracker}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              <Plus className="h-3 w-3" />
+              Add {selectedProps.size} to Tracker
+            </button>
+          )}
         </div>
         {filteredProps.length === 0 ? (
           <div className="p-8 text-center">
@@ -517,6 +536,14 @@ export default function NFLDashboard() {
             <table className="w-full text-[12px] sm:text-[13px]">
               <thead>
                 <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                  <th className="text-center p-2 sm:p-2.5 font-medium w-8">
+                    <input
+                      type="checkbox"
+                      checked={selectedProps.size === filteredProps.length && filteredProps.length > 0}
+                      onChange={toggleSelectAll}
+                      className="h-3.5 w-3.5 rounded border-border accent-primary cursor-pointer"
+                    />
+                  </th>
                   <th className="text-left p-2 sm:p-2.5 font-medium">Value</th>
                   <th className="text-left p-2 sm:p-2.5 font-medium">Sport</th>
                   <th className="text-left p-2 sm:p-2.5 font-medium">Player</th>
@@ -542,7 +569,15 @@ export default function NFLDashboard() {
                   const tierLabel = tier === 'value' ? 'Value' : tier === 'fair' ? 'Fair' : 'Pricey';
                   const matchup = p.away_team && p.home_team ? `${p.away_team} @ ${p.home_team}` : '';
                   return (
-                    <tr key={p.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap">
+                    <tr key={p.id} className={`border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap ${selectedProps.has(p.id) ? 'bg-primary/5 border-l-2 border-l-primary' : ''}`}>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <input
+                          type="checkbox"
+                          checked={selectedProps.has(p.id)}
+                          onChange={() => togglePropSelection(p.id)}
+                          className="h-3.5 w-3.5 rounded border-border accent-primary cursor-pointer"
+                        />
+                      </td>
                       <td className="p-2 sm:p-2.5">
                         <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded border ${tierStyles[tier]}`}>{tierLabel}</span>
                       </td>
