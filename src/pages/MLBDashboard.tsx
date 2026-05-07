@@ -208,6 +208,31 @@ export default function MLBDashboard() {
     });
   };
 
+  const openWhyForProp = (p: any) => {
+    const odds = Number(p.odds || 0);
+    const sideLabel = (p.side ?? '').toString();
+    const market = formatMarketName(p.market);
+    const line = Number(p.line || 0);
+    const summary = `Based on line shopping across books, ${p.player} ${sideLabel.toUpperCase()} ${line} ${market} at ${odds > 0 ? '+' : ''}${odds} on ${p.bookmaker} offers the best available line.`;
+    setWhyData({
+      player: p.player ?? 'Player',
+      team: p.home_team ?? '',
+      prop: market,
+      side: (sideLabel.toLowerCase() === 'under' ? 'under' : 'over'),
+      line,
+      book: p.bookmaker ?? '—',
+      odds,
+      modelProjection: line,
+      edge: 0,
+      confidence: 50,
+      risk: 'medium',
+      recommendation: 'lean',
+      reasonsFor: [summary],
+      reasonsAgainst: ['Line may move before game time'],
+      uncertaintyFlags: [],
+    });
+  };
+
   // Show loading skeletons
   if (alertsLoading || propsLoading) {
     return (
@@ -476,45 +501,73 @@ export default function MLBDashboard() {
       </div>
 
       {/* ─── Player Props Table ─── */}
-      <div className="bg-card border border-border rounded-lg">
-        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-border flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-            <h2 className="text-xs sm:text-sm font-semibold">Player Props</h2>
-            <span className="text-[10px] tabular-nums text-muted-foreground">{filteredProps.length} props</span>
-          </div>
+      <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-border overflow-x-auto">
+          <BarChart3 className="h-3.5 sm:h-4 w-3.5 sm:w-4 text-muted-foreground shrink-0" />
+          <h2 className="text-xs sm:text-sm font-semibold whitespace-nowrap">Player Props</h2>
+          <span className="text-[9px] sm:text-[10px] text-muted-foreground tabular-nums bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">{filteredProps.length}</span>
         </div>
-        {filteredProps.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                  <th className="text-left p-3 font-medium">Player</th>
-                  <th className="text-left p-3 font-medium">Market</th>
-                  <th className="text-left p-3 font-medium">Side</th>
-                  <th className="text-right p-3 font-medium">Line</th>
-                  <th className="text-right p-3 font-medium">Odds</th>
-                  <th className="text-left p-3 font-medium">Bookmaker</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredProps.map((p) => (
-                  <tr key={p.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                    <td className="p-3"><span className="font-medium">{p.player}</span></td>
-                    <td className="p-3 text-muted-foreground">{formatMarketName(p.market)}</td>
-                    <td className="p-3"><span className={p.side?.toLowerCase() === 'over' ? 'text-primary font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
-                    <td className="p-3 text-right tabular-nums">{Number(p.line || 0).toFixed(1)}</td>
-                    <td className="p-3 text-right tabular-nums">{Number(p.odds || 0).toFixed(0)}</td>
-                    <td className="p-3 text-xs text-muted-foreground">{p.bookmaker}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
+        {filteredProps.length === 0 ? (
           <div className="p-8 text-center">
             <BarChart3 className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
             <p className="text-xs text-muted-foreground">No props available — data refreshes hourly when games are scheduled</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[12px] sm:text-[13px]">
+              <thead>
+                <tr className="border-b border-border text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Value</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Sport</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Player</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium">Prop</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Side</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium border-l border-border/40">Line</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Odds</th>
+                  <th className="text-left p-2 sm:p-2.5 font-medium border-l border-border/40">Book</th>
+                  <th className="text-center p-2 sm:p-2.5 font-medium">Why</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProps.map((p) => {
+                  const odds = Number(p.odds || 0);
+                  const isOver = (p.side ?? '').toLowerCase() === 'over';
+                  // Value tier from odds: plus money = Value, mild juice = Fair, heavy juice = Pricey
+                  const tier: 'value' | 'fair' | 'pricey' = odds > 0 ? 'value' : odds >= -130 ? 'fair' : 'pricey';
+                  const tierStyles: Record<string, string> = {
+                    value: 'bg-positive/10 text-positive border-positive/20',
+                    fair: 'bg-caution/10 text-caution border-caution/20',
+                    pricey: 'bg-muted text-muted-foreground border-border',
+                  };
+                  const tierLabel = tier === 'value' ? 'Value' : tier === 'fair' ? 'Fair' : 'Pricey';
+                  const matchup = p.away_team && p.home_team ? `${p.away_team} @ ${p.home_team}` : '';
+                  return (
+                    <tr key={p.id} className="border-b border-border/40 hover:bg-muted/30 transition-colors whitespace-nowrap">
+                      <td className="p-2 sm:p-2.5">
+                        <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded border ${tierStyles[tier]}`}>{tierLabel}</span>
+                      </td>
+                      <td className="p-2 sm:p-2.5"><span className="text-[9px] sm:text-[10px] font-semibold uppercase text-muted-foreground">MLB</span></td>
+                      <td className="p-2 sm:p-2.5">
+                        <div>
+                          <span className="font-semibold text-[12px] sm:text-[13px]">{p.player}</span>
+                          {matchup && <p className="text-[9px] sm:text-[10px] text-muted-foreground">{matchup}</p>}
+                        </div>
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-muted-foreground">{formatMarketName(p.market)}</td>
+                      <td className="p-2 sm:p-2.5 text-center">
+                        <span className={`text-[11px] sm:text-xs font-bold ${isOver ? 'text-positive' : 'text-negative'}`}>{(p.side ?? '').toString().toUpperCase()}</span>
+                      </td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums border-l border-border/40 font-bold">{Number(p.line || 0).toFixed(1)}</td>
+                      <td className="p-2 sm:p-2.5 text-center tabular-nums">{odds > 0 ? '+' : ''}{odds}</td>
+                      <td className="p-2 sm:p-2.5 text-[11px] sm:text-xs border-l border-border/40"><span className="text-primary font-medium">{p.bookmaker ?? '—'}</span></td>
+                      <td className="p-2 sm:p-2.5">
+                        <WhyButton onClick={() => openWhyForProp(p)} quickReason={`Best ${(p.side ?? '').toUpperCase()} line at ${p.bookmaker}`} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
