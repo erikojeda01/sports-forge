@@ -104,8 +104,12 @@ export default function PGADashboard() {
   const { alerts, processGames, clearAlerts, lastRefresh, gameCount, officialPlaysToday, aPlays, bPlays } = useEdgeAlerts();
 
   // Real data from Supabase
-  const { data: allAlerts = [], isLoading: alertsLoading } = useAlerts();
-  const { data: allPlayerProps = [], isLoading: propsLoading } = usePlayerProps();
+  const { data: allAlerts = [], isLoading: alertsLoading, dataUpdatedAt: alertsUpdatedAt } = useAlerts();
+  const { data: allPlayerProps = [], isLoading: propsLoading, dataUpdatedAt: propsUpdatedAt } = usePlayerProps();
+
+  // "Last updated" display
+  const lastUpdated = Math.max(alertsUpdatedAt || 0, propsUpdatedAt || 0);
+  const minutesAgo = lastUpdated ? Math.round((Date.now() - lastUpdated) / 60000) : null;
 
   // Filter for PGA data (sport_key contains 'golf' or 'pga')
   const pgaAlerts = useMemo(
@@ -273,6 +277,12 @@ export default function PGADashboard() {
           </div>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 tabular-nums">
             {pgaProps.length} props · {bestEdges.length} edges · {watchedPlayers.length} watched
+            {minutesAgo !== null && (
+              <span className="ml-2 text-primary/60">
+                <Clock className="h-2.5 w-2.5 inline mr-0.5" />
+                {minutesAgo < 1 ? 'Just now' : `${minutesAgo}m ago`}
+              </span>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
