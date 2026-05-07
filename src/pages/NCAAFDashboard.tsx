@@ -215,93 +215,178 @@ export default function NCAAFDashboard() {
           <h2 className="text-sm font-bold">Top Edge</h2>
           <span className="text-[10px] text-muted-foreground ml-auto">Best opportunity right now</span>
         </div>
-        {bestEdges.length > 0 ? (
-          <div className="p-4 flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-lg font-black">{bestEdges[0].team}</span>
-                <span className="text-sm text-muted-foreground">
-                  vs {bestEdges[0].team === bestEdges[0].home_team ? bestEdges[0].away_team : bestEdges[0].home_team}
-                </span>
+        {bestEdges.length > 0 ? (() => {
+          const top = bestEdges[0];
+          const opponent = top.team === top.home_team ? top.away_team : top.home_team;
+          const marketName = top.market === 'h2h' ? 'Moneyline' : top.market === 'spreads' ? 'Spread' : top.market;
+          return (
+            <div className="p-4">
+              {/* System badges */}
+              {top.systems && top.systems.length > 0 && (
+                <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+                  {top.systems.map((s: string) => {
+                    const colors: Record<string, string> = {
+                      'SE24': 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+                      'The King': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+                      'The Magic': 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+                      'The Chef': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+                    };
+                    return (
+                      <span key={s} className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${colors[s] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>
+                        {s}
+                      </span>
+                    );
+                  })}
+                  {top.best_system_score && (
+                    <span className="text-[10px] font-bold text-muted-foreground tabular-nums">{Math.round(Number(top.best_system_score))}/100</span>
+                  )}
+                </div>
+              )}
+              {/* Main row */}
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h3 className="text-xl font-black tracking-tight">{top.team}</h3>
+                  <span className="text-sm text-muted-foreground">vs {opponent}</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-2xl font-black text-primary tabular-nums">+{Number(top.edge_pct || 0).toFixed(1)}%</span>
+                  <span className="text-[10px] text-muted-foreground block">EV%</span>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold">
-                  {bestEdges[0].market === 'h2h' ? 'Moneyline' : bestEdges[0].market}
-                  {bestEdges[0].moneyline ? ` ${Number(bestEdges[0].moneyline) > 0 ? '+' : ''}${bestEdges[0].moneyline}` : ''}
-                </span>
-                <span className="text-xs text-muted-foreground">{bestEdges[0].best_book || 'Best Book'}</span>
+              {/* Stats grid — same layout as Alerts Center cards */}
+              <div className="grid grid-cols-4 gap-3 mb-3">
+                <div>
+                  <span className="text-[9px] text-muted-foreground/60 uppercase block">ML</span>
+                  <span className="text-sm font-bold tabular-nums">
+                    {top.moneyline ? `${Number(top.moneyline) > 0 ? '+' : ''}${top.moneyline}` : '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[9px] text-muted-foreground/60 uppercase block">Model</span>
+                  <span className="text-sm font-bold tabular-nums">{Number(top.model_pct || 0).toFixed(1)}%</span>
+                </div>
+                <div>
+                  <span className="text-[9px] text-muted-foreground/60 uppercase block">Implied</span>
+                  <span className="text-sm font-bold tabular-nums">{Number(top.implied_pct || 0).toFixed(1)}%</span>
+                </div>
+                <div>
+                  <span className="text-[9px] text-muted-foreground/60 uppercase block">Confidence</span>
+                  <span className="text-sm font-bold">{top.confidence ?? '—'}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 mt-2">
-                <ConfidenceBar value={confToNum(bestEdges[0].confidence)} />
-                {bestEdges[0].systems && bestEdges[0].systems.length > 0 && (
-                  <div className="flex gap-1">
-                    {bestEdges[0].systems.map((s: string) => (
-                      <span key={s} className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">{s}</span>
-                    ))}
-                  </div>
-                )}
+              {/* Recommendation + book */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase text-primary">{top.recommendation ?? 'Strong Play'}</span>
+                  <span className="text-[10px] text-muted-foreground">·</span>
+                  <span className="text-[10px] text-muted-foreground">{marketName} · {top.best_book || 'Best Book'}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button className="text-[10px] font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded bg-muted/30 hover:bg-muted/50 transition-colors">
+                    <Eye className="h-3 w-3" /> Why?
+                  </button>
+                  <button className="text-[10px] font-medium text-primary flex items-center gap-1 px-2 py-1 rounded bg-primary/10 hover:bg-primary/20 transition-colors">
+                    <Plus className="h-3 w-3" /> Track Bet
+                  </button>
+                </div>
               </div>
             </div>
-            <div className="text-right">
-              <EdgeDisplay value={Number(bestEdges[0].edge_pct || 0)} />
-              <span className="text-[10px] text-muted-foreground block mt-1">EV%</span>
-            </div>
-          </div>
-        ) : (
+          );
+        })() : (
           <div className="p-6 text-center">
             <Zap className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">No edges detected yet — click "Get Odds" to scan for value</p>
+            <p className="text-xs text-muted-foreground">No edges yet — click "Get Odds" to scan</p>
           </div>
         )}
       </div>
 
-      {/* ─── Best Edges Table ─── */}
+      {/* ─── Today's Edges ─── */}
       <div className="bg-card border border-border rounded-lg">
         <div className="px-4 py-3 border-b border-border flex items-center gap-2">
           <Zap className="h-3.5 w-3.5 text-positive" />
-          <h2 className="text-xs sm:text-sm font-semibold">Today's College Football Edges</h2>
+          <h2 className="text-xs sm:text-sm font-semibold">Today's NCAAF Edges</h2>
           <HelpTip term="edge" />
           <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">{bestEdges.length} opportunities</span>
         </div>
         {bestEdges.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                  <th className="text-left p-3 font-medium">Pick</th>
-                  <th className="text-left p-3 font-medium">Matchup</th>
-                  <th className="text-left p-3 font-medium">Market</th>
-                  <th className="text-right p-3 font-medium">Line</th>
-                  <th className="text-right p-3 font-medium">Edge</th>
-                  <th className="text-left p-3 font-medium">Book</th>
-                  <th className="text-left p-3 font-medium">Confidence</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bestEdges.map((a) => {
-                  const opponent = a.team === a.home_team ? a.away_team : a.home_team;
-                  const marketName = a.market === 'h2h' ? 'ML' : a.market === 'spreads' ? 'Spread' : a.market;
-                  return (
-                    <tr key={a.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                      <td className="p-3"><span className="font-bold text-primary">{a.team}</span></td>
-                      <td className="p-3 text-muted-foreground text-xs">vs {opponent}</td>
-                      <td className="p-3 text-muted-foreground">{marketName}</td>
-                      <td className="p-3 text-right tabular-nums font-medium">
+          <div className="divide-y divide-border/50">
+            {bestEdges.map((a) => {
+              const opponent = a.team === a.home_team ? a.away_team : a.home_team;
+              const marketName = a.market === 'h2h' ? 'Moneyline' : a.market === 'spreads' ? 'Spread' : a.market;
+              return (
+                <div key={a.id} className="px-4 py-3 hover:bg-muted/20 transition-colors">
+                  {/* Top: team + edge */}
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold">{a.team}</span>
+                      <span className="text-xs text-muted-foreground">vs {opponent}</span>
+                    </div>
+                    <span className="text-sm font-bold text-primary tabular-nums">+{Number(a.edge_pct || 0).toFixed(1)}%</span>
+                  </div>
+                  {/* Stats row */}
+                  <div className="grid grid-cols-4 gap-4 mb-1.5">
+                    <div>
+                      <span className="text-[9px] text-muted-foreground/60 block">ML</span>
+                      <span className="text-xs font-semibold tabular-nums">
                         {a.moneyline ? `${Number(a.moneyline) > 0 ? '+' : ''}${a.moneyline}` : '—'}
-                      </td>
-                      <td className="p-3 text-right"><EdgeDisplay value={Number(a.edge_pct || 0)} /></td>
-                      <td className="p-3 text-xs text-muted-foreground">{a.best_book || '—'}</td>
-                      <td className="p-3"><ConfidenceBar value={confToNum(a.confidence)} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-muted-foreground/60 block">Model</span>
+                      <span className="text-xs font-semibold tabular-nums">{Number(a.model_pct || 0).toFixed(1)}%</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-muted-foreground/60 block">Implied</span>
+                      <span className="text-xs font-semibold tabular-nums">{Number(a.implied_pct || 0).toFixed(1)}%</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-muted-foreground/60 block">Confidence</span>
+                      <span className="text-xs font-semibold">{a.confidence ?? '—'}</span>
+                    </div>
+                  </div>
+                  {/* Bottom: recommendation + systems + actions */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={`text-[9px] font-bold uppercase tracking-wider ${
+                        a.recommendation?.includes('Strong') ? 'text-primary' :
+                        a.recommendation?.includes('Lean') ? 'text-caution' : 'text-muted-foreground'
+                      }`}>
+                        {a.recommendation ?? 'Edge'}
+                      </span>
+                      <span className="text-[9px] text-muted-foreground">{marketName} · {a.best_book || '—'}</span>
+                      {a.systems && a.systems.length > 0 && (
+                        <div className="flex gap-1">
+                          {a.systems.map((s: string) => {
+                            const colors: Record<string, string> = {
+                              'SE24': 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+                              'The King': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+                              'The Magic': 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+                              'The Chef': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+                            };
+                            return (
+                              <span key={s} className={`text-[7px] font-bold uppercase px-1 py-0.5 rounded border ${colors[s] ?? 'bg-muted/20 text-muted-foreground border-border'}`}>{s}</span>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button className="text-[9px] text-muted-foreground hover:text-foreground flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-muted/30 hover:bg-muted/50 transition-colors">
+                        <Eye className="h-2.5 w-2.5" /> Why?
+                      </button>
+                      <button className="text-[9px] text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary/10 hover:bg-primary/20 transition-colors">
+                        <Plus className="h-2.5 w-2.5" /> Track
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="p-8 text-center">
             <Target className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">No edges detected — click "Get Odds" above to fetch live lines</p>
+            <p className="text-xs text-muted-foreground">No edges detected — click "Get Odds" to fetch live lines</p>
           </div>
         )}
       </div>
@@ -333,7 +418,7 @@ export default function NCAAFDashboard() {
                   <tr key={p.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                     <td className="p-3"><span className="font-medium">{p.player}</span></td>
                     <td className="p-3 text-muted-foreground">{p.market}</td>
-                    <td className="p-3"><span className={p.side === 'over' ? 'text-positive font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
+                    <td className="p-3"><span className={p.side?.toLowerCase() === 'over' ? 'text-primary font-medium' : 'text-negative font-medium'}>{p.side?.toUpperCase()}</span></td>
                     <td className="p-3 text-right tabular-nums">{Number(p.line || 0).toFixed(1)}</td>
                     <td className="p-3 text-right tabular-nums">{Number(p.odds || 0).toFixed(0)}</td>
                     <td className="p-3 text-xs text-muted-foreground">{p.bookmaker}</td>
