@@ -73,12 +73,19 @@ export default function NFLDashboard() {
 
   // Filter for NFL data (sport_key contains 'football' or 'nfl')
   const nflAlerts = useMemo(
-    () => allAlerts.filter(a => a.sport_key?.toLowerCase().includes('football') || a.sport_key?.toLowerCase().includes('nfl')),
+    () => allAlerts.filter(a => {
+      const k = a.sport_key?.toLowerCase() ?? '';
+      // `football` alone matches americanfootball_ncaaf too — exclude college.
+      return (k.includes('nfl') || k.includes('football')) && !k.includes('ncaaf') && !k.includes('college');
+    }),
     [allAlerts]
   );
 
   const nflProps = useMemo(
-    () => allPlayerProps.filter(p => p.sport_key?.toLowerCase().includes('football') || p.sport_key?.toLowerCase().includes('nfl')),
+    () => allPlayerProps.filter(p => {
+      const k = p.sport_key?.toLowerCase() ?? '';
+      return (k.includes('nfl') || k.includes('football')) && !k.includes('ncaaf') && !k.includes('college');
+    }),
     [allPlayerProps]
   );
 

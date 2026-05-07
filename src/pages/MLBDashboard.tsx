@@ -73,12 +73,19 @@ export default function MLBDashboard() {
 
   // Filter for MLB data (sport_key contains 'baseball' or 'mlb')
   const mlbAlerts = useMemo(
-    () => allAlerts.filter(a => a.sport_key?.toLowerCase().includes('mlb') || a.sport_key?.toLowerCase().includes('baseball')),
+    () => allAlerts.filter(a => {
+      const k = a.sport_key?.toLowerCase() ?? '';
+      // Defensive: future college baseball keys would otherwise leak in.
+      return (k.includes('mlb') || k.includes('baseball')) && !k.includes('college') && !k.includes('ncaa');
+    }),
     [allAlerts]
   );
 
   const mlbProps = useMemo(
-    () => allPlayerProps.filter(p => p.sport_key?.toLowerCase().includes('mlb') || p.sport_key?.toLowerCase().includes('baseball')),
+    () => allPlayerProps.filter(p => {
+      const k = p.sport_key?.toLowerCase() ?? '';
+      return (k.includes('mlb') || k.includes('baseball')) && !k.includes('college') && !k.includes('ncaa');
+    }),
     [allPlayerProps]
   );
 

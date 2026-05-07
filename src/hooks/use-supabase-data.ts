@@ -50,6 +50,12 @@ export function useAlerts() {
         .gte('created_at', cutoff)
         .order('edge_pct', { ascending: false });
       if (error) throw error;
+      console.log('[DEBUG useAlerts]', data?.length ?? 0, 'alerts found, cutoff:', cutoff);
+      if (data && data.length > 0) {
+        const keyCounts: Record<string, number> = {};
+        for (const row of data) keyCounts[row.sport_key ?? 'unknown'] = (keyCounts[row.sport_key ?? 'unknown'] ?? 0) + 1;
+        console.log('[DEBUG useAlerts] sport_key breakdown:', keyCounts);
+      }
       return data ?? [];
     },
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 min
@@ -69,6 +75,12 @@ export function usePlayerProps() {
         .gte('captured_at', cutoff)
         .order('captured_at', { ascending: false });
       if (error) throw error;
+      console.log('[DEBUG usePlayerProps]', data?.length ?? 0, 'props found, cutoff:', cutoff);
+      if (data && data.length > 0) {
+        const keyCounts: Record<string, number> = {};
+        for (const row of data) keyCounts[row.sport_key ?? 'unknown'] = (keyCounts[row.sport_key ?? 'unknown'] ?? 0) + 1;
+        console.log('[DEBUG usePlayerProps] sport_key breakdown:', keyCounts);
+      }
       return data ?? [];
     },
     refetchInterval: 5 * 60 * 1000,

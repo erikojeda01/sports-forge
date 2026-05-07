@@ -73,12 +73,19 @@ export default function NBADashboard() {
 
   // Filter for NBA data (sport_key contains 'basketball' or 'nba')
   const nbaAlerts = useMemo(
-    () => allAlerts.filter(a => a.sport_key?.toLowerCase().includes('nba') || a.sport_key?.toLowerCase().includes('basketball')),
+    () => allAlerts.filter(a => {
+      const k = a.sport_key?.toLowerCase() ?? '';
+      // `basketball` alone matches basketball_ncaab too — exclude college.
+      return (k.includes('nba') || k.includes('basketball')) && !k.includes('ncaab') && !k.includes('college');
+    }),
     [allAlerts]
   );
 
   const nbaProps = useMemo(
-    () => allPlayerProps.filter(p => p.sport_key?.toLowerCase().includes('nba') || p.sport_key?.toLowerCase().includes('basketball')),
+    () => allPlayerProps.filter(p => {
+      const k = p.sport_key?.toLowerCase() ?? '';
+      return (k.includes('nba') || k.includes('basketball')) && !k.includes('ncaab') && !k.includes('college');
+    }),
     [allPlayerProps]
   );
 
